@@ -1324,3 +1324,59 @@ footer p {
   border: 1px solid rgba(18,63,112,.35);
   font-weight: 800;
 }
+
+
+/* IDENTITAS SI PRAM: PLAYFAIR DISPLAY + MANROPE */
+.halaman-beranda .identitas h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  line-height: 1.08;
+  color: #102f52;
+  margin: 0 0 4px;
+}
+
+.halaman-beranda .identitas p {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .35px;
+  line-height: 1.45;
+  color: #173b68;
+}
+
+/* HERO BERGRADASI KUNING - EMAS TUA - OREN */
+.halaman-beranda .hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,190,72,.28), transparent 32%),
+    linear-gradient(115deg, #ffd43b 0%, #f5a623 54%, #e97817 100%);
+  color: #142f4d;
+}
+
+.halaman-beranda .hero h2 {
+  color: #142f4d;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+.halaman-beranda .hero h2 span {
+  color: #123b65;
+  font-weight: 800;
+}
+
+.halaman-beranda .hero p {
+  color: #263b50;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.halaman-beranda .hero-label {
+  color: #173653;
+  background: rgba(255,248,218,.58);
+  border-color: rgba(23,54,83,.35);
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 800;
+}
