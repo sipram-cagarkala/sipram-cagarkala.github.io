@@ -134,8 +134,10 @@ function clearSkkExcel(){
  $("skkExcelImport").disabled=true;
 }
 async function readSkkExcel(){
- clearSkkExcel();
- const file=$("skkExcelFile").files[0];if(!file)return;
+ const file=$("skkExcelFile").files[0];
+ skkExcelRows=[];skkExcelValid=[];$("skkExcelImport").disabled=true;
+ $("skkExcelPreview").className="notice";$("skkExcelPreview").textContent="Memeriksa file...";
+ if(!file)return;
  try{
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
   const ws=wb.Sheets["Data SKK"]||wb.Sheets[wb.SheetNames[0]];
