@@ -1165,3 +1165,70 @@ footer p {
     background: #24558b;
   }
 }
+
+
+/* =================================
+   KUNING LEBIH CERAH DAN SEGAR
+   BIRU AMBALAN TETAP MENJADI AKSEN
+   BERANDA SAJA
+================================= */
+.halaman-beranda {
+  --emas: #e5a900;
+  --emas-muda: #ffe27a;
+  --krem: #fffdf5;
+  --putih: #ffffff;
+}
+
+.halaman-beranda header {
+  background: linear-gradient(110deg, #ffdf63, #ffd13d);
+  border-bottom: 3px solid #24558b;
+}
+
+.halaman-beranda .identitas p {
+  color: #244b76;
+}
+
+.halaman-beranda .hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,255,255,.62), transparent 30%),
+    linear-gradient(115deg, #ffd43b 0%, #ffe477 58%, #fff0ad 100%);
+  color: #173b68;
+}
+
+.halaman-beranda .hero-label {
+  color: #173b68;
+  border-color: rgba(23,59,104,.4);
+  background: rgba(255,255,255,.28);
+}
+
+.halaman-beranda .hero h2 span {
+  color: #174f88;
+}
+
+.halaman-beranda .hero p {
+  color: #354f6d;
+}
+
+.halaman-beranda .garis {
+  background: linear-gradient(90deg, #24558b, #f0b900, #ffe27a);
+}
+
+.halaman-beranda .ikon {
+  background: #fff5cf;
+  color: #24558b;
+  border-color: #f3dc8d;
+}
+
+.halaman-beranda .info-panel {
+  border-left-color: #ffd43b;
+}
+
+.halaman-beranda footer {
+  border-top-color: #ffd43b;
+}
+
+@media (max-width: 600px) {
+  .halaman-beranda header {
+    background: linear-gradient(110deg, #ffdf63, #ffd13d);
+  }
+}
