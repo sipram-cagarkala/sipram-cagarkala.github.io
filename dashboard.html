@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Dashboard Sistem Informasi Pramuka">
+  <meta name="theme-color" content="#173c2b">
+  <meta name="description" content="Dashboard SI PRAM - Sistem Informasi Pramuka">
   <title>Dashboard | SI PRAM</title>
   <link rel="stylesheet" href="style.css?v=3">
 
@@ -147,32 +148,47 @@
 
 <body>
 
-  <header class="header">
+  <!-- HEADER MENGIKUTI BERANDA -->
+  <header>
     <div class="header-inner">
-      <div class="logo-ambalan">
-        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra">
-      </div>
 
       <div class="identitas">
-        <h1>SI PRAM</h1>
-        <p>Sistem Informasi Pramuka</p>
+        <div>
+          <h1>SI PRAM</h1>
+          <p>Sistem Informasi Pramuka</p>
+        </div>
       </div>
 
       <div class="logo-ambalan">
-        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri">
+        <img src="ambalan_putra.jpg"
+             alt="Logo Ambalan Putra Sanca Rangga Nurgaha">
+        <img src="ambalan_putri.jpg"
+             alt="Logo Ambalan Putri Cempaka Larang">
       </div>
+
     </div>
   </header>
 
-  <nav class="navbar">
+  <!-- NAVIGASI -->
+  <nav>
     <div class="nav-inner">
-      <div class="nav-links">
+
+      <button class="menu-toggle"
+              id="menuToggle"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false">
+        ☰
+      </button>
+
+      <div class="nav-links" id="navLinks">
         <a href="dashboard.html" class="aktif">Dashboard</a>
         <a href="index.html">Beranda Publik</a>
       </div>
+
     </div>
   </nav>
 
+  <!-- KONTEN DASHBOARD -->
   <main class="dashboard">
 
     <div class="dashboard-header">
@@ -224,13 +240,17 @@
           <p>Rekapitulasi individu dan keseluruhan.</p>
         </a>
 
-        <a href="#" class="dashboard-card" id="accountMenu">
+        <a href="kelola-akun.html"
+           class="dashboard-card"
+           id="accountMenu">
           <div class="card-icon">👤</div>
           <h3>Kelola Akun</h3>
-          <p>Pengaturan akun Petugas dan Admin Utama.</p>
+          <p>Pengelolaan akun Admin dan Admin Utama.</p>
         </a>
 
-        <a href="#" class="dashboard-card" id="settingsMenu">
+        <a href="#"
+           class="dashboard-card"
+           id="settingsMenu">
           <div class="card-icon">⚙️</div>
           <h3>Pengaturan</h3>
           <p>Pengaturan sistem dan identitas SI PRAM.</p>
@@ -251,23 +271,52 @@
 
   </main>
 
-  <footer class="footer">
+  <!-- FOOTER MENGIKUTI BERANDA -->
+  <footer>
     <div class="footer-inner">
+
       <div>
         <h3>SI PRAM</h3>
-        <p>Sistem Informasi Pramuka</p>
+        <p>
+          Sistem Informasi Pramuka untuk mendukung
+          pengelolaan data, penilaian kecakapan,
+          dan penerbitan sertifikat anggota Pramuka.
+        </p>
       </div>
+
       <div>
-        <h3>Ambalan</h3>
-        <p>Sanca Rangga Nurgaha</p>
-        <p>Cempaka Larang</p>
+        <h3>Identitas Ambalan</h3>
+        <p>Ambalan Putra: Sanca Rangga Nurgaha</p>
+        <p>Ambalan Putri: Cempaka Larang</p>
       </div>
+
     </div>
 
     <div class="footer-bottom">
-      <p>© 2026 SI PRAM · Sistem Informasi Pramuka</p>
+      <p>© 2026 SI PRAM — Sistem Informasi Pramuka</p>
     </div>
   </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", function () {
+      const terbuka = navLinks.classList.toggle("aktif");
+
+      menuToggle.setAttribute("aria-expanded", terbuka);
+      menuToggle.textContent = terbuka ? "✕" : "☰";
+    });
+
+    navLinks.querySelectorAll("a").forEach(function (tautan) {
+      tautan.addEventListener("click", function () {
+        navLinks.classList.remove("aktif");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+      });
+    });
+  </script>
 
   <script type="module">
     import { createClient } from
@@ -313,13 +362,14 @@
       }
 
       userInfo.textContent = profile.full_name;
+
       welcomeName.textContent =
         "Selamat datang, " + profile.full_name;
 
       welcomeRole.textContent =
         profile.role === "admin_utama"
-          ? "Administrator Utama SI PRAM"
-          : "Petugas SI PRAM";
+          ? "Admin Utama SI PRAM"
+          : "Admin SI PRAM";
 
       status.textContent =
         "Sesi aktif. NTA: " + profile.nta +
@@ -342,7 +392,9 @@
         window.location.replace("login.html");
       });
 
-      document.querySelector(".dashboard-header").appendChild(logout);
+      document
+        .querySelector(".dashboard-header")
+        .appendChild(logout);
     }
 
     checkDashboardAccess();
