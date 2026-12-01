@@ -1232,3 +1232,24 @@ footer p {
     background: linear-gradient(110deg, #ffdf63, #ffd13d);
   }
 }
+
+
+/* FOOTER KUNING - BERANDA SAJA */
+.halaman-beranda footer {
+  background: linear-gradient(115deg, #ffdf63 0%, #ffd43b 58%, #ffe477 100%);
+  color: #173b68;
+  border-top: 4px solid #24558b;
+}
+
+.halaman-beranda footer h3 {
+  color: #173b68;
+}
+
+.halaman-beranda footer p {
+  color: #294d73;
+}
+
+.halaman-beranda .footer-bottom {
+  border-top-color: rgba(23,59,104,.25);
+  color: #294d73;
+}
