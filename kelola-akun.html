@@ -16,12 +16,13 @@
     }
 
     .akun-container {
-      max-width: 720px;
+      max-width: 1000px;
       margin: auto;
       background: var(--putih);
       border: 1px solid #e5dcc8;
       border-radius: 12px;
       padding: 28px;
+      margin-bottom: 25px;
     }
 
     .akun-container h2 {
@@ -61,6 +62,7 @@
       background: white;
       font: inherit;
       color: var(--teks);
+      box-sizing: border-box;
     }
 
     .form-group input:focus,
@@ -100,6 +102,7 @@
       border-radius: 6px;
       font-size: 14px;
       line-height: 1.5;
+      margin-bottom: 15px;
     }
 
     .pesan.berhasil {
@@ -125,9 +128,106 @@
       font-weight: bold;
     }
 
+    .daftar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .daftar-header h2 {
+      margin: 0;
+    }
+
+    .tombol-muat {
+      border: 1px solid var(--hijau);
+      background: transparent;
+      color: var(--hijau);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tombol-muat:hover {
+      background: var(--krem);
+    }
+
+    .tabel-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .tabel-akun {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 580px;
+    }
+
+    .tabel-akun th,
+    .tabel-akun td {
+      padding: 13px 12px;
+      border-bottom: 1px solid #e5dcc8;
+      text-align: left;
+    }
+
+    .tabel-akun th {
+      background: var(--hijau);
+      color: white;
+      white-space: nowrap;
+    }
+
+    .tabel-akun tbody tr:hover {
+      background: #faf7ef;
+    }
+
+    .status-akun {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .status-aktif {
+      background: #e2f2e5;
+      color: #205b2c;
+    }
+
+    .status-nonaktif {
+      background: #fbe9e7;
+      color: #8a2920;
+    }
+
+    .role-akun {
+      font-weight: bold;
+      color: var(--hijau);
+    }
+
+    .daftar-info {
+      color: var(--abu);
+      font-size: 13px;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .daftar-kosong {
+      text-align: center;
+      padding: 25px;
+      color: var(--abu);
+    }
+
     @media(max-width: 600px) {
       .akun-container {
         padding: 20px;
+      }
+
+      .halaman-akun {
+        padding: 25px 4%;
       }
     }
   </style>
@@ -170,9 +270,61 @@
   </nav>
 
   <main class="halaman-akun">
-    <div class="akun-container">
 
-      <h2>Kelola Akun</h2>
+    <!-- DAFTAR AKUN -->
+    <section class="akun-container">
+
+      <div class="daftar-header">
+        <h2>Daftar Akun</h2>
+        <button type="button"
+                class="tombol-muat"
+                id="tombolMuat">
+          Muat Ulang
+        </button>
+      </div>
+
+      <p class="deskripsi">
+        Daftar akun Admin dan Admin Utama yang terdaftar
+        dalam sistem SI PRAM.
+      </p>
+
+      <div id="statusDaftar" class="daftar-info"
+           aria-live="polite">
+        Memuat daftar akun...
+      </div>
+
+      <div class="tabel-wrapper">
+        <table class="tabel-akun">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nama Lengkap</th>
+              <th>NTA</th>
+              <th>Peran</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="isiDaftarAkun">
+            <tr>
+              <td colspan="5" class="daftar-kosong">
+                Memuat data akun...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="daftar-info">
+        Data ditampilkan berdasarkan informasi akun yang
+        tersimpan dalam basis data SI PRAM.
+      </p>
+
+    </section>
+
+    <!-- FORMULIR PEMBUATAN AKUN -->
+    <section class="akun-container">
+
+      <h2>Tambah Akun Baru</h2>
 
       <p class="deskripsi">
         Halaman ini digunakan Admin Utama untuk membuat akun
@@ -256,7 +408,8 @@
         ← Kembali ke Dashboard
       </a>
 
-    </div>
+    </section>
+
   </main>
 
   <footer>
@@ -319,49 +472,188 @@
     const form = document.getElementById("akunForm");
     const pesan = document.getElementById("pesan");
     const tombol = document.getElementById("submitButton");
+    const tombolMuat = document.getElementById("tombolMuat");
+    const isiDaftar = document.getElementById("isiDaftarAkun");
+    const statusDaftar = document.getElementById("statusDaftar");
 
     function tampilkanPesan(teks, jenis) {
       pesan.textContent = teks;
       pesan.className = "pesan " + jenis;
     }
 
-    
-async function periksaAdminUtama() {
-  const {
-    data: { session },
-    error: sessionError
-  } = await supabase.auth.getSession();
+    async function ambilSession() {
+      const {
+        data: { session },
+        error
+      } = await supabase.auth.getSession();
 
-  if (sessionError || !session) {
-    window.location.replace("login.html");
-    return false;
-  }
+      if (error || !session) {
+        throw new Error("Sesi login berakhir. Silakan login kembali.");
+      }
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role, is_active")
-    .eq("id", session.user.id)
-    .single();
+      return session;
+    }
 
-  if (
-    error ||
-    !profile ||
-    profile.role !== "admin_utama" ||
-    profile.is_active !== true
-  ) {
-    alert("Akses hanya untuk Admin Utama.");
-    window.location.replace("dashboard.html");
-    return false;
-  }
+    async function panggilManageUsers(body) {
+      const session = await ambilSession();
 
-  return true;
+      const hasil = await fetch(
+        SUPABASE_URL + "/functions/v1/manage-users",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + session.access_token,
+            "apikey": SUPABASE_KEY
+          },
+          body: JSON.stringify(body)
+        }
+      );
+
+      const data = await hasil.json();
+
+      if (!hasil.ok || !data.success) {
+        throw new Error(
+          data.error || "Permintaan tidak berhasil."
+        );
+      }
+
+      return data;
+    }
+
+    async function muatDaftarAkun() {
+      tombolMuat.disabled = true;
+      tombolMuat.textContent = "Memuat...";
+      statusDaftar.textContent = "Sedang mengambil daftar akun...";
+
+      isiDaftar.replaceChildren();
+
+      try {
+        const data = await panggilManageUsers({
+          action: "list"
+        });
+
+        const accounts = data.accounts || [];
+
+        if (accounts.length === 0) {
+          const baris = document.createElement("tr");
+          const sel = document.createElement("td");
+
+          sel.colSpan = 5;
+          sel.className = "daftar-kosong";
+          sel.textContent = "Belum ada akun terdaftar.";
+
+          baris.appendChild(sel);
+          isiDaftar.appendChild(baris);
+        } else {
+          accounts.forEach(function (akun, index) {
+            const baris = document.createElement("tr");
+
+            const nomor = document.createElement("td");
+            nomor.textContent = index + 1;
+
+            const nama = document.createElement("td");
+            nama.textContent = akun.full_name || "-";
+
+            const nta = document.createElement("td");
+            nta.textContent = akun.nta || "-";
+
+            const peran = document.createElement("td");
+            peran.className = "role-akun";
+            peran.textContent =
+              akun.role === "admin_utama"
+                ? "Admin Utama"
+                : "Admin";
+
+            const status = document.createElement("td");
+            const label = document.createElement("span");
+
+            label.className = akun.is_active
+              ? "status-akun status-aktif"
+              : "status-akun status-nonaktif";
+
+            label.textContent = akun.is_active
+              ? "Aktif"
+              : "Nonaktif";
+
+            status.appendChild(label);
+
+            baris.append(
+              nomor,
+              nama,
+              nta,
+              peran,
+              status
+            );
+
+            isiDaftar.appendChild(baris);
+          });
+        }
+
+        statusDaftar.textContent =
+          "Jumlah akun terdaftar: " + accounts.length + " akun.";
+
+      } catch (error) {
+        statusDaftar.textContent =
+          error.message || "Daftar akun gagal dimuat.";
+
+        const baris = document.createElement("tr");
+        const sel = document.createElement("td");
+
+        sel.colSpan = 5;
+        sel.className = "daftar-kosong";
+        sel.textContent = "Data akun tidak dapat ditampilkan.";
+
+        baris.appendChild(sel);
+        isiDaftar.appendChild(baris);
+
+      } finally {
+        tombolMuat.disabled = false;
+        tombolMuat.textContent = "Muat Ulang";
+      }
+    }
+
+    async function periksaAdminUtama() {
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session) {
+        window.location.replace("login.html");
+        return false;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role, is_active")
+        .eq("id", session.user.id)
+        .single();
+
+      if (
+        error ||
+        !profile ||
+        profile.role !== "admin_utama" ||
+        profile.is_active !== true
+      ) {
+        alert("Akses hanya untuk Admin Utama.");
+        window.location.replace("dashboard.html");
+        return false;
+      }
+
+      return true;
     }
 
     const bolehMengelola = await periksaAdminUtama();
 
     if (!bolehMengelola) {
       form.style.display = "none";
+      document.querySelector(".akun-container").style.display = "none";
+    } else {
+      await muatDaftarAkun();
     }
+
+    tombolMuat.addEventListener("click", muatDaftarAkun);
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -406,40 +698,12 @@ async function periksaAdminUtama() {
       tombol.textContent = "Sedang membuat akun...";
 
       try {
-        const {
-          data: { session },
-          error: sessionError
-        } = await supabase.auth.getSession();
-
-        if (sessionError || !session) {
-          throw new Error("Sesi login berakhir. Silakan login kembali.");
-        }
-
-        const hasil = await fetch(
-          SUPABASE_URL + "/functions/v1/manage-users",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + session.access_token,
-              "apikey": SUPABASE_KEY
-            },
-            body: JSON.stringify({
-              full_name: fullName,
-              nta: nta,
-              role: role,
-              password: password
-            })
-          }
-        );
-
-        const data = await hasil.json();
-
-        if (!hasil.ok || !data.success) {
-          throw new Error(
-            data.error || "Pembuatan akun gagal."
-          );
-        }
+        const data = await panggilManageUsers({
+          full_name: fullName,
+          nta: nta,
+          role: role,
+          password: password
+        });
 
         tampilkanPesan(
           "Akun berhasil dibuat. NTA: " +
@@ -452,11 +716,14 @@ async function periksaAdminUtama() {
 
         form.reset();
 
+        await muatDaftarAkun();
+
       } catch (error) {
         tampilkanPesan(
           error.message || "Terjadi kesalahan.",
           "gagal"
         );
+
       } finally {
         tombol.disabled = false;
         tombol.textContent = "Buat Akun";
