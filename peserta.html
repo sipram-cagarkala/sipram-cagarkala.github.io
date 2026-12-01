@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173c2b">
+  <title>Data Peserta | SI PRAM</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .halaman-peserta{background:var(--krem);min-height:65vh;padding:35px 5%}
+    .peserta-container{max-width:1150px;margin:0 auto 24px;background:var(--putih);border:1px solid #e5dcc8;border-radius:12px;padding:26px}
+    .peserta-container h2{color:var(--hijau);margin-bottom:7px}
+    .deskripsi,.info-kecil{color:var(--abu);font-size:14px;line-height:1.6}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+    .toolbar input{flex:1;min-width:220px;padding:11px 13px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+    .form-group{display:grid;gap:6px}
+    .form-group label{font-size:14px;font-weight:bold;color:var(--hijau)}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 12px;border:1px solid #d8d1c1;border-radius:6px;background:white;font:inherit;color:var(--teks)}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:2px solid var(--emas);border-color:var(--emas)}
+    .form-group.full{grid-column:1/-1}
+    .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .btn{border:1px solid var(--hijau);background:var(--hijau);color:white;padding:10px 16px;border-radius:6px;font-weight:bold;cursor:pointer}
+    .btn.secondary{background:white;color:var(--hijau)}
+    .btn.danger{background:white;color:#9b3329;border-color:#9b3329}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .pesan{display:none;padding:12px 14px;border-radius:6px;margin:15px 0;font-size:14px}
+    .pesan.show{display:block}.pesan.error{background:#fbe9e7;color:#8a2920;border:1px solid #e8b9b3}.pesan.success{background:#e6f3e8;color:#205b2c;border:1px solid #b7d9bd}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+    th,td{padding:12px 10px;border-bottom:1px solid #e5dcc8;text-align:left;vertical-align:top}
+    th{background:var(--hijau);color:white;white-space:nowrap}
+    tbody tr:hover{background:#faf7ef}
+    .status{padding:5px 10px;border-radius:20px;background:#e9efdf;color:var(--hijau);font-size:11px;font-weight:bold}
+    .kosong{text-align:center;padding:25px;color:var(--abu)}
+    .kembali{display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold}
+    @media(max-width:600px){.halaman-peserta{padding:22px 4%}.peserta-container{padding:19px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<header><div class="header-inner">
+  <div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div>
+  <div class="logo-ambalan"><img src="ambalan_putra.jpg" alt="Logo Ambalan Putra"><img src="ambalan_putri.jpg" alt="Logo Ambalan Putri"></div>
+</div></header>
+<nav><div class="nav-inner">
+  <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+  <div class="nav-links" id="navLinks"><a href="dashboard.html">Dashboard</a><a href="index.html">Beranda Publik</a></div>
+</div></nav>
+<main class="halaman-peserta">
+  <section class="peserta-container">
+    <h2>Data Peserta Pramuka</h2>
+    <p class="deskripsi">Pengelolaan identitas anggota Pramuka yang tersimpan pada basis data SI PRAM.</p>
+    <div id="pesan" class="pesan" role="alert" aria-live="polite"></div>
+    <div class="toolbar">
+      <input id="cari" type="search" placeholder="Cari nama atau NTA peserta..." aria-label="Cari peserta">
+      <button class="btn secondary" id="muatUlang" type="button">Muat Ulang</button>
+      <button class="btn" id="tambahBaru" type="button">＋ Tambah Peserta</button>
+    </div>
+    <p id="statusDaftar" class="info-kecil">Memeriksa sesi dan memuat data...</p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead><tr><th>No.</th><th>NTA</th><th>Nama Lengkap</th><th>Jenis Kelamin</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Ambalan</th><th>Aksi</th></tr></thead>
+        <tbody id="daftar"><tr><td colspan="8" class="kosong">Memuat data peserta...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="info-kecil" style="margin-top:13px">Penghapusan data hanya tersedia bagi Admin Utama sesuai aturan keamanan basis data.</p>
+  </section>
+
+  <section class="peserta-container" id="formPanel" hidden>
+    <h2 id="judulForm">Tambah Peserta</h2>
+    <p class="deskripsi">Lengkapi data peserta. NTA harus unik.</p>
+    <form id="formPeserta">
+      <div class="form-grid">
+        <div class="form-group"><label for="nta">Nomor Tanda Anggota (NTA) *</label><input id="nta" name="nta" required maxlength="40" placeholder="Nomor NTA"></div>
+        <div class="form-group"><label for="full_name">Nama Lengkap *</label><input id="full_name" name="full_name" required maxlength="150" placeholder="Nama lengkap peserta"></div>
+        <div class="form-group"><label for="gender">Jenis Kelamin</label><select id="gender" name="gender"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+        <div class="form-group"><label for="birth_place">Tempat Lahir</label><input id="birth_place" name="birth_place" maxlength="100"></div>
+        <div class="form-group"><label for="birth_date">Tanggal Lahir</label><input id="birth_date" name="birth_date" type="date"></div>
+        <div class="form-group"><label for="ambalan">Ambalan</label><select id="ambalan" name="ambalan"><option value="">Pilih ambalan</option><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>
+        <div class="form-group"><label for="class">Kelas</label><input id="class" name="class" maxlength="30" placeholder="Contoh: X-1"></div>
+      </div>
+      <div class="aksi">
+        <button class="btn" id="simpan" type="submit">Simpan Data</button>
+        <button class="btn secondary" id="batal" type="button">Batal</button>
+      </div>
+    </form>
+  </section>
+  <a href="dashboard.html" class="kembali">← Kembali ke Dashboard</a>
+</main>
+<footer><div class="footer-inner">
+  <div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk mendukung pengelolaan data, penilaian kecakapan, dan penerbitan sertifikat anggota Pramuka.</p></div>
+  <div><h3>Identitas Ambalan</h3><p>Ambalan Putra: Sanca Rangga Nurgaha</p><p>Ambalan Putri: Cempaka Larang</p></div>
+</div><div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div></footer>
+<script>
+const menuToggle=document.getElementById("menuToggle"),navLinks=document.getElementById("navLinks");
+menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("aktif");menuToggle.setAttribute("aria-expanded",open);menuToggle.textContent=open?"✕":"☰";});
+navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("aktif");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰";}));
+</script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL="https://bunviawngtztqzokumhw.supabase.co";
+const SUPABASE_KEY="sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,currentRole="",records=[],editingId=null;
+function message(text,type="error"){$("pesan").textContent=text;$("pesan").className="pesan show "+type;}
+function clearMessage(){$("pesan").className="pesan";}
+function showForm(row=null){
+ editingId=row?.id??null;$("formPanel").hidden=false;$("judulForm").textContent=row?"Ubah Data Peserta":"Tambah Peserta";
+ $("formPeserta").reset();
+ ["nta","full_name","gender","birth_place","birth_date","ambalan","class"].forEach(k=>{if(row&&row[k]!=null&&$(k))$(k).value=row[k];});
+ $("nta").readOnly=!!row;$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function hideForm(){$("formPanel").hidden=true;editingId=null;$("formPeserta").reset();}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function draw(){
+ const q=$("cari").value.trim().toLowerCase();
+ const rows=records.filter(r=>[r.nta,r.full_name,r.ambalan].some(v=>String(v??"").toLowerCase().includes(q)));
+ $("daftar").innerHTML=rows.length?rows.map((r,i)=>`<tr>
+ <td>${i+1}</td><td>${escapeHtml(r.nta)}</td><td><strong>${escapeHtml(r.full_name)}</strong></td>
+ <td>${escapeHtml(r.gender||"-")}</td><td>${escapeHtml(r.birth_place||"-")}</td><td>${escapeHtml(r.birth_date||"-")}</td><td>${escapeHtml(r.ambalan||"-")}</td>
+ <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="8" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
+ $("statusDaftar").textContent=`${rows.length} peserta ditampilkan dari ${records.length} data.`;
+}
+async function load(){
+ $("statusDaftar").textContent="Memuat data peserta...";
+ const {data,error}=await supabase.from("participants").select("*").order("created_at",{ascending:false});
+ if(error){$("statusDaftar").textContent="Data peserta gagal dimuat.";message("Gagal mengambil data peserta: "+error.message);return;}
+ records=data||[];draw();
+}
+async function init(){
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError||!session){location.replace("login.html");return;}
+ const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_active").eq("id",session.user.id).single();
+ if(error||!profile||!profile.is_active){await supabase.auth.signOut();location.replace("login.html");return;}
+ currentUser=session.user;currentRole=profile.role;
+ await load();
+}
+$("tambahBaru").addEventListener("click",()=>{clearMessage();showForm();});
+$("batal").addEventListener("click",hideForm);
+$("muatUlang").addEventListener("click",load);
+$("cari").addEventListener("input",draw);
+$("daftar").addEventListener("click",async e=>{
+ const edit=e.target.closest(".edit"),del=e.target.closest(".hapus");
+ if(edit){const row=records.find(r=>String(r.id)===edit.dataset.id);if(row)showForm(row);}
+ if(del){const row=records.find(r=>String(r.id)===del.dataset.id);if(!row||!confirm("Hapus data peserta "+(row.full_name||row.nta)+"? Tindakan ini tidak dapat dibatalkan."))return;
+  const {error}=await supabase.from("participants").delete().eq("id",row.id);
+  if(error){message("Data tidak dapat dihapus: "+error.message);return;}message("Data peserta berhasil dihapus.","success");await load();
+ }
+});
+$("formPeserta").addEventListener("submit",async e=>{
+ e.preventDefault();clearMessage();const button=$("simpan");button.disabled=true;button.textContent="Menyimpan...";
+ const payload={nta:$("nta").value.trim(),full_name:$("full_name").value.trim(),gender:$("gender").value||null,birth_place:$("birth_place").value.trim()||null,birth_date:$("birth_date").value||null,ambalan:$("ambalan").value||null,class:$("class").value.trim()||null};
+ let result;
+ if(editingId)result=await supabase.from("participants").update(payload).eq("id",editingId);
+ else result=await supabase.from("participants").insert(payload);
+ button.disabled=false;button.textContent="Simpan Data";
+ if(result.error){message("Data belum berhasil disimpan: "+result.error.message);return;}
+ message(editingId?"Data peserta berhasil diperbarui.":"Peserta berhasil ditambahkan.","success");hideForm();await load();
+});
+init();
+</script>
+</body>
+</html>
