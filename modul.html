@@ -401,6 +401,427 @@ async function loadSku(){
  $("skuParticipant").value=selectedParticipant;
  const {data:items,error:ie}=await supabase.from("sku_assessment_items").select("assessment_id,grade");
  if(ie)throw new Error("Data butir SKU: "+ie.message);
+ const byAssessment=new Map();
+ (items||[]).forEach(x=>{
+  const a=byAssessment.get(x.assessment_id)||{graded:0,baik:0,istimewa:0};
+  if(x.grade){a.graded++;if(x.grade==="baik")a.baik++;if(x.grade==="istimewa")a.istimewa++;}
+  byAssessment.set(x.assessment_id,a);
+ });
+ const byId=new Map(skuParticipants.map(p=>[p.id,p]));
+ const stats=skuAssessments.map(a=>{
+  const progress=byAssessment.get(a.id)||{graded:0,baik:0,istimewa:0};
+  const total=a.type==="bantara"?28:27;
+  const eligible=progress.graded===total;
+  return {...a,progress,total,eligible,percent:Math.round(progress.graded/total*100)};
+ });
+ $("metrik").innerHTML=
+  '<div class="metric"><strong>'+skuParticipants.length+'</strong><span>Peserta tersedia</span></div>'+
+  '<div class="metric"><strong>'+skuAssessments.length+'</strong><span>Penilaian SKU tersimpan</span></div>'+
+  '<div class="metric"><strong>'+stats.filter(x=>x.eligible).length+'</strong><span>Memenuhi syarat SKU</span></div>'+
+  '<div class="metric"><strong>'+stats.filter(x=>!x.eligible).length+'</strong><span>Masih dalam penilaian</span></div>';
+ const q=$("cari").value.toLowerCase().trim();
+ const filtered=stats.filter(a=>{
+  const p=byId.get(a.participant_id);
+  return ((p?.full_name||"")+" "+(p?.nta||"")+" "+a.type+" "+a.status).toLowerCase().includes(q);
+ });
+ const table=document.createElement("div");table.className="table-wrap";
+ table.innerHTML='<table><thead><tr><th>No.</th><th>NTA</th><th>Nama Peserta</th><th>Jenis SKU</th><th>Progres</th><th>Baik</th><th>Istimewa</th><th>Penyelesaian</th><th>Kelayakan</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table>';
+ const body=table.querySelector("tbody");
+ if(!filtered.length)body.innerHTML='<tr><td colspan="11" class="empty">Belum ada penilaian SKU yang tersimpan.</td></tr>';
+ filtered.forEach((a,i)=>{
+  const p=byId.get(a.participant_id)||{};
+  const tr=document.createElement("tr");
+  const values=[i+1,p.nta||"—",p.full_name||"Peserta tidak ditemukan",a.type==="bantara"?"SKU Bantara":"SKU Laksana",a.progress.graded+"/"+a.total,a.progress.baik,a.progress.istimewa,a.percent+"%",a.eligible?"Memenuhi Syarat":"Belum Memenuhi",a.status==="sudah_diterbitkan"?"Sudah Diterbitkan":a.status==="memenuhi_syarat"?"Memenuhi Syarat":a.status==="dalam_penilaian"?"Dalam Penilaian":"Belum Dinilai"];
+  values.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+  const td=document.createElement("td"),b=document.createElement("button");
+  b.className="btn light";b.textContent="Buka Penilaian";
+  b.addEventListener("click",()=>{
+   $("skuParticipant").value=a.participant_id;$("skuType").value=a.type;
+   $("skuFormPanel").hidden=false;skuLoadExisting();
+   $("skuFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  td.append(b);tr.append(td);body.append(tr);
+ });
+ $("isi").replaceChildren(table);
+ $("pesan").className="notice";$("pesan").textContent="Rekap penilaian SKU berhasil dimuat. Kelayakan dihitung dari seluruh butir yang sudah mendapat predikat Baik atau Istimewa.";
+}
+
+.sku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}.sku-grid label{font-weight:600}.sku-grid select,.sku-grid input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}.sku-grade{min-width:130px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-row-notes{min-width:150px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-table{min-width:850px}.sku-table td:first-child{width:48px;text-align:center}.sku-table td:nth-child(2){min-width:390px}.sku-actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div><div class="logo-ambalan"><img src="ambalan_putra.jpg" alt="Logo Ambalan Putra"><img src="ambalan_putri.jpg" alt="Logo Ambalan Putri"></div></div></header>
+<nav><div class="nav-inner"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="dashboard.html">Dashboard</a><a href="index.html">Beranda Publik</a></div></div></nav>
+<main class="modul">
+<section class="panel">
+<h2 id="judul">Modul SI PRAM</h2><p class="sub" id="deskripsi">Memeriksa hak akses...</p>
+<div id="pesan" class="notice" role="status">Menghubungkan ke basis data...</div>
+<div id="metrik" class="cards"></div>
+<div class="toolbar"><input id="cari" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data"><button class="btn light" id="muat">Muat Ulang</button><button class="btn" id="skkAdd" hidden>＋ Tambah Penilaian TKK</button></div>
+
+
+<button class="btn" id="skuAdd" hidden>＋ Penilaian SKU</button>
+<section class="panel" id="skuFormPanel" hidden>
+<h3>Formulir Penilaian SKU</h3>
+<p class="sub">Pilih peserta dan jenis SKU. Seluruh butir resmi akan muncul otomatis. Predikat dapat dikosongkan untuk penilaian bertahap.</p>
+<div class="sku-grid">
+<label>Peserta<select id="skuParticipant"><option value="">Pilih peserta</option></select></label>
+<label>Jenis SKU<select id="skuType"><option value="bantara">SKU Bantara (28 butir)</option><option value="laksana">SKU Laksana (27 butir)</option></select></label>
+</div>
+<div class="toolbar sku-actions"><button class="btn light" type="button" id="skuTemplate">Unduh Template Excel</button><input type="file" id="skuExcelFile" accept=".xlsx,.xls" aria-label="Pilih file Excel SKU"><button class="btn light" type="button" id="skuExcelClear">Bersihkan Excel</button></div>
+<div id="skuExcelPreview" class="notice">Template Excel mengikuti peserta dan jenis SKU yang dipilih di atas.</div>
+<div class="table-wrap" id="skuItemsWrap"><div class="empty">Pilih peserta dan jenis SKU untuk menampilkan butir penilaian.</div></div>
+<div class="toolbar"><button class="btn" type="button" id="skuSave">Simpan Penilaian</button><button class="btn light" type="button" id="skuCancel">Tutup Form</button></div>
+</section>
+\n<section class="panel" id="skkFormPanel" hidden>
+<h3 id="skkFormTitle">Tambah Penilaian TKK</h3>
+<p class="sub">Pilih peserta, jenis TKK, dan tingkat kecakapan yang dicapai.</p>
+<form id="skkForm">
+<div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+<label>Peserta<select id="skkParticipant" required style="display:block;width:100%;padding:10px;margin-top:6px"><option value="">Pilih peserta</option></select></label>
+<label>Nama TKK<input id="skkName" type="text" required maxlength="150" placeholder="Ketik nama TKK" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<label>Predikat / Tingkat<select id="skkLevel" required style="display:block;width:100%;padding:10px;margin-top:6px"><option value="purwa">Purwa</option><option value="madya">Madya</option><option value="utama">Utama</option></select></label>
+<label>Catatan<textarea id="skkNotes" rows="2" style="display:block;width:100%;padding:10px;margin-top:6px"></textarea></label>
+</div>
+<div class="toolbar"><button class="btn" id="skkSave" type="submit">Simpan TKK</button><button class="btn light" id="skkCancel" type="button">Batal</button></div>
+</form></section>
+
+<section class="panel" id="skkExcelPanel" hidden>
+<h3>Impor SKK melalui Excel</h3>
+<p class="sub">Unduh template, isi NTA peserta, nama TKK, dan tingkat kecakapan. Satu baris untuk satu TKK.</p>
+<div class="toolbar"><button class="btn light" type="button" id="skkTemplate">Unduh Template SKK.xlsx</button><input type="file" id="skkExcelFile" accept=".xlsx,.xls" aria-label="Pilih file Excel SKK"></div>
+<div id="skkExcelPreview" class="notice">Belum ada file yang dipilih.</div>
+<div class="toolbar"><button class="btn" type="button" id="skkExcelImport" disabled>Impor Data yang Valid</button><button class="btn light" type="button" id="skkExcelClear">Bersihkan</button></div>
+</section>
+<div id="isi"></div>
+<div class="notice" id="catatan">Data ditampilkan sesuai hak akses akun yang sedang masuk.</div>
+<a href="dashboard.html" style="display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold">← Kembali ke Dashboard</a>
+</section>
+</main>
+<footer><div class="footer-inner"><div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk mendukung pengelolaan data, penilaian kecakapan, dan penerbitan sertifikat.</p></div><div><h3>Identitas Ambalan</h3><p>Putra: Sanca Rangga Nurgaha</p><p>Putri: Cempaka Larang</p></div></div><div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div></footer>
+<script>
+const mt=document.getElementById("menuToggle"),nl=document.getElementById("navLinks");mt.addEventListener("click",()=>{const o=nl.classList.toggle("aktif");mt.setAttribute("aria-expanded",o);mt.textContent=o?"✕":"☰";});
+</script>
+<script type="module">
+import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
+import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
+const $=id=>document.getElementById(id);
+const configs={
+ sku:{title:"Penilaian SKU",desc:"Rekap penilaian Syarat Kecakapan Umum (SKU) anggota Pramuka.",tables:[["Penilaian SKU","sku_assessments"],["Butir / Materi SKU","sku_assessment_items"]]},
+ skk:{title:"Penilaian SKK",desc:"Rekap pencapaian Syarat Kecakapan Khusus dan Tanda Kecakapan Khusus.",tables:[["Data SKK / TKK","skk_tkk"]]},
+ sertifikat:{title:"Sertifikat",desc:"Daftar sertifikat yang telah tercatat pada sistem.",tables:[["Daftar Sertifikat","certificates"]]},
+ laporan:{title:"Laporan SI PRAM",desc:"Ringkasan jumlah data peserta, penilaian, SKK/TKK, dan sertifikat.",tables:[["Peserta","participants"],["Penilaian SKU","sku_assessments"],["Penilaian SKK / TKK","skk_tkk"],["Sertifikat","certificates"]]},
+ pengaturan:{title:"Pengaturan Sistem",desc:"Informasi konfigurasi dasar SI PRAM.",tables:[]},
+ panduan:{title:"Panduan Penggunaan",desc:"Petunjuk ringkas penggunaan aplikasi SI PRAM.",tables:[]}
+};
+const kind=new URLSearchParams(location.search).get("jenis")||"panduan";
+const cfg=configs[kind]||configs.panduan;
+let rowsForSearch=[];
+function safe(v){if(v===null||v===undefined||v==="")return"—";if(typeof v==="object")return JSON.stringify(v);return String(v)}
+function esc(v){return safe(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTable(title,table,rows){
+ const box=document.createElement("section");box.className="dataset";
+ const h=document.createElement("h3");h.textContent=title;box.append(h);
+ const note=document.createElement("p");note.className="sub";note.textContent="Tabel basis data: "+table+" · "+rows.length+" baris";box.append(note);
+ if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Belum ada data pada bagian ini.";box.append(empty);return box;}
+ const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const wrap=document.createElement("div");wrap.className="table-wrap";
+ const t=document.createElement("table");const thead=document.createElement("thead"),hr=document.createElement("tr");
+ ["No.",...keys].forEach(k=>{const th=document.createElement("th");th.textContent=k==="No."?k:k.replaceAll("_"," ");hr.append(th)});thead.append(hr);t.append(thead);
+ const body=document.createElement("tbody");
+ rows.forEach((r,i)=>{const tr=document.createElement("tr");const n=document.createElement("td");n.textContent=i+1;tr.append(n);keys.forEach(k=>{const td=document.createElement("td");td.textContent=safe(r[k]);tr.append(td)});body.append(tr)});
+ t.append(body);wrap.append(t);box.append(wrap);return box;
+}
+
+
+let activeProfile=null,participantOptions=[],skkRows=[],editingSkkId=null;
+let skkExcelRows=[],skkExcelValid=[];
+function initSkkForm(){
+ $("skkExcelPanel").hidden=false;
+ $("skkAdd").hidden=false;
+ $("skkTemplate").addEventListener("click",downloadSkkTemplate);
+ $("skkExcelFile").addEventListener("change",readSkkExcel);
+ $("skkExcelImport").addEventListener("click",importSkkExcel);
+ $("skkExcelClear").addEventListener("click",clearSkkExcel);
+ $("skkAdd").addEventListener("click",()=>openSkkForm());
+ $("skkCancel").addEventListener("click",()=>closeSkkForm());
+ $("skkForm").addEventListener("submit",saveSkk);
+}
+function downloadSkkTemplate(){
+ const data=[["nta","nama_tkk","level","catatan"],["ISI_NTA","Ketik nama TKK","purwa","Opsional"]];
+ const ws=XLSX.utils.aoa_to_sheet(data);
+ ws["!cols"]=[{wch:20},{wch:36},{wch:16},{wch:35}];
+ const guide=XLSX.utils.aoa_to_sheet([
+ ["PETUNJUK PENGISIAN TEMPLATE SKK"],
+ ["1. Satu baris untuk satu TKK yang dicapai peserta."],
+ ["2. Isi NTA sesuai data peserta yang terdaftar di SI PRAM."],
+ ["3. Ketik sendiri nama TKK; tidak menggunakan katalog."],
+ ["4. Kolom level hanya boleh diisi: purwa, madya, atau utama."],
+ ["5. Catatan boleh dikosongkan."],
+ ["6. Hapus baris contoh sebelum mengunggah file."]
+ ]);
+ guide["!cols"]=[{wch:90}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Data SKK");XLSX.utils.book_append_sheet(wb,guide,"Petunjuk");
+ XLSX.writeFile(wb,"Template_SKK_SI_PRAM.xlsx");
+}
+function clearSkkExcel(){
+ skkExcelRows=[];skkExcelValid=[];$("skkExcelFile").value="";
+ $("skkExcelPreview").className="notice";$("skkExcelPreview").textContent="Belum ada file yang dipilih.";
+ $("skkExcelImport").disabled=true;
+}
+async function readSkkExcel(){
+ const file=$("skkExcelFile").files[0];
+ skkExcelRows=[];skkExcelValid=[];$("skkExcelImport").disabled=true;
+ $("skkExcelPreview").className="notice";$("skkExcelPreview").textContent="Memeriksa file...";
+ if(!file)return;
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  const ws=wb.Sheets["Data SKK"]||wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+  if(!raw.length)throw new Error("Lembar Excel tidak berisi data.");
+  const required=["nta","nama_tkk","level","catatan"];
+  const headers=Object.keys(raw[0]).map(x=>x.trim().toLowerCase());
+  const missing=required.filter(x=>!headers.includes(x));
+  if(missing.length)throw new Error("Kolom wajib tidak ditemukan: "+missing.join(", ")+". Gunakan template resmi.");
+  const participantsByNta=new Map(participantOptions.map(p=>[String(p.nta||"").trim().toLowerCase(),p]));
+  const seen=new Set();const errors=[];const prepared=[];
+  raw.forEach((row,i)=>{
+   const line=i+2,nta=String(row.nta||"").trim(),name=String(row.nama_tkk||"").trim(),level=String(row.level||"").trim().toLowerCase(),notes=String(row.catatan||"").trim();
+   if(!nta&&!name&&!level&&!notes)return;
+   if(!nta||!name||!level){errors.push("Baris "+line+": NTA, nama TKK, dan level wajib diisi.");return;}
+   if(name.length>150){errors.push("Baris "+line+": nama TKK maksimal 150 karakter.");return;}
+   if(!["purwa","madya","utama"].includes(level)){errors.push("Baris "+line+": level harus purwa, madya, atau utama.");return;}
+   const p=participantsByNta.get(nta.toLowerCase());
+   if(!p){errors.push("Baris "+line+": NTA "+nta+" tidak ditemukan.");return;}
+   const key=p.id+"|"+name.toLowerCase()+"|"+level;
+   if(seen.has(key)){errors.push("Baris "+line+": duplikat nama TKK dan level pada peserta yang sama.");return;}
+   seen.add(key);
+   if(skkRows.some(x=>x.participant_id===p.id&&String(x.tkk_name).trim().toLowerCase()===name.toLowerCase()&&x.level===level)){
+    errors.push("Baris "+line+": "+name+" ("+level+") sudah tercatat untuk "+p.full_name+".");return;
+   }
+   prepared.push({participant_id:p.id,tkk_name:name,level,notes:notes||null});
+  });
+  skkExcelRows=prepared;skkExcelValid=errors.length?[]:prepared;
+  const preview=prepared.slice(0,8).map((x,i)=>{const p=participantOptions.find(z=>z.id===x.participant_id);return (i+1)+". "+p.full_name+" — "+x.tkk_name+" ("+x.level+")";});
+  $("skkExcelPreview").className="notice"+(errors.length?" error":"");
+  $("skkExcelPreview").innerHTML="<strong>"+prepared.length+" baris siap diperiksa.</strong>"+(errors.length?"<p>Kesalahan ditemukan:</p><ul>"+errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<p>Tidak ditemukan kesalahan format, peserta, atau duplikasi. Pratinjau:</p><ul>"+preview.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>");
+  $("skkExcelImport").disabled=errors.length>0||prepared.length===0;
+ }catch(err){$("skkExcelPreview").className="notice error";$("skkExcelPreview").textContent="File tidak dapat dibaca: "+err.message;}
+}
+async function importSkkExcel(){
+ if(!skkExcelValid.length)return;
+ if(!confirm("Impor "+skkExcelValid.length+" catatan TKK ke basis data?"))return;
+ const btn=$("skkExcelImport");btn.disabled=true;btn.textContent="Mengimpor...";
+ const {error}=await supabase.rpc("import_skk_tkk",{p_rows:skkExcelValid});
+ btn.textContent="Impor Data yang Valid";
+ if(error){$("skkExcelPreview").className="notice error";$("skkExcelPreview").textContent="Impor gagal dan tidak ada data yang seharusnya tersimpan sebagian. Pastikan fungsi database import_skk_tkk sudah dibuat. Detail: "+error.message;btn.disabled=false;return;}
+ clearSkkExcel();await loadSkk();
+ $("pesan").className="notice";$("pesan").textContent="Impor SKK berhasil disimpan.";
+}
+function openSkkForm(row=null){
+ editingSkkId=row?.id||null;
+ $("skkFormTitle").textContent=row?"Ubah Penilaian TKK":"Tambah Penilaian TKK";
+ $("skkParticipant").innerHTML='<option value="">Pilih peserta</option>'+participantOptions.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
+ $("skkParticipant").value=row?.participant_id||"";
+ $("skkName").value=row?.tkk_name||"";
+ $("skkLevel").value=row?.level||"purwa";
+ $("skkNotes").value=row?.notes||"";
+ $("skkParticipant").disabled=!!row;
+ $("skkFormPanel").hidden=false;
+ $("skkFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeSkkForm(){ $("skkFormPanel").hidden=true;editingSkkId=null;$("skkForm").reset();$("skkParticipant").disabled=false; }
+async function loadSkk(){
+ const [pr,sr]=await Promise.all([
+  supabase.from("participants").select("id,nta,full_name,ambalan").order("full_name"),
+  supabase.from("skk_tkk").select("*").order("created_at",{ascending:false}).limit(1000)
+ ]);
+ if(pr.error)throw new Error("Data peserta: "+pr.error.message);
+ if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
+ participantOptions=pr.data||[];skkRows=sr.data||[];
+ $("metrik").innerHTML='<div class="metric"><strong>'+participantOptions.length+'</strong><span>Peserta tersedia</span></div><div class="metric"><strong>'+skkRows.length+'</strong><span>Catatan TKK tersimpan</span></div><div class="metric"><strong>51</strong><span>Jenis TKK tersedia</span></div>';
+ const byId=new Map(participantOptions.map(p=>[p.id,p]));
+ const filtered=skkRows.filter(r=>{const p=byId.get(r.participant_id);return (r.tkk_name+" "+r.level+" "+(p?.full_name||"")+" "+(p?.nta||"")).toLowerCase().includes($("cari").value.toLowerCase().trim())});
+ const table=document.createElement("div");table.className="table-wrap";
+ table.innerHTML='<table><thead><tr><th>No.</th><th>NTA</th><th>Nama Peserta</th><th>Jenis TKK</th><th>Predikat</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody></tbody></table>';
+ const body=table.querySelector("tbody");
+ if(!filtered.length){body.innerHTML='<tr><td colspan="7" class="empty">Belum ada penilaian TKK yang tercatat.</td></tr>';}
+ filtered.forEach((r,i)=>{const p=byId.get(r.participant_id)||{};const tr=document.createElement("tr");[i+1,p.nta||"—",p.full_name||"Peserta tidak ditemukan",r.tkk_name,r.level?.charAt(0).toUpperCase()+r.level?.slice(1),r.notes||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.append(td)});const td=document.createElement("td");td.innerHTML='<button class="btn light skk-edit" data-id="'+esc(r.id)+'">Edit</button> <button class="btn light skk-del" data-id="'+esc(r.id)+'">Hapus</button>';tr.append(td);body.append(tr);});
+ $("isi").replaceChildren(table);
+ $("isi").querySelectorAll(".skk-edit").forEach(b=>b.addEventListener("click",()=>{const r=skkRows.find(x=>x.id===b.dataset.id);if(r)openSkkForm(r)}));
+ $("isi").querySelectorAll(".skk-del").forEach(b=>b.addEventListener("click",async()=>{const r=skkRows.find(x=>x.id===b.dataset.id);if(!r||!confirm("Hapus catatan "+r.tkk_name+"?"))return;const {error}=await supabase.from("skk_tkk").delete().eq("id",r.id);if(error){$("pesan").textContent="Gagal menghapus: "+error.message;$("pesan").className="notice error";return;}await loadSkk();}));
+ $("pesan").className="notice";$("pesan").textContent="Data SKK/TKK berhasil dimuat.";
+}
+async function saveSkk(e){
+ e.preventDefault();const b=$("skkSave");b.disabled=true;b.textContent="Menyimpan...";
+ const payload={participant_id:$("skkParticipant").value,tkk_name:$("skkName").value.trim(),level:$("skkLevel").value,notes:$("skkNotes").value.trim()||null};
+ if(!payload.tkk_name){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="Nama TKK wajib diisi."; $("pesan").className="notice error";return;}
+ let duplicateQuery=supabase.from("skk_tkk").select("id").eq("participant_id",payload.participant_id).eq("tkk_name",payload.tkk_name).eq("level",payload.level);
+ if(editingSkkId)duplicateQuery=duplicateQuery.neq("id",editingSkkId);
+ const {data:duplicateRows,error:duplicateError}=await duplicateQuery.limit(1);
+ if(duplicateError){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="Pemeriksaan duplikasi gagal: "+duplicateError.message;$("pesan").className="notice error";return;}
+ if(duplicateRows?.length){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="TKK dengan nama dan tingkat yang sama sudah tercatat untuk peserta ini.";$("pesan").className="notice error";return;}
+ let result;
+ if(editingSkkId)result=await supabase.from("skk_tkk").update(payload).eq("id",editingSkkId);
+ else result=await supabase.from("skk_tkk").insert({...payload,recorded_by:activeProfile.userId});
+ b.disabled=false;b.textContent="Simpan TKK";
+ if(result.error){$("pesan").textContent="Data TKK gagal disimpan: "+result.error.message;$("pesan").className="notice error";return;}
+ closeSkkForm();await loadSkk();
+}
+
+
+const skuRequirements={
+bantara:[
+"Berani menyampaikan kritik dan saran dengan sopan dan santun kepada sesama teman.",
+"Dapat mengikuti jalannya diskusi dengan baik.",
+"Dapat saling menghormati dan toleransi dalam bakti antar umat beragama.",
+"Mengikuti pertemuan Ambalan sekurang-kurangnya 2 kali setiap bulan.",
+"Setia membayar iuran kepada gugus depan, dengan uang yang diperoleh dari usaha sendiri.",
+"Dapat berbahasa Indonesia dengan baik dan benar dalam pergaulan sehari-hari.",
+"Telah membantu mengelola kegiatan di Ambalan.",
+"Telah ikut aktif kerja bakti di masyarakat minimal 2 kali.",
+"Dapat menampilkan kesenian daerah di depan umum minimal satu kali.",
+"Mengenal, mengerti dan memahami isi AD & ART Gerakan Pramuka.",
+"Dapat menjelaskan sejarah Kepramukaan Indonesia dan dunia.",
+"Dapat menggunakan jam, kompas, tanda jejak dan tanda-tanda alam lainnya dalam pengembaraan.",
+"Dapat menjelaskan bentuk pengamalan Pancasila dalam kehidupan sehari-hari.",
+"Dapat menjelaskan tentang organisasi ASEAN dan PBB.",
+"Dapat menjelaskan tentang kewirausahaan.",
+"Dapat mendaur ulang barang bekas menjadi barang yang bermanfaat.",
+"Dapat menerapkan pengetahuannya tentang tali temali dan pionering dalam kehidupan sehari-hari.",
+"Selalu berolahraga, mampu melakukan olahraga renang gaya bebas dan menguasai 1 (satu) cabang olahraga tim.",
+"Dapat menjelaskan perkembangan fisik laki-laki dan perempuan.",
+"Dapat memimpin baris- berbaris dan menjelaskan peraturannya kepada anggota sangganya.",
+"Dapat menyebutkan beberapa penyakit infeksi, degeneratif dan penyakit yang disebabkan perilaku tidak sehat.",
+"lkut serta dalam perkemahan selama 3 hari berturut-turut.",
+"Dapat menjelaskan makna Rukun Iman dan Rukun Islam.",
+"Mampu menjelaskan makna Sholat berjamaah dan dapat mendirikan Sholat sunah secara individu.",
+"Mampu menjelaskan makna berpuasa serta macam-macam Puasa.",
+"Tahu tata cara merawat atau mengurus jenazah (Tajhizul Jenazah).",
+"Dapat membaca doa ljab Qobul Zakat.",
+"Dapat menghafal minimal sebuah hadist dan menjelaskan hadist tersebut."
+],
+laksana:[
+"Dapat menerima kritik orang lain, serta berani mengeluarkan pendapatnya dengan tertib, sopan dan santun kepada orang-orang di sekitarnya.",
+"Dapat mengikuti atau memimpin diskusi Ambalan dan mampu mengambil keputusan.",
+"Dapat menjadi penengah (memberi solusi), jika terjadi ketidaksepahaman dalam kelompoknya.",
+"Mengikuti pertemuan Ambalan sekurang-kurangnya 3 kali setiap bulan.",
+"Setia membayar iuran kepada gugus depannya, dengan uang yang diperoleh dari usaha sendiri, serta membantu Ambalan dalam mengelola administrasi keuangan.",
+"Dapat memimpin rapat dan membuat risalah dengan baik.",
+"Pernah memimpin kegiatan di tingkat Ambalan.",
+"Pernah memimpin kerja bakti di masyarakat minimal 2 kali.",
+"Dapat memimpin kelompok dalam menampilkan salah satu jenis kesenian daerah.",
+"Dapat menjelaskan isi AD & ART Gerakan Pramuka kepada Ambalan.",
+"Dapat menjelaskan di muka umum tentang sejarah kepramukaan Indonesia dan dunia.",
+"Dapat melakukan pengembaraan selama 3 hari dan atau mengatur kehidupan perkemahan selama minimal 3 hari.",
+"Dapat menjelaskan sejarah, arti, tata cara penggunaan dan kiasan Sang Merah Putih.",
+"Dapat menjelaskan peran Indonesia dalam organisasi ASEAN dan PBB.",
+"Telah memiliki keterampilan kewirausahaan yang dapat menghasilkan uang.",
+"Dapat membuat salah satu jenis peralatan teknologi tepat guna.",
+"Secara berkelompok dapat membuat struktur dari keterampilan tali temali dan pionering, yang dapat digunakan masyarakat.",
+"Selalu berolahraga. Dapat melakukan olahraga renang selain gaya bebas dan menguasai 1 (satu) cabang olahraga lainnya.",
+"Dapat memahami dan menjelaskan tentang kesehatan reproduksi.",
+"Dapat mempersiapkan dan melaksana-kan upacara umum minimal 3 kali.",
+"Dapat menyebutkan penyebab dan cara pencegahan penyakit infeksi, degeneratif dan penyakit yang disebabkan perilaku tidak sehat.",
+"Dapat menjelaskan makna Rukun Iman dan Rukun Islam di muka Pasukan Penggalang atau Ambalan Penegak.",
+"Dapat menjelaskan rukun sholat dan dapat mendirikan sholat sunah.",
+"Dapat menjelaskan rukun puasa serta dapat melakukan salah satu puasa sunah.",
+"Memahami tata cara merawat/mengurus jenazah.",
+"Pernah menjadi amil zakat.",
+"Dapat menghafal ayat tematik, dari alquran dan mampu menjelaskannya."
+]};
+let skuParticipants=[],skuAssessments=[],skuCurrentItems=[];
+function skuSetMessage(message,isError=false){$("pesan").className="notice"+(isError?" error":"");$("pesan").textContent=message;}
+function skuSelectedRequirements(){return skuRequirements[$("skuType").value]||[];}
+function skuRenderItems(existing=[]){
+ const req=skuSelectedRequirements();const map=new Map(existing.map(x=>[x.requirement_no,x]));
+ const rows=req.map((text,i)=>{const old=map.get(i+1)||{};return '<tr><td>'+(i+1)+'</td><td>'+esc(text)+'</td><td><select class="sku-grade" data-no="'+(i+1)+'"><option value="">Belum dinilai</option><option value="baik" '+(old.grade==="baik"?"selected":"")+'>Baik</option><option value="istimewa" '+(old.grade==="istimewa"?"selected":"")+'>Istimewa</option></select></td><td><input class="sku-row-notes" data-notes="'+(i+1)+'" value="'+esc(old.notes||"")+'" placeholder="Catatan (opsional)"></td></tr>';}).join("");
+ $("skuItemsWrap").innerHTML='<table class="sku-table"><thead><tr><th>No.</th><th>Persyaratan resmi</th><th>Predikat</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+async function skuLoadExisting(){
+ const pid=$("skuParticipant").value,type=$("skuType").value;
+ if(!pid){$("skuItemsWrap").innerHTML='<div class="empty">Pilih peserta untuk menampilkan butir penilaian.</div>';return;}
+ const {data:a,error:ae}=await supabase.from("sku_assessments").select("id,status").eq("participant_id",pid).eq("type",type).maybeSingle();
+ if(ae){skuSetMessage("Gagal memuat penilaian SKU: "+ae.message,true);return;}
+ let items=[];
+ if(a){const {data,error}=await supabase.from("sku_assessment_items").select("requirement_no,requirement_text,grade,notes").eq("assessment_id",a.id).order("requirement_no");if(error){skuSetMessage("Gagal memuat butir SKU: "+error.message,true);return;}items=data||[];}
+ skuCurrentItems=items;skuRenderItems(items);
+ $("skuExcelPreview").textContent=a?"Penilaian tersimpan. Status: "+a.status+". Perubahan dapat disimpan kembali.":"Belum ada penilaian untuk peserta dan jenis SKU ini.";
+}
+function initSkuForm(){
+ $("skuAdd").hidden=false;$("skuFormPanel").hidden=true;
+ $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
+ $("skuParticipant").addEventListener("change",skuLoadExisting);
+ $("skuType").addEventListener("change",skuLoadExisting);
+ $("skuAdd").addEventListener("click",()=>{$("skuFormPanel").hidden=false;$("skuFormPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+ $("skuCancel").addEventListener("click",()=>{$("skuFormPanel").hidden=true;});
+ $("skuSave").addEventListener("click",saveSkuAssessment);
+ $("skuTemplate").addEventListener("click",downloadSkuTemplate);
+ $("skuExcelFile").addEventListener("change",readSkuExcel);
+ $("skuExcelClear").addEventListener("click",()=>{$("skuExcelFile").value="";$("skuExcelPreview").textContent="Template Excel mengikuti peserta dan jenis SKU yang dipilih di atas.";});
+}
+function downloadSkuTemplate(){
+ const pid=$("skuParticipant").value,type=$("skuType").value;
+ if(!pid){skuSetMessage("Pilih peserta terlebih dahulu sebelum mengunduh template Excel.",true);return;}
+ const req=skuSelectedRequirements();
+ const rows=[["nomor_butir","persyaratan_resmi","predikat","catatan"],...req.map((t,i)=>[i+1,t,"",""])];
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:14},{wch:100},{wch:18},{wch:35}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,type==="bantara"?"SKU Bantara":"SKU Laksana");
+ XLSX.writeFile(wb,"Template_SKU_"+(type==="bantara"?"Bantara":"Laksana")+"_SI_PRAM.xlsx");
+}
+async function readSkuExcel(){
+ const file=$("skuExcelFile").files[0];if(!file)return;
+ const pid=$("skuParticipant").value,type=$("skuType").value,req=skuSelectedRequirements();
+ $("skuExcelPreview").textContent="Memeriksa file Excel...";
+ if(!pid){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Pilih peserta terlebih dahulu.";return;}
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),sheet=wb.Sheets[type==="bantara"?"SKU Bantara":"SKU Laksana"]||wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
+  const headers=raw.length?Object.keys(raw[0]).map(x=>x.trim().toLowerCase()):[];
+  const required=["nomor_butir","persyaratan_resmi","predikat","catatan"];
+  if(required.some(x=>!headers.includes(x)))throw new Error("Kolom tidak sesuai template resmi.");
+  if(raw.length!==req.length)throw new Error("Jumlah baris harus tepat "+req.length+" butir.");
+  const seen=new Set(),prepared=[];
+  raw.forEach((r,i)=>{
+   const no=Number(r.nomor_butir),text=String(r.persyaratan_resmi||"").trim(),grade=String(r.predikat||"").trim().toLowerCase(),notes=String(r.catatan||"").trim();
+   if(no!==i+1||seen.has(no))throw new Error("Nomor butir tidak lengkap atau berurutan pada baris Excel "+(i+2)+".");
+   seen.add(no);
+   if(text!==req[i])throw new Error("Redaksi persyaratan pada butir "+(i+1)+" berubah. Gunakan template asli dan jangan mengubah kolom persyaratan.");
+   if(grade&&!["baik","istimewa"].includes(grade))throw new Error("Predikat butir "+(i+1)+" harus kosong, Baik, atau Istimewa.");
+   prepared.push({requirement_no:no,requirement_text:req[i],grade:grade||null,notes:notes||null});
+  });
+  $("skuExcelPreview").className="notice";
+  $("skuExcelPreview").innerHTML="<strong>File valid: "+prepared.length+" butir "+(type==="bantara"?"Bantara":"Laksana")+".</strong><p>Peserta: "+esc(skuParticipants.find(p=>p.id===pid)?.full_name||"")+". Data siap disimpan setelah konfirmasi.</p><button class='btn' type='button' id='skuApplyExcel'>Gunakan Hasil Excel</button>";
+  $("skuApplyExcel").addEventListener("click",()=>{if($("skuParticipant").value!==pid||$("skuType").value!==type){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Peserta atau jenis SKU berubah. Periksa kembali file Excel untuk pilihan yang baru.";return;}skuRenderItems(prepared);$("skuExcelPreview").textContent="Hasil Excel sudah dimasukkan ke formulir. Klik Simpan Penilaian untuk menyimpan ke database.";});
+  window.__skuExcelPrepared=prepared;
+ }catch(err){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Excel ditolak: "+err.message;}
+}
+async function saveSkuAssessment(){
+ const pid=$("skuParticipant").value,type=$("skuType").value,req=skuSelectedRequirements();
+ if(!pid){skuSetMessage("Pilih peserta terlebih dahulu.",true);return;}
+ const rows=req.map((text,i)=>({requirement_no:i+1,requirement_text:text,grade:$("skuItemsWrap").querySelector('[data-no="'+(i+1)+'"]')?.value||null,notes:$("skuItemsWrap").querySelector('[data-notes="'+(i+1)+'"]')?.value.trim()||null}));
+ const btn=$("skuSave");btn.disabled=true;btn.textContent="Menyimpan...";
+ const {data,error}=await supabase.rpc("save_sku_assessment",{p_participant_id:pid,p_type:type,p_rows:rows});
+ btn.disabled=false;btn.textContent="Simpan Penilaian";
+ if(error){skuSetMessage("Penilaian SKU gagal disimpan: "+error.message,true);return;}
+ skuSetMessage("Penilaian "+(type==="bantara"?"Bantara":"Laksana")+" berhasil disimpan. "+data.graded+" dari "+data.total+" butir telah dinilai. Status: "+data.status+".");
+ await loadSku();
+ await skuLoadExisting();
+}
+async function loadSku(){
+ const [pr,ar]=await Promise.all([
+  supabase.from("participants").select("id,nta,full_name,ambalan").order("full_name"),
+  supabase.from("sku_assessments").select("*").order("updated_at",{ascending:false})
+ ]);
+ if(pr.error)throw new Error("Data peserta: "+pr.error.message);
+ if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
+ skuParticipants=pr.data||[];skuAssessments=ar.data||[];
+ const selectedParticipant=$("skuParticipant").value;
+ $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
+ $("skuParticipant").value=selectedParticipant;
+ const {data:items,error:ie}=await supabase.from("sku_assessment_items").select("assessment_id,grade");
+ if(ie)throw new Error("Data butir SKU: "+ie.message);
  const byAssessment=new Map();(items||[]).forEach(x=>{const a=byAssessment.get(x.assessment_id)||{total:0,graded:0};a.total++;if(x.grade)a.graded++;byAssessment.set(x.assessment_id,a);});
  $("metrik").innerHTML='<div class="metric"><strong>'+skuParticipants.length+'</strong><span>Peserta tersedia</span></div><div class="metric"><strong>'+skuAssessments.length+'</strong><span>Penilaian SKU tersimpan</span></div><div class="metric"><strong>'+skuAssessments.filter(x=>x.status==="memenuhi_syarat"||x.status==="sudah_diterbitkan").length+'</strong><span>Penilaian memenuhi syarat</span></div>';
  const byId=new Map(skuParticipants.map(p=>[p.id,p]));
