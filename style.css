@@ -695,3 +695,64 @@ footer p {
     padding: 25px 20px;
   }
 }
+
+/* =================================
+   PALET KUNING EMAS — BERANDA SAJA
+   ================================= */
+.halaman-beranda {
+  --hijau: #17243a;
+  --hijau-muda: #202f49;
+  --hijau-terang: #34445f;
+  --krem: #f7f5ef;
+  --emas: #e8b323;
+  --emas-muda: #f5d875;
+  --putih: #ffffff;
+  --teks: #202b3b;
+  --abu: #667085;
+  --bayangan: 0 8px 25px rgba(23, 36, 58, .08);
+}
+
+.halaman-beranda .hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(232,179,35,.22), transparent 28%),
+    linear-gradient(120deg, #111c30, #202f49 68%, #34445f);
+}
+
+.halaman-beranda .hero::after {
+  color: rgba(255,255,255,.045);
+}
+
+.halaman-beranda .info-panel {
+  background: linear-gradient(120deg, #17243a, #263650);
+  border-left-color: var(--emas);
+}
+
+.halaman-beranda .ikon {
+  background: #fff4cf;
+  color: #17243a;
+}
+
+.halaman-beranda .kartu,
+.halaman-beranda .akses-kartu {
+  border-color: #e8dfc9;
+}
+
+.halaman-beranda .kartu:hover {
+  box-shadow: 0 12px 28px rgba(23,36,58,.12);
+}
+
+.halaman-beranda footer {
+  background: #111c30;
+  border-top-color: var(--emas);
+}
+
+.halaman-beranda .nav-links .login-link,
+.halaman-beranda .tombol {
+  color: #17243a;
+}
+
+.halaman-beranda .nav-links .login-link:hover,
+.halaman-beranda .tombol:hover {
+  color: #17243a;
+  background: #f5d875;
+}
