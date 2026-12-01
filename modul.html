@@ -42,7 +42,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <form id="skkForm">
 <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
 <label>Peserta<select id="skkParticipant" required style="display:block;width:100%;padding:10px;margin-top:6px"><option value="">Pilih peserta</option></select></label>
-<label>Jenis TKK<select id="skkName" required style="display:block;width:100%;padding:10px;margin-top:6px"></select></label>
+<label>Nama TKK<input id="skkName" type="text" required maxlength="150" placeholder="Ketik nama TKK" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
 <label>Predikat / Tingkat<select id="skkLevel" required style="display:block;width:100%;padding:10px;margin-top:6px"><option value="purwa">Purwa</option><option value="madya">Madya</option><option value="utama">Utama</option></select></label>
 <label>Catatan<textarea id="skkNotes" rows="2" style="display:block;width:100%;padding:10px;margin-top:6px"></textarea></label>
 </div>
@@ -89,10 +89,9 @@ function renderTable(title,table,rows){
  t.append(body);wrap.append(t);box.append(wrap);return box;
 }
 
-const TKK_NAMES=["TKK Shalat","TKK Khotib (Pa)","TKK Qori","TKK Muadzin (Pa)","TKK Penabung","TKK Pembaca","TKK Pengatur Rumah","TKK Pengatur Meja Makan","TKK Pemimpin Menyanyi (Dirigent/Conductor)","TKK Penyanyi","TKK Pengarang","TKK Gerak Jalan","TKK Pengamat","TKK Berkemah","TKK Juru Kebun","TKK Juru Bambu","TKK Juru Anyam","TKK Juru Potret","TKK Penangkap Ikan","TKK Pengumpul (salah satu dari Pengumpul Benda, Lencana, Mata Uang, Tanaman, dll.)","TKK Juru Semboyan","TKK Penjahit","TKK Pengendara Sepeda","TKK Juru Masak","TKK Komunikasi","TKK Petani Padi","TKK Juru Peta","TKK Juru Isyarat Bendera","TKK Pemadam Kebakaran","TKK Pengaman Lalulintas","TKK Pengaman Kampung/Desa (Pa)","TKK Penerima Tamu","TKK Penunjuk Jalan","TKK Perawat Anak (Pi)","TKK Perawatan Keluarga (Pi)","TKK Juru Penerang","TKK Korespondensi","TKK Peternak Ayam","TKK P3K","TKK Entrepreneurship (Saka Widya Budaya Bakti)","TKK Vokasional (Saka Widya Budaya Bakti)","TKK Desain (Saka Widya Budaya Bakti)","TKK Fotografi (Saka Widya Budaya Bakti)","TKK Permainan Tradisional (Saka Widya Budaya Bakti)","TKK Makanan Tradisional (Saka Widya Budaya Bakti)","TKK Kependudukan (Saka Kencana)","TKK Kesehatan Reproduksi (Saka Kencana)","TKK Kesehatan Keluarga (Saka Kencana)","TKK Kesejahteraan Keluarga (Saka Kencana)","TKK NAPZA (Saka Kencana)","TKK Pendewasaan Usia Perkawinan (Saka Kencana)"];
+
 let activeProfile=null,participantOptions=[],skkRows=[],editingSkkId=null;
 function initSkkForm(){
- const sel=$("skkName");sel.innerHTML=TKK_NAMES.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
  $("skkAdd").hidden=false;
  $("skkAdd").addEventListener("click",()=>openSkkForm());
  $("skkCancel").addEventListener("click",()=>closeSkkForm());
@@ -103,7 +102,7 @@ function openSkkForm(row=null){
  $("skkFormTitle").textContent=row?"Ubah Penilaian TKK":"Tambah Penilaian TKK";
  $("skkParticipant").innerHTML='<option value="">Pilih peserta</option>'+participantOptions.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
  $("skkParticipant").value=row?.participant_id||"";
- $("skkName").value=row?.tkk_name||TKK_NAMES[0];
+ $("skkName").value=row?.tkk_name||"";
  $("skkLevel").value=row?.level||"purwa";
  $("skkNotes").value=row?.notes||"";
  $("skkParticipant").disabled=!!row;
@@ -134,7 +133,13 @@ async function loadSkk(){
 }
 async function saveSkk(e){
  e.preventDefault();const b=$("skkSave");b.disabled=true;b.textContent="Menyimpan...";
- const payload={participant_id:$("skkParticipant").value,tkk_name:$("skkName").value,level:$("skkLevel").value,notes:$("skkNotes").value.trim()||null};
+ const payload={participant_id:$("skkParticipant").value,tkk_name:$("skkName").value.trim(),level:$("skkLevel").value,notes:$("skkNotes").value.trim()||null};
+ if(!payload.tkk_name){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="Nama TKK wajib diisi."; $("pesan").className="notice error";return;}
+ let duplicateQuery=supabase.from("skk_tkk").select("id").eq("participant_id",payload.participant_id).eq("tkk_name",payload.tkk_name).eq("level",payload.level);
+ if(editingSkkId)duplicateQuery=duplicateQuery.neq("id",editingSkkId);
+ const {data:duplicateRows,error:duplicateError}=await duplicateQuery.limit(1);
+ if(duplicateError){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="Pemeriksaan duplikasi gagal: "+duplicateError.message;$("pesan").className="notice error";return;}
+ if(duplicateRows?.length){b.disabled=false;b.textContent="Simpan TKK";$("pesan").textContent="TKK dengan nama dan tingkat yang sama sudah tercatat untuk peserta ini.";$("pesan").className="notice error";return;}
  let result;
  if(editingSkkId)result=await supabase.from("skk_tkk").update(payload).eq("id",editingSkkId);
  else result=await supabase.from("skk_tkk").insert({...payload,recorded_by:activeProfile.userId});
