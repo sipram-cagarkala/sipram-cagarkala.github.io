@@ -417,7 +417,8 @@ async function loadSku(){
 async function load(){
  $("pesan").className="notice";$("pesan").textContent="Memuat data...";
  $("isi").replaceChildren();$("metrik").replaceChildren();rowsForSearch=[];
- if(kind==="sku"){try{await loadSku();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}\n if(kind==="skk"){try{await loadSkk();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
+ if(kind==="sku"){try{await loadSku();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
+ if(kind==="skk"){try{await loadSkk();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
  if(kind==="pengaturan"){
   $("isi").innerHTML='<div class="notice">Pengaturan sistem akan memuat pengelolaan identitas ambalan, tahun kegiatan, dan parameter penerbitan setelah struktur konfigurasi ditetapkan. Akses halaman ini dibatasi untuk Admin Utama.</div>';
   $("metrik").innerHTML='<div class="metric"><strong>SI PRAM</strong><span>Nama aplikasi</span></div><div class="metric"><strong>Supabase</strong><span>Penyimpanan dan autentikasi</span></div>';
@@ -446,7 +447,8 @@ async function load(){
 $("judul").textContent=cfg.title;$("deskripsi").textContent=cfg.desc;
 $("muat").addEventListener("click",load);
 $("cari").addEventListener("input",()=>{
- if(kind==="sku"){loadSku().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}\n if(kind==="skk"){loadSkk().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
+ if(kind==="sku"){loadSku().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
+ if(kind==="skk"){loadSkk().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
  const q=$("cari").value.toLowerCase().trim();
  document.querySelectorAll("#isi tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");
 });
@@ -456,7 +458,8 @@ async function init(){
  const {data:profile,error}=await supabase.from("profiles").select("role,is_active").eq("id",session.user.id).single();
  if(error||!profile||!profile.is_active){await supabase.auth.signOut();location.replace("login.html");return;}
  activeProfile={userId:session.user.id,role:profile.role};
- if(kind==="sku")initSkuForm();\n if(kind==="skk")initSkkForm();
+ if(kind==="sku")initSkuForm();
+ if(kind==="skk")initSkkForm();
  if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
