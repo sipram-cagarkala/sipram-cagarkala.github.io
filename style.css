@@ -1380,3 +1380,118 @@ footer p {
   font-family: "Manrope", "Segoe UI", sans-serif;
   font-weight: 800;
 }
+
+
+/* PALET WARNA GLOBAL SI PRAM: KUNING, EMAS, ORANYE, NAVY */
+:root {
+  --hijau: #173b68;
+  --hijau-muda: #24558b;
+  --hijau-terang: #326da5;
+  --krem: #fff9e9;
+  --emas: #ffd43b;
+  --emas-muda: #ffe477;
+  --putih: #fffdf7;
+  --teks: #263b50;
+  --abu: #647487;
+  --bayangan: 0 8px 25px rgba(23, 59, 104, .09);
+}
+
+/* Identitas dan navigasi seluruh halaman */
+body {
+  background: var(--krem);
+  color: var(--teks);
+}
+
+header {
+  background: linear-gradient(110deg, #ffdf63 0%, #ffd13d 100%);
+  color: #173b68;
+  border-bottom: 3px solid #24558b;
+}
+
+.identitas h1 {
+  color: #102f52;
+}
+
+.identitas p {
+  color: #173b68;
+}
+
+nav {
+  background: linear-gradient(110deg, #173b68, #24558b);
+}
+
+.nav-links a:hover {
+  color: #ffe477;
+}
+
+.nav-links .login-link {
+  background: #ffd43b;
+  color: #173b68;
+}
+
+.nav-links .login-link:hover {
+  background: #ffe477;
+  color: #173b68;
+}
+
+/* Tombol dan elemen utama */
+.tombol,
+.btn:not(.light) {
+  background: #ffd43b;
+  color: #173b68;
+  border-color: #e5ad16;
+}
+
+.tombol:hover,
+.btn:not(.light):hover {
+  background: #f5a623;
+  color: #102f52;
+}
+
+.tombol-outline {
+  border-color: #24558b;
+  color: #173b68;
+}
+
+.tombol-outline:hover {
+  background: rgba(36,85,139,.08);
+}
+
+/* Footer seluruh halaman */
+footer {
+  background: linear-gradient(115deg, #ffdf63 0%, #ffd43b 58%, #f5a623 100%);
+  color: #173b68;
+  border-top: 4px solid #24558b;
+}
+
+footer h3 {
+  color: #173b68;
+}
+
+footer p {
+  color: #294d73;
+}
+
+.footer-bottom {
+  border-top-color: rgba(23,59,104,.25);
+  color: #294d73;
+}
+
+/* Heading, kartu, dan panel menggunakan identitas navy */
+.judul-bagian h2,
+.kartu h3,
+.akses-kartu h3,
+.modul h2,
+.modul h3 {
+  color: #173b68;
+}
+
+.garis {
+  background: linear-gradient(90deg, #24558b, #ffd43b, #f5a623);
+}
+
+.ikon {
+  background: #fff1bd;
+  color: #24558b;
+  border-color: #f3dc8d;
+}
