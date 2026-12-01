@@ -756,3 +756,114 @@ footer p {
   color: #17243a;
   background: #f5d875;
 }
+
+/* =================================
+   BERANDA: KUNING DOMINAN + AKSEN NAVY
+   ================================= */
+.halaman-beranda header {
+  background: #e8b323;
+  color: #17243a;
+  border-bottom: 4px solid #17243a;
+}
+
+.halaman-beranda .identitas p {
+  color: #34445f;
+}
+
+.halaman-beranda nav,
+.halaman-beranda .nav-links {
+  background: #f0c64f;
+}
+
+.halaman-beranda .nav-links a {
+  color: #17243a;
+}
+
+.halaman-beranda .nav-links a:hover {
+  color: #ffffff;
+}
+
+.halaman-beranda .nav-links .login-link {
+  background: #17243a;
+  color: #ffffff;
+}
+
+.halaman-beranda .nav-links .login-link:hover {
+  background: #34445f;
+  color: #ffffff;
+}
+
+.halaman-beranda .menu-toggle {
+  color: #17243a;
+  border-color: rgba(23,36,58,.4);
+}
+
+.halaman-beranda .hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,255,255,.34), transparent 28%),
+    linear-gradient(120deg, #e8b323, #f2cc62 68%, #f7dc91);
+  color: #17243a;
+}
+
+.halaman-beranda .hero::after {
+  color: rgba(23,36,58,.07);
+}
+
+.halaman-beranda .hero-label {
+  color: #17243a;
+  border-color: rgba(23,36,58,.35);
+}
+
+.halaman-beranda .hero h2 span,
+.halaman-beranda .hero p {
+  color: #263650;
+}
+
+.halaman-beranda .tombol {
+  background: #17243a;
+  color: #ffffff;
+}
+
+.halaman-beranda .tombol:hover {
+  background: #34445f;
+  color: #ffffff;
+}
+
+.halaman-beranda .tombol-outline {
+  border-color: #17243a;
+  color: #17243a;
+}
+
+.halaman-beranda .tombol-outline:hover {
+  background: rgba(23,36,58,.08);
+}
+
+.halaman-beranda .judul-bagian .label-kecil {
+  color: #34445f;
+}
+
+.halaman-beranda .garis {
+  background: #17243a;
+}
+
+.halaman-beranda .status {
+  color: #17243a;
+  border-color: rgba(23,36,58,.28);
+  background: rgba(23,36,58,.06);
+}
+
+.halaman-beranda .info-panel {
+  background: linear-gradient(120deg, #17243a, #263650);
+  border-left-color: #e8b323;
+}
+
+.halaman-beranda .info-panel h3,
+.halaman-beranda footer h3 {
+  color: #f5d875;
+}
+
+@media (max-width: 600px) {
+  .halaman-beranda .nav-links {
+    background: #f0c64f;
+  }
+}
