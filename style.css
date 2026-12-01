@@ -1275,3 +1275,52 @@ footer p {
   color: #294d73;
   margin: 0;
 }
+
+
+/* PENEGASAN TIPOGRAFI DAN KONTRAS BERANDA */
+.halaman-beranda .identitas h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  line-height: 1.05;
+  color: #102f52;
+  text-shadow: 0 1px 0 rgba(255,255,255,.35);
+}
+
+.halaman-beranda .identitas p {
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  color: #173b68;
+}
+
+.halaman-beranda .hero {
+  color: #102b49;
+}
+
+.halaman-beranda .hero h2 {
+  color: #102b49;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.halaman-beranda .hero h2 span {
+  display: inline-block;
+  color: #123f70;
+  font-weight: 900;
+}
+
+.halaman-beranda .hero p {
+  color: #203b59;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.halaman-beranda .hero-label {
+  color: #102f52;
+  background: rgba(255,255,255,.62);
+  border: 1px solid rgba(18,63,112,.35);
+  font-weight: 800;
+}
