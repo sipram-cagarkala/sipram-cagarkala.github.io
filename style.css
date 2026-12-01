@@ -587,3 +587,111 @@ footer p {
     height: 34px;
   }
 }
+
+/* =================================
+   HALAMAN LOGIN SI PRAM
+================================= */
+
+.login-halaman {
+  min-height: 65vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 5%;
+  background:
+    radial-gradient(circle at top right, rgba(199,164,91,.12), transparent 35%),
+    var(--krem);
+}
+
+.login-container {
+  width: 100%;
+  max-width: 460px;
+  background: var(--putih);
+  border: 1px solid #e5dcc8;
+  border-top: 5px solid var(--emas);
+  border-radius: 12px;
+  padding: 35px;
+  box-shadow: var(--bayangan);
+}
+
+.login-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-heading h2 {
+  color: var(--hijau);
+  font-size: 27px;
+  margin-bottom: 7px;
+}
+
+.login-heading p {
+  color: var(--abu);
+  font-size: 14px;
+}
+
+.login-form .form-group {
+  margin-bottom: 19px;
+}
+
+.login-form label {
+  display: block;
+  color: var(--hijau);
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d8d5c9;
+  border-radius: 6px;
+  background: white;
+  color: var(--teks);
+  font-size: 15px;
+  outline: none;
+}
+
+.login-form input:focus {
+  border-color: var(--hijau-muda);
+  box-shadow: 0 0 0 3px rgba(40,88,62,.10);
+}
+
+.login-form button {
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.login-keterangan {
+  text-align: center;
+  color: var(--abu);
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+.login-kembali {
+  display: block;
+  text-align: center;
+  color: var(--hijau-muda);
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.login-kembali:hover {
+  color: #9b7937;
+}
+
+@media (max-width: 600px) {
+  .login-halaman {
+    padding: 35px 6%;
+  }
+
+  .login-container {
+    padding: 25px 20px;
+  }
+}
