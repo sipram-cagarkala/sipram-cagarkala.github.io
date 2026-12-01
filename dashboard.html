@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard Sistem Informasi Pramuka">
+  <title>Dashboard | SI PRAM</title>
+  <link rel="stylesheet" href="style.css?v=3">
+
+  <style>
+    .dashboard {
+      padding: 35px 5%;
+      min-height: 65vh;
+      background: var(--krem);
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .dashboard-header h2 {
+      color: var(--hijau);
+      margin-bottom: 5px;
+    }
+
+    .dashboard-header p {
+      color: var(--abu);
+      font-size: 14px;
+    }
+
+    .user-info {
+      background: var(--putih);
+      border: 1px solid #e5dcc8;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--hijau);
+      font-size: 14px;
+    }
+
+    .dashboard-menu {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .dashboard-card {
+      display: block;
+      background: var(--putih);
+      border: 1px solid #e5dcc8;
+      border-radius: 10px;
+      padding: 22px;
+      color: var(--teks);
+      text-decoration: none;
+      transition: .2s;
+      min-height: 125px;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--emas);
+      box-shadow: 0 5px 16px rgba(0,0,0,.08);
+    }
+
+    .dashboard-card .card-icon {
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    .dashboard-card h3 {
+      color: var(--hijau);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .dashboard-card p {
+      color: var(--abu);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .dashboard-welcome {
+      background: linear-gradient(120deg, var(--hijau), var(--hijau-muda));
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    .dashboard-welcome h3 {
+      margin-bottom: 7px;
+      font-size: 21px;
+    }
+
+    .dashboard-welcome p {
+      font-size: 14px;
+      opacity: .9;
+    }
+
+    .dashboard-status {
+      margin-top: 25px;
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--putih);
+      border: 1px solid #e5dcc8;
+      color: var(--abu);
+      font-size: 13px;
+    }
+
+    .logout-button {
+      border: 1px solid var(--emas);
+      background: transparent;
+      color: var(--hijau);
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .logout-button:hover {
+      background: var(--hijau);
+      color: white;
+    }
+
+    @media(max-width: 900px) {
+      .dashboard-menu {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 500px) {
+      .dashboard-menu {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-ambalan">
+        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra">
+      </div>
+
+      <div class="identitas">
+        <h1>SI PRAM</h1>
+        <p>Sistem Informasi Pramuka</p>
+      </div>
+
+      <div class="logo-ambalan">
+        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri">
+      </div>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-links">
+        <a href="dashboard.html" class="aktif">Dashboard</a>
+        <a href="index.html">Beranda Publik</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+
+    <div class="dashboard-header">
+      <div>
+        <h2>Dashboard SI PRAM</h2>
+        <p>Panel pengelolaan Sistem Informasi Pramuka</p>
+      </div>
+
+      <div class="user-info" id="userInfo">
+        Memeriksa sesi...
+      </div>
+    </div>
+
+    <section class="dashboard-welcome">
+      <h3 id="welcomeName">Selamat datang</h3>
+      <p id="welcomeRole">Memuat informasi akun...</p>
+    </section>
+
+    <section>
+      <div class="dashboard-menu">
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">👥</div>
+          <h3>Data Peserta</h3>
+          <p>Pengelolaan identitas dan data anggota Pramuka.</p>
+        </a>
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">📋</div>
+          <h3>Penilaian SKU</h3>
+          <p>Pengelolaan penilaian SKU Bantara dan Laksana.</p>
+        </a>
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">🏅</div>
+          <h3>Penilaian SKK</h3>
+          <p>Pencatatan TKK dan tingkat pencapaiannya.</p>
+        </a>
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">📜</div>
+          <h3>Sertifikat</h3>
+          <p>Penerbitan dan pengelolaan sertifikat.</p>
+        </a>
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">📊</div>
+          <h3>Laporan</h3>
+          <p>Rekapitulasi individu dan keseluruhan.</p>
+        </a>
+
+        <a href="#" class="dashboard-card" id="accountMenu">
+          <div class="card-icon">👤</div>
+          <h3>Kelola Akun</h3>
+          <p>Pengaturan akun Petugas dan Admin Utama.</p>
+        </a>
+
+        <a href="#" class="dashboard-card" id="settingsMenu">
+          <div class="card-icon">⚙️</div>
+          <h3>Pengaturan</h3>
+          <p>Pengaturan sistem dan identitas SI PRAM.</p>
+        </a>
+
+        <a href="#" class="dashboard-card">
+          <div class="card-icon">📖</div>
+          <h3>Panduan Penggunaan</h3>
+          <p>Petunjuk penggunaan aplikasi SI PRAM.</p>
+        </a>
+
+      </div>
+    </section>
+
+    <div class="dashboard-status" id="dashboardStatus">
+      Memeriksa keamanan sesi dan hak akses...
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h3>SI PRAM</h3>
+        <p>Sistem Informasi Pramuka</p>
+      </div>
+      <div>
+        <h3>Ambalan</h3>
+        <p>Sanca Rangga Nurgaha</p>
+        <p>Cempaka Larang</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 SI PRAM · Sistem Informasi Pramuka</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL =
+      "https://bunviawngtztqzokumhw.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const userInfo = document.getElementById("userInfo");
+    const welcomeName = document.getElementById("welcomeName");
+    const welcomeRole = document.getElementById("welcomeRole");
+    const status = document.getElementById("dashboardStatus");
+
+    async function checkDashboardAccess() {
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("full_name, nta, role, is_active")
+        .eq("id", session.user.id)
+        .single();
+
+      if (error || !profile || !profile.is_active) {
+        await supabase.auth.signOut();
+        window.location.replace("login.html");
+        return;
+      }
+
+      userInfo.textContent = profile.full_name;
+      welcomeName.textContent =
+        "Selamat datang, " + profile.full_name;
+
+      welcomeRole.textContent =
+        profile.role === "admin_utama"
+          ? "Administrator Utama SI PRAM"
+          : "Petugas SI PRAM";
+
+      status.textContent =
+        "Sesi aktif. NTA: " + profile.nta +
+        " · Hak akses: " + welcomeRole.textContent;
+
+      if (profile.role !== "admin_utama") {
+        document.getElementById("accountMenu").style.display = "none";
+        document.getElementById("settingsMenu").style.display = "none";
+      }
+
+      const logout = document.createElement("button");
+      logout.textContent = "Keluar";
+      logout.className = "logout-button";
+
+      logout.addEventListener("click", async function () {
+        logout.disabled = true;
+        logout.textContent = "Keluar...";
+
+        await supabase.auth.signOut();
+        window.location.replace("login.html");
+      });
+
+      document.querySelector(".dashboard-header").appendChild(logout);
+    }
+
+    checkDashboardAccess();
+  </script>
+
+</body>
+</html>
