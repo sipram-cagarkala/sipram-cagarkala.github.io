@@ -221,6 +221,38 @@
       color: var(--abu);
     }
 
+    .aksi-akun {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 190px;
+    }
+
+    .tombol-aksi {
+      border: 1px solid var(--hijau);
+      border-radius: 5px;
+      padding: 7px 9px;
+      background: white;
+      color: var(--hijau);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tombol-aksi:hover {
+      background: var(--krem);
+    }
+
+    .tombol-aksi.nonaktifkan {
+      border-color: #9b3329;
+      color: #9b3329;
+    }
+
+    .tombol-aksi:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
     @media(max-width: 600px) {
       .akun-container {
         padding: 20px;
@@ -302,11 +334,12 @@
               <th>NTA</th>
               <th>Peran</th>
               <th>Status</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="isiDaftarAkun">
             <tr>
-              <td colspan="5" class="daftar-kosong">
+              <td colspan="6" class="daftar-kosong">
                 Memuat data akun...
               </td>
             </tr>
@@ -521,6 +554,27 @@
       return data;
     }
 
+    let currentUserId = null;
+
+    async function perbaruiAkun(userId, perubahan) {
+      await panggilManageUsers({
+        action: "update",
+        user_id: userId,
+        ...perubahan
+      });
+      await muatDaftarAkun();
+    }
+
+    function buatTombolAksi(teks, kelas, handler, disabled = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tombol-aksi" + (kelas ? " " + kelas : "");
+      button.textContent = teks;
+      button.disabled = disabled;
+      button.addEventListener("click", handler);
+      return button;
+    }
+
     async function muatDaftarAkun() {
       tombolMuat.disabled = true;
       tombolMuat.textContent = "Memuat...";
@@ -539,7 +593,7 @@
           const baris = document.createElement("tr");
           const sel = document.createElement("td");
 
-          sel.colSpan = 5;
+          sel.colSpan = 6;
           sel.className = "daftar-kosong";
           sel.textContent = "Belum ada akun terdaftar.";
 
@@ -578,12 +632,93 @@
 
             status.appendChild(label);
 
+            const aksi = document.createElement("td");
+            const kelompokAksi = document.createElement("div");
+            kelompokAksi.className = "aksi-akun";
+
+            const akunSendiri = akun.id === currentUserId;
+
+            const tombolNama = buatTombolAksi(
+              "Ubah Nama",
+              "",
+              async function () {
+                const namaBaru = prompt(
+                  "Masukkan nama lengkap baru:",
+                  akun.full_name || ""
+                );
+                if (namaBaru === null) return;
+                if (!namaBaru.trim()) {
+                  alert("Nama tidak boleh kosong.");
+                  return;
+                }
+                try {
+                  await perbaruiAkun(akun.id, {
+                    full_name: namaBaru.trim()
+                  });
+                } catch (error) {
+                  alert(error.message || "Nama gagal diubah.");
+                }
+              },
+              akunSendiri
+            );
+
+            const tombolPeran = buatTombolAksi(
+              "Ubah Peran",
+              "",
+              async function () {
+                const peranBaru = prompt(
+                  "Ketik peran baru: admin atau admin_utama",
+                  akun.role
+                );
+                if (peranBaru === null) return;
+                const nilai = peranBaru.trim().toLowerCase();
+                if (!["admin", "admin_utama"].includes(nilai)) {
+                  alert("Peran harus admin atau admin_utama.");
+                  return;
+                }
+                if (nilai === akun.role) return;
+                if (!confirm(
+                  "Ubah peran " + (akun.full_name || akun.nta) +
+                  " menjadi " + (nilai === "admin_utama" ? "Admin Utama" : "Admin") + "?"
+                )) return;
+                try {
+                  await perbaruiAkun(akun.id, { role: nilai });
+                } catch (error) {
+                  alert(error.message || "Peran gagal diubah.");
+                }
+              },
+              akunSendiri
+            );
+
+            const tombolStatus = buatTombolAksi(
+              akun.is_active ? "Nonaktifkan" : "Aktifkan",
+              akun.is_active ? "nonaktifkan" : "",
+              async function () {
+                const statusBaru = !akun.is_active;
+                const keterangan = statusBaru ? "mengaktifkan" : "menonaktifkan";
+                if (!confirm(
+                  "Yakin ingin " + keterangan + " akun " +
+                  (akun.full_name || akun.nta) + "?"
+                )) return;
+                try {
+                  await perbaruiAkun(akun.id, { is_active: statusBaru });
+                } catch (error) {
+                  alert(error.message || "Status akun gagal diubah.");
+                }
+              },
+              akunSendiri
+            );
+
+            kelompokAksi.append(tombolNama, tombolPeran, tombolStatus);
+            aksi.appendChild(kelompokAksi);
+
             baris.append(
               nomor,
               nama,
               nta,
               peran,
-              status
+              status,
+              aksi
             );
 
             isiDaftar.appendChild(baris);
@@ -600,7 +735,7 @@
         const baris = document.createElement("tr");
         const sel = document.createElement("td");
 
-        sel.colSpan = 5;
+        sel.colSpan = 6;
         sel.className = "daftar-kosong";
         sel.textContent = "Data akun tidak dapat ditampilkan.";
 
@@ -623,6 +758,8 @@
         window.location.replace("login.html");
         return false;
       }
+
+      currentUserId = session.user.id;
 
       const { data: profile, error } = await supabase
         .from("profiles")
