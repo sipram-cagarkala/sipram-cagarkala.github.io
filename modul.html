@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173c2b"><title>Modul | SI PRAM</title>
+<link rel="stylesheet" href="style.css?v=4">
+<style>
+.modul{max-width:1200px;margin:auto;padding:34px 5%;min-height:65vh}
+.panel{background:var(--putih);border:1px solid #e5dcc8;border-radius:12px;padding:22px;margin:18px 0}
+h2,h3{color:var(--hijau)}.sub{color:var(--abu);font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.toolbar input{flex:1;min-width:220px;padding:10px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}
+.btn{border:1px solid var(--hijau);background:var(--hijau);color:white;padding:10px 15px;border-radius:6px;cursor:pointer;font-weight:bold}
+.btn.light{background:white;color:var(--hijau)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px}
+.metric{background:#f7f2e5;border:1px solid #e5dcc8;border-radius:9px;padding:16px}
+.metric strong{display:block;font-size:25px;color:var(--hijau)}
+.metric span{font-size:12px;color:var(--abu)}
+.table-wrap{overflow:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e5dcc8;text-align:left;vertical-align:top}
+th{background:var(--hijau);color:white;white-space:nowrap}
+.notice{padding:13px;border-radius:7px;background:#f7f2e5;color:#554a32;font-size:13px;margin-top:14px}
+.error{background:#fbe9e7;color:#8a2920}.empty{padding:20px;text-align:center;color:var(--abu)}
+.dataset{margin-top:24px}.dataset h3{margin-bottom:5px}
+@media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div><div class="logo-ambalan"><img src="ambalan_putra.jpg" alt="Logo Ambalan Putra"><img src="ambalan_putri.jpg" alt="Logo Ambalan Putri"></div></div></header>
+<nav><div class="nav-inner"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="dashboard.html">Dashboard</a><a href="index.html">Beranda Publik</a></div></div></nav>
+<main class="modul">
+<section class="panel">
+<h2 id="judul">Modul SI PRAM</h2><p class="sub" id="deskripsi">Memeriksa hak akses...</p>
+<div id="pesan" class="notice" role="status">Menghubungkan ke basis data...</div>
+<div id="metrik" class="cards"></div>
+<div class="toolbar"><input id="cari" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data"><button class="btn light" id="muat">Muat Ulang</button></div>
+<div id="isi"></div>
+<div class="notice" id="catatan">Data ditampilkan sesuai hak akses akun yang sedang masuk.</div>
+<a href="dashboard.html" style="display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold">← Kembali ke Dashboard</a>
+</section>
+</main>
+<footer><div class="footer-inner"><div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk mendukung pengelolaan data, penilaian kecakapan, dan penerbitan sertifikat.</p></div><div><h3>Identitas Ambalan</h3><p>Putra: Sanca Rangga Nurgaha</p><p>Putri: Cempaka Larang</p></div></div><div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div></footer>
+<script>
+const mt=document.getElementById("menuToggle"),nl=document.getElementById("navLinks");mt.addEventListener("click",()=>{const o=nl.classList.toggle("aktif");mt.setAttribute("aria-expanded",o);mt.textContent=o?"✕":"☰";});
+</script>
+<script type="module">
+import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
+const $=id=>document.getElementById(id);
+const configs={
+ sku:{title:"Penilaian SKU",desc:"Rekap penilaian Syarat Kecakapan Umum (SKU) anggota Pramuka.",tables:[["Penilaian SKU","sku_assessments"],["Butir / Materi SKU","sku_assessment_items"]]},
+ skk:{title:"Penilaian SKK",desc:"Rekap pencapaian Syarat Kecakapan Khusus dan Tanda Kecakapan Khusus.",tables:[["Data SKK / TKK","skk_tkk"]]},
+ sertifikat:{title:"Sertifikat",desc:"Daftar sertifikat yang telah tercatat pada sistem.",tables:[["Daftar Sertifikat","certificates"]]},
+ laporan:{title:"Laporan SI PRAM",desc:"Ringkasan jumlah data peserta, penilaian, SKK/TKK, dan sertifikat.",tables:[["Peserta","participants"],["Penilaian SKU","sku_assessments"],["Penilaian SKK / TKK","skk_tkk"],["Sertifikat","certificates"]]},
+ pengaturan:{title:"Pengaturan Sistem",desc:"Informasi konfigurasi dasar SI PRAM.",tables:[]},
+ panduan:{title:"Panduan Penggunaan",desc:"Petunjuk ringkas penggunaan aplikasi SI PRAM.",tables:[]}
+};
+const kind=new URLSearchParams(location.search).get("jenis")||"panduan";
+const cfg=configs[kind]||configs.panduan;
+let rowsForSearch=[];
+function safe(v){if(v===null||v===undefined||v==="")return"—";if(typeof v==="object")return JSON.stringify(v);return String(v)}
+function esc(v){return safe(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTable(title,table,rows){
+ const box=document.createElement("section");box.className="dataset";
+ const h=document.createElement("h3");h.textContent=title;box.append(h);
+ const note=document.createElement("p");note.className="sub";note.textContent="Tabel basis data: "+table+" · "+rows.length+" baris";box.append(note);
+ if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Belum ada data pada bagian ini.";box.append(empty);return box;}
+ const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const wrap=document.createElement("div");wrap.className="table-wrap";
+ const t=document.createElement("table");const thead=document.createElement("thead"),hr=document.createElement("tr");
+ ["No.",...keys].forEach(k=>{const th=document.createElement("th");th.textContent=k==="No."?k:k.replaceAll("_"," ");hr.append(th)});thead.append(hr);t.append(thead);
+ const body=document.createElement("tbody");
+ rows.forEach((r,i)=>{const tr=document.createElement("tr");const n=document.createElement("td");n.textContent=i+1;tr.append(n);keys.forEach(k=>{const td=document.createElement("td");td.textContent=safe(r[k]);tr.append(td)});body.append(tr)});
+ t.append(body);wrap.append(t);box.append(wrap);return box;
+}
+async function load(){
+ $("pesan").className="notice";$("pesan").textContent="Memuat data...";
+ $("isi").replaceChildren();$("metrik").replaceChildren();rowsForSearch=[];
+ if(kind==="pengaturan"){
+  $("isi").innerHTML='<div class="notice">Pengaturan sistem akan memuat pengelolaan identitas ambalan, tahun kegiatan, dan parameter penerbitan setelah struktur konfigurasi ditetapkan. Akses halaman ini dibatasi untuk Admin Utama.</div>';
+  $("metrik").innerHTML='<div class="metric"><strong>SI PRAM</strong><span>Nama aplikasi</span></div><div class="metric"><strong>Supabase</strong><span>Penyimpanan dan autentikasi</span></div>';
+  $("pesan").textContent="Informasi sistem.";return;
+ }
+ if(kind==="panduan"){
+  $("isi").innerHTML='<div class="panel"><h3>1. Masuk ke aplikasi</h3><p class="sub">Gunakan NTA dan kata sandi akun yang dibuat Admin Utama.</p></div><div class="panel"><h3>2. Data Peserta</h3><p class="sub">Tambahkan, cari, dan perbarui identitas anggota Pramuka. Penghapusan hanya tersedia bagi Admin Utama.</p></div><div class="panel"><h3>3. Penilaian SKU dan SKK/TKK</h3><p class="sub">Gunakan modul penilaian untuk memantau pencapaian kecakapan anggota.</p></div><div class="panel"><h3>4. Sertifikat dan Laporan</h3><p class="sub">Periksa catatan sertifikat dan rekap data yang telah tersimpan.</p></div><div class="notice">Jaga kerahasiaan kata sandi. Keluar dari aplikasi setelah selesai menggunakan perangkat bersama.</div>';
+  $("pesan").textContent="Panduan penggunaan SI PRAM.";return;
+ }
+ let count=0,failures=[];
+ for(const [label,table] of cfg.tables){
+  const {data,error}=await supabase.from(table).select("*").limit(500);
+  if(error){failures.push(label+": "+error.message);continue;}
+  const rows=data||[];count+=rows.length;rowsForSearch.push(...rows);
+  $("isi").append(renderTable(label,table,rows));
+  const m=document.createElement("div");m.className="metric";const strong=document.createElement("strong");strong.textContent=rows.length;const span=document.createElement("span");span.textContent=label; m.append(strong,span);$("metrik").append(m);
+ }
+ $("pesan").className="notice"+(failures.length?" error":"");
+ $("pesan").textContent=failures.length?"Sebagian data belum dapat dibaca: "+failures.join(" | "):"Data berhasil dimuat. Total baris yang ditampilkan: "+count+".";
+ if(kind==="laporan"&&!failures.length){
+  $("catatan").textContent="Rekap ini menghitung baris yang dapat dibaca dari tabel terkait (maksimal 500 baris per tabel).";
+ }else{
+  $("catatan").textContent="Tampilan ini bersifat rekap baca. Formulir transaksi SKU/SKK dan penerbitan sertifikat akan diaktifkan setelah kolom dan relasi tabel dikonfirmasi agar data tidak salah masuk.";
+ }
+}
+$("judul").textContent=cfg.title;$("deskripsi").textContent=cfg.desc;
+$("muat").addEventListener("click",load);
+$("cari").addEventListener("input",()=>{
+ const q=$("cari").value.toLowerCase().trim();
+ document.querySelectorAll("#isi tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");
+});
+async function init(){
+ const {data:{session},error:se}=await supabase.auth.getSession();
+ if(se||!session){location.replace("login.html");return;}
+ const {data:profile,error}=await supabase.from("profiles").select("role,is_active").eq("id",session.user.id).single();
+ if(error||!profile||!profile.is_active){await supabase.auth.signOut();location.replace("login.html");return;}
+ if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
+ await load();
+}
+await init();
+</script>
+</body></html>
