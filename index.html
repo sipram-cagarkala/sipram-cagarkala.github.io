@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173c2b">
+  <meta name="description" content="SI PRAM - Sistem Informasi Pramuka">
+  <title>SI PRAM | Sistem Informasi Pramuka</title>
+
+  <style>
+    :root {
+      --hijau: #173c2b;
+      --hijau-muda: #28583e;
+      --krem: #f7f2e5;
+      --emas: #c7a45b;
+      --putih: #fffdf7;
+      --teks: #26352b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--krem);
+      color: var(--teks);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--hijau);
+      color: white;
+      border-bottom: 4px solid var(--emas);
+      padding: 18px 6%;
+    }
+
+    .identitas {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .identitas h1 {
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+
+    .identitas p {
+      color: #e8dfc8;
+      font-size: 14px;
+    }
+
+    nav {
+      background: var(--hijau-muda);
+      padding: 12px 6%;
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: #f1d28c;
+    }
+
+    .hero {
+      min-height: 390px;
+      padding: 75px 8%;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(90deg, rgba(17,49,34,.94), rgba(17,49,34,.55)),
+        linear-gradient(135deg, #315b3f, #a18a55);
+      color: white;
+    }
+
+    .hero-content {
+      max-width: 720px;
+    }
+
+    .hero h2 {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      max-width: 600px;
+      color: #f2ead9;
+    }
+
+    .tombol {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 12px 24px;
+      background: var(--emas);
+      color: #18291e;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 6px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 45px 6%;
+    }
+
+    .bagian {
+      margin-bottom: 38px;
+    }
+
+    .bagian h2 {
+      color: var(--hijau);
+      margin-bottom: 12px;
+      font-size: 25px;
+    }
+
+    .garis {
+      width: 65px;
+      height: 4px;
+      background: var(--emas);
+      margin-bottom: 20px;
+    }
+
+    .kartu {
+      background: var(--putih);
+      border: 1px solid #e5dcc8;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.04);
+    }
+
+    .kartu h3 {
+      color: var(--hijau);
+      margin-bottom: 8px;
+    }
+
+    footer {
+      background: var(--hijau);
+      color: #eee7d8;
+      text-align: center;
+      padding: 25px 15px;
+      font-size: 13px;
+      border-top: 4px solid var(--emas);
+    }
+
+    @media (max-width: 600px) {
+      .identitas h1 {
+        font-size: 23px;
+      }
+
+      nav {
+        gap: 15px;
+      }
+
+      .hero {
+        min-height: 330px;
+        padding: 55px 7%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="identitas">
+      <div>
+        <h1>SI PRAM</h1>
+        <p>Sistem Informasi Pramuka</p>
+      </div>
+      <div>
+        <p>Ambalan Putra dan Putri</p>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#beranda">Beranda</a>
+    <a href="#sertifikat">Cari Sertifikat</a>
+    <a href="#login">Login Petugas</a>
+  </nav>
+
+  <section class="hero" id="beranda">
+    <div class="hero-content">
+      <h2>Selamat Datang di SI PRAM</h2>
+      <p>
+        Sistem Informasi Pramuka untuk pengelolaan data peserta,
+        penilaian kecakapan, penerbitan sertifikat, dan validasi
+        pencapaian anggota Pramuka.
+      </p>
+      <a class="tombol" href="#login">Masuk sebagai Petugas</a>
+    </div>
+  </section>
+
+  <main>
+    <section class="bagian">
+      <h2>Apresiasi</h2>
+      <div class="garis"></div>
+      <div class="kartu">
+        <h3>Ruang Apresiasi Anggota Pramuka</h3>
+        <p>
+          Menampilkan ucapan selamat dan apresiasi bagi anggota
+          Pramuka atas pencapaian dan prestasi yang diraih.
+        </p>
+      </div>
+    </section>
+
+    <section class="bagian">
+      <h2>Kegiatan</h2>
+      <div class="garis"></div>
+      <div class="kartu">
+        <h3>Dokumentasi Kegiatan</h3>
+        <p>
+          Informasi dan dokumentasi kegiatan kepramukaan
+          akan ditampilkan di bagian ini.
+        </p>
+      </div>
+    </section>
+
+    <section class="bagian" id="sertifikat">
+      <h2>Cari Sertifikat</h2>
+      <div class="garis"></div>
+      <div class="kartu">
+        <h3>Validasi Pencapaian</h3>
+        <p>
+          Fitur pencarian dan pemeriksaan sertifikat
+          akan dikembangkan pada tahap berikutnya.
+        </p>
+      </div>
+    </section>
+
+    <section class="bagian" id="login">
+      <h2>Login Petugas</h2>
+      <div class="garis"></div>
+      <div class="kartu">
+        <h3>Akses Sistem</h3>
+        <p>
+          Halaman login menggunakan Nomor Tanda Anggota (NTA)
+          dan kata sandi akan dihubungkan dengan sistem autentikasi.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>SI PRAM — Sistem Informasi Pramuka</p>
+    <p>Ambalan Sanca Rangga Nurgaha dan Cempaka Larang</p>
+  </footer>
+
+</body>
+</html>
