@@ -1459,7 +1459,7 @@ nav {
 
 /* Footer seluruh halaman */
 footer {
-  background: linear-gradient(115deg, #ffdf63 0%, #ffd43b 58%, #f5a623 100%);
+  background: linear-gradient(115deg, #ffd43b 0%, #f5a623 52%, #e97817 100%);
   color: #173b68;
   border-top: 4px solid #24558b;
 }
