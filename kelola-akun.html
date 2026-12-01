@@ -325,35 +325,36 @@
       pesan.className = "pesan " + jenis;
     }
 
-    async function periksaAdminUtama() {
-      const {
-        data: { session },
-        error: sessionError
-      } = await supabase.auth.getSession();
+    
+async function periksaAdminUtama() {
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabase.auth.getSession();
 
-      if (sessionError || !session) {
-        window.location.replace("login.html");
-        return false;
-      }
+  if (sessionError || !session) {
+    window.location.replace("login.html");
+    return false;
+  }
 
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("role, is_active")
-        .eq("id", session.user.id)
-        .single();
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("role, is_active")
+    .eq("id", session.user.id)
+    .single();
 
-      if (
-        error ||
-        !profile ||
-        profile.role !== "admin_utama" ||
-        profile.is_active !== true
-      ) {
-        await supabase.auth.signOut();
-        window.location.replace("dashboard.html");
-        return false;
-      }
+  if (
+    error ||
+    !profile ||
+    profile.role !== "admin_utama" ||
+    profile.is_active !== true
+  ) {
+    alert("Akses hanya untuk Admin Utama.");
+    window.location.replace("dashboard.html");
+    return false;
+  }
 
-      return true;
+  return true;
     }
 
     const bolehMengelola = await periksaAdminUtama();
