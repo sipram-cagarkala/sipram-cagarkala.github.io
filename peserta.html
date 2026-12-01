@@ -59,8 +59,8 @@
     <p id="statusDaftar" class="info-kecil">Memeriksa sesi dan memuat data...</p>
     <div class="table-wrap" style="margin-top:14px">
       <table>
-        <thead><tr><th>No.</th><th>NTA</th><th>Nama Lengkap</th><th>Jenis Kelamin</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Ambalan</th><th>Aksi</th></tr></thead>
-        <tbody id="daftar"><tr><td colspan="8" class="kosong">Memuat data peserta...</td></tr></tbody>
+        <thead><tr><th>No.</th><th>NTA</th><th>Nama Lengkap</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Ambalan</th><th>Gudep</th><th>Angkatan</th><th>Kelas</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="daftar"><tr><td colspan="10" class="kosong">Memuat data peserta...</td></tr></tbody>
       </table>
     </div>
     <p class="info-kecil" style="margin-top:13px">Penghapusan data hanya tersedia bagi Admin Utama sesuai aturan keamanan basis data.</p>
@@ -73,11 +73,13 @@
       <div class="form-grid">
         <div class="form-group"><label for="nta">Nomor Tanda Anggota (NTA) *</label><input id="nta" name="nta" required maxlength="40" placeholder="Nomor NTA"></div>
         <div class="form-group"><label for="full_name">Nama Lengkap *</label><input id="full_name" name="full_name" required maxlength="150" placeholder="Nama lengkap peserta"></div>
-        <div class="form-group"><label for="gender">Jenis Kelamin</label><select id="gender" name="gender"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
-        <div class="form-group"><label for="birth_place">Tempat Lahir</label><input id="birth_place" name="birth_place" maxlength="100"></div>
+        <div class="form-group"><label for="birthplace">Tempat Lahir</label><input id="birthplace" name="birthplace" maxlength="100"></div>
         <div class="form-group"><label for="birth_date">Tanggal Lahir</label><input id="birth_date" name="birth_date" type="date"></div>
-        <div class="form-group"><label for="ambalan">Ambalan</label><select id="ambalan" name="ambalan"><option value="">Pilih ambalan</option><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>
-        <div class="form-group"><label for="class">Kelas</label><input id="class" name="class" maxlength="30" placeholder="Contoh: X-1"></div>
+        <div class="form-group"><label for="ambalan">Ambalan *</label><select id="ambalan" name="ambalan" required><option value="">Pilih ambalan</option><option value="putra">Putra</option><option value="putri">Putri</option></select></div>
+        <div class="form-group"><label for="gudep">Gugus Depan</label><input id="gudep" name="gudep" maxlength="50" placeholder="Nomor Gugus Depan"></div>
+        <div class="form-group"><label for="cohort_year">Tahun Angkatan</label><input id="cohort_year" name="cohort_year" type="number" min="2000" max="2100" placeholder="Contoh: 2026"></div>
+        <div class="form-group"><label for="class_no">Kelas</label><input id="class_no" name="class_no" maxlength="30" placeholder="Contoh: X-1"></div>
+        <div class="form-group"><label for="status">Status</label><select id="status" name="status"><option value="aktif">Aktif</option><option value="tidak_aktif">Tidak Aktif</option></select></div>
       </div>
       <div class="aksi">
         <button class="btn" id="simpan" type="submit">Simpan Data</button>
@@ -108,7 +110,7 @@ function clearMessage(){$("pesan").className="pesan";}
 function showForm(row=null){
  editingId=row?.id??null;$("formPanel").hidden=false;$("judulForm").textContent=row?"Ubah Data Peserta":"Tambah Peserta";
  $("formPeserta").reset();
- ["nta","full_name","gender","birth_place","birth_date","ambalan","class"].forEach(k=>{if(row&&row[k]!=null&&$(k))$(k).value=row[k];});
+ ["nta","full_name","birthplace","birth_date","ambalan","gudep","cohort_year","class_no","status"].forEach(k=>{if(row&&row[k]!=null&&$(k))$(k).value=row[k];});
  $("nta").readOnly=!!row;$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function hideForm(){$("formPanel").hidden=true;editingId=null;$("formPeserta").reset();}
@@ -118,8 +120,8 @@ function draw(){
  const rows=records.filter(r=>[r.nta,r.full_name,r.ambalan].some(v=>String(v??"").toLowerCase().includes(q)));
  $("daftar").innerHTML=rows.length?rows.map((r,i)=>`<tr>
  <td>${i+1}</td><td>${escapeHtml(r.nta)}</td><td><strong>${escapeHtml(r.full_name)}</strong></td>
- <td>${escapeHtml(r.gender||"-")}</td><td>${escapeHtml(r.birth_place||"-")}</td><td>${escapeHtml(r.birth_date||"-")}</td><td>${escapeHtml(r.ambalan||"-")}</td>
- <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="8" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
+ <td>${escapeHtml(r.birthplace||"-")}</td><td>${escapeHtml(r.birth_date||"-")}</td><td>${escapeHtml(r.ambalan||"-")}</td><td>${escapeHtml(r.gudep||"-")}</td><td>${escapeHtml(r.cohort_year||"-")}</td><td>${escapeHtml(r.class_no||"-")}</td><td>${escapeHtml(r.status||"-")}</td>
+ <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="10" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
  $("statusDaftar").textContent=`${rows.length} peserta ditampilkan dari ${records.length} data.`;
 }
 async function load(){
@@ -150,10 +152,10 @@ $("daftar").addEventListener("click",async e=>{
 });
 $("formPeserta").addEventListener("submit",async e=>{
  e.preventDefault();clearMessage();const button=$("simpan");button.disabled=true;button.textContent="Menyimpan...";
- const payload={nta:$("nta").value.trim(),full_name:$("full_name").value.trim(),gender:$("gender").value||null,birth_place:$("birth_place").value.trim()||null,birth_date:$("birth_date").value||null,ambalan:$("ambalan").value||null,class:$("class").value.trim()||null};
+ const payload={nta:$("nta").value.trim(),full_name:$("full_name").value.trim(),birthplace:$("birthplace").value.trim()||null,birth_date:$("birth_date").value||null,ambalan:$("ambalan").value,gudep:$("gudep").value.trim()||null,cohort_year:$("cohort_year").value?Number($("cohort_year").value):null,class_no:$("class_no").value.trim()||null,status:$("status").value||"aktif"};
  let result;
  if(editingId)result=await supabase.from("participants").update(payload).eq("id",editingId);
- else result=await supabase.from("participants").insert(payload);
+ else result=await supabase.from("participants").insert({...payload,created_by:currentUser.id});
  button.disabled=false;button.textContent="Simpan Data";
  if(result.error){message("Data belum berhasil disimpan: "+result.error.message);return;}
  message(editingId?"Data peserta berhasil diperbarui.":"Peserta berhasil ditambahkan.","success");hideForm();await load();
