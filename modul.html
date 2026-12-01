@@ -396,6 +396,9 @@ async function loadSku(){
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
  skuParticipants=pr.data||[];skuAssessments=ar.data||[];
+ const selectedParticipant=$("skuParticipant").value;
+ $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
+ $("skuParticipant").value=selectedParticipant;
  const {data:items,error:ie}=await supabase.from("sku_assessment_items").select("assessment_id,grade");
  if(ie)throw new Error("Data butir SKU: "+ie.message);
  const byAssessment=new Map();(items||[]).forEach(x=>{const a=byAssessment.get(x.assessment_id)||{total:0,graded:0};a.total++;if(x.grade)a.graded++;byAssessment.set(x.assessment_id,a);});
