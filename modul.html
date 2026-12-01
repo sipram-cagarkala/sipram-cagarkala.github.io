@@ -49,6 +49,13 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <div class="toolbar"><button class="btn" id="skkSave" type="submit">Simpan TKK</button><button class="btn light" id="skkCancel" type="button">Batal</button></div>
 </form></section>
 
+<section class="panel" id="skkExcelPanel" hidden>
+<h3>Impor SKK melalui Excel</h3>
+<p class="sub">Unduh template, isi NTA peserta, nama TKK, dan tingkat kecakapan. Satu baris untuk satu TKK.</p>
+<div class="toolbar"><button class="btn light" type="button" id="skkTemplate">Unduh Template SKK.xlsx</button><input type="file" id="skkExcelFile" accept=".xlsx,.xls" aria-label="Pilih file Excel SKK"></div>
+<div id="skkExcelPreview" class="notice">Belum ada file yang dipilih.</div>
+<div class="toolbar"><button class="btn" type="button" id="skkExcelImport" disabled>Impor Data yang Valid</button><button class="btn light" type="button" id="skkExcelClear">Bersihkan</button></div>
+</section>
 <div id="isi"></div>
 <div class="notice" id="catatan">Data ditampilkan sesuai hak akses akun yang sedang masuk.</div>
 <a href="dashboard.html" style="display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold">← Kembali ke Dashboard</a>
@@ -60,6 +67,7 @@ const mt=document.getElementById("menuToggle"),nl=document.getElementById("navLi
 </script>
 <script type="module">
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
+import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
 const $=id=>document.getElementById(id);
 const configs={
@@ -91,11 +99,86 @@ function renderTable(title,table,rows){
 
 
 let activeProfile=null,participantOptions=[],skkRows=[],editingSkkId=null;
+let skkExcelRows=[],skkExcelValid=[];
 function initSkkForm(){
+ $("skkExcelPanel").hidden=false;
  $("skkAdd").hidden=false;
+ $("skkTemplate").addEventListener("click",downloadSkkTemplate);
+ $("skkExcelFile").addEventListener("change",readSkkExcel);
+ $("skkExcelImport").addEventListener("click",importSkkExcel);
+ $("skkExcelClear").addEventListener("click",clearSkkExcel);
  $("skkAdd").addEventListener("click",()=>openSkkForm());
  $("skkCancel").addEventListener("click",()=>closeSkkForm());
  $("skkForm").addEventListener("submit",saveSkk);
+}
+function downloadSkkTemplate(){
+ const data=[["nta","nama_tkk","level","catatan"],["ISI_NTA","Ketik nama TKK","purwa","Opsional"]];
+ const ws=XLSX.utils.aoa_to_sheet(data);
+ ws["!cols"]=[{wch:20},{wch:36},{wch:16},{wch:35}];
+ const guide=XLSX.utils.aoa_to_sheet([
+ ["PETUNJUK PENGISIAN TEMPLATE SKK"],
+ ["1. Satu baris untuk satu TKK yang dicapai peserta."],
+ ["2. Isi NTA sesuai data peserta yang terdaftar di SI PRAM."],
+ ["3. Ketik sendiri nama TKK; tidak menggunakan katalog."],
+ ["4. Kolom level hanya boleh diisi: purwa, madya, atau utama."],
+ ["5. Catatan boleh dikosongkan."],
+ ["6. Hapus baris contoh sebelum mengunggah file."]
+ ]);
+ guide["!cols"]=[{wch:90}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Data SKK");XLSX.utils.book_append_sheet(wb,guide,"Petunjuk");
+ XLSX.writeFile(wb,"Template_SKK_SI_PRAM.xlsx");
+}
+function clearSkkExcel(){
+ skkExcelRows=[];skkExcelValid=[];$("skkExcelFile").value="";
+ $("skkExcelPreview").className="notice";$("skkExcelPreview").textContent="Belum ada file yang dipilih.";
+ $("skkExcelImport").disabled=true;
+}
+async function readSkkExcel(){
+ clearSkkExcel();
+ const file=$("skkExcelFile").files[0];if(!file)return;
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  const ws=wb.Sheets["Data SKK"]||wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+  if(!raw.length)throw new Error("Lembar Excel tidak berisi data.");
+  const required=["nta","nama_tkk","level","catatan"];
+  const headers=Object.keys(raw[0]).map(x=>x.trim().toLowerCase());
+  const missing=required.filter(x=>!headers.includes(x));
+  if(missing.length)throw new Error("Kolom wajib tidak ditemukan: "+missing.join(", ")+". Gunakan template resmi.");
+  const participantsByNta=new Map(participantOptions.map(p=>[String(p.nta||"").trim().toLowerCase(),p]));
+  const seen=new Set();const errors=[];const prepared=[];
+  raw.forEach((row,i)=>{
+   const line=i+2,nta=String(row.nta||"").trim(),name=String(row.nama_tkk||"").trim(),level=String(row.level||"").trim().toLowerCase(),notes=String(row.catatan||"").trim();
+   if(!nta&&!name&&!level&&!notes)return;
+   if(!nta||!name||!level){errors.push("Baris "+line+": NTA, nama TKK, dan level wajib diisi.");return;}
+   if(name.length>150){errors.push("Baris "+line+": nama TKK maksimal 150 karakter.");return;}
+   if(!["purwa","madya","utama"].includes(level)){errors.push("Baris "+line+": level harus purwa, madya, atau utama.");return;}
+   const p=participantsByNta.get(nta.toLowerCase());
+   if(!p){errors.push("Baris "+line+": NTA "+nta+" tidak ditemukan.");return;}
+   const key=p.id+"|"+name.toLowerCase()+"|"+level;
+   if(seen.has(key)){errors.push("Baris "+line+": duplikat nama TKK dan level pada peserta yang sama.");return;}
+   seen.add(key);
+   if(skkRows.some(x=>x.participant_id===p.id&&String(x.tkk_name).trim().toLowerCase()===name.toLowerCase()&&x.level===level)){
+    errors.push("Baris "+line+": "+name+" ("+level+") sudah tercatat untuk "+p.full_name+".");return;
+   }
+   prepared.push({participant_id:p.id,tkk_name:name,level,notes:notes||null});
+  });
+  skkExcelRows=prepared;skkExcelValid=errors.length?[]:prepared;
+  const preview=prepared.slice(0,8).map((x,i)=>{const p=participantOptions.find(z=>z.id===x.participant_id);return (i+1)+". "+p.full_name+" — "+x.tkk_name+" ("+x.level+")";});
+  $("skkExcelPreview").className="notice"+(errors.length?" error":"");
+  $("skkExcelPreview").innerHTML="<strong>"+prepared.length+" baris siap diperiksa.</strong>"+(errors.length?"<p>Kesalahan ditemukan:</p><ul>"+errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<p>Tidak ditemukan kesalahan format, peserta, atau duplikasi. Pratinjau:</p><ul>"+preview.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>");
+  $("skkExcelImport").disabled=errors.length>0||prepared.length===0;
+ }catch(err){$("skkExcelPreview").className="notice error";$("skkExcelPreview").textContent="File tidak dapat dibaca: "+err.message;}
+}
+async function importSkkExcel(){
+ if(!skkExcelValid.length)return;
+ if(!confirm("Impor "+skkExcelValid.length+" catatan TKK ke basis data?"))return;
+ const btn=$("skkExcelImport");btn.disabled=true;btn.textContent="Mengimpor...";
+ const {error}=await supabase.rpc("import_skk_tkk",{p_rows:skkExcelValid});
+ btn.textContent="Impor Data yang Valid";
+ if(error){$("skkExcelPreview").className="notice error";$("skkExcelPreview").textContent="Impor gagal dan tidak ada data yang seharusnya tersimpan sebagian. Pastikan fungsi database import_skk_tkk sudah dibuat. Detail: "+error.message;btn.disabled=false;return;}
+ clearSkkExcel();await loadSkk();
+ $("pesan").className="notice";$("pesan").textContent="Impor SKK berhasil disimpan.";
 }
 function openSkkForm(row=null){
  editingSkkId=row?.id||null;
