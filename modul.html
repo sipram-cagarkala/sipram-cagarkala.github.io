@@ -329,7 +329,7 @@ async function skuLoadExisting(){
  $("skuExcelPreview").textContent=a?"Penilaian tersimpan. Status: "+a.status+". Perubahan dapat disimpan kembali.":"Belum ada penilaian untuk peserta dan jenis SKU ini.";
 }
 function initSkuForm(){
- $("skuAdd").hidden=false;$("skuFormPanel").hidden=false;
+ $("skuAdd").hidden=false;$("skuFormPanel").hidden=true;
  $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
  $("skuParticipant").addEventListener("change",skuLoadExisting);
  $("skuType").addEventListener("change",skuLoadExisting);
@@ -372,7 +372,7 @@ async function readSkuExcel(){
   });
   $("skuExcelPreview").className="notice";
   $("skuExcelPreview").innerHTML="<strong>File valid: "+prepared.length+" butir "+(type==="bantara"?"Bantara":"Laksana")+".</strong><p>Peserta: "+esc(skuParticipants.find(p=>p.id===pid)?.full_name||"")+". Data siap disimpan setelah konfirmasi.</p><button class='btn' type='button' id='skuApplyExcel'>Gunakan Hasil Excel</button>";
-  $("skuApplyExcel").addEventListener("click",()=>{skuRenderItems(prepared);$("skuExcelPreview").textContent="Hasil Excel sudah dimasukkan ke formulir. Klik Simpan Penilaian untuk menyimpan ke database.";});
+  $("skuApplyExcel").addEventListener("click",()=>{if($("skuParticipant").value!==pid||$("skuType").value!==type){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Peserta atau jenis SKU berubah. Periksa kembali file Excel untuk pilihan yang baru.";return;}skuRenderItems(prepared);$("skuExcelPreview").textContent="Hasil Excel sudah dimasukkan ke formulir. Klik Simpan Penilaian untuk menyimpan ke database.";});
   window.__skuExcelPrepared=prepared;
  }catch(err){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Excel ditolak: "+err.message;}
 }
