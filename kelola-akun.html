@@ -4,92 +4,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173c2b">
   <title>Kelola Akun | SI PRAM</title>
   <link rel="stylesheet" href="style.css?v=3">
+
   <style>
-    .kelola-halaman {
+    .halaman-akun {
+      background: var(--krem);
       min-height: 65vh;
       padding: 35px 5%;
-      background: var(--krem);
     }
 
-    .kelola-container {
-      max-width: 760px;
+    .akun-container {
+      max-width: 720px;
       margin: auto;
+      background: var(--putih);
+      border: 1px solid #e5dcc8;
+      border-radius: 12px;
+      padding: 28px;
     }
 
-    .kelola-judul {
+    .akun-container h2 {
       color: var(--hijau);
       margin-bottom: 8px;
     }
 
-    .kelola-deskripsi {
+    .akun-container .deskripsi {
       color: var(--abu);
-      margin-bottom: 25px;
       font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
     }
 
-    .kelola-panel {
-      background: var(--putih);
-      border: 1px solid #e5dcc8;
-      border-top: 5px solid var(--emas);
-      border-radius: 10px;
-      padding: 28px;
+    .akun-form {
+      display: grid;
+      gap: 17px;
     }
 
-    .akun-form .form-group {
-      margin-bottom: 18px;
+    .form-group {
+      display: grid;
+      gap: 7px;
     }
 
-    .akun-form label {
-      display: block;
-      font-weight: bold;
+    .form-group label {
       color: var(--hijau);
       font-size: 14px;
-      margin-bottom: 7px;
+      font-weight: bold;
     }
 
-    .akun-form input,
-    .akun-form select {
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 12px;
-      border: 1px solid #d8d5c9;
+      border: 1px solid #d8d1c1;
       border-radius: 6px;
-      font: inherit;
       background: white;
+      font: inherit;
       color: var(--teks);
     }
 
-    .akun-form input:focus,
-    .akun-form select:focus {
-      outline: none;
-      border-color: var(--hijau-muda);
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: 2px solid var(--emas);
+      border-color: var(--emas);
     }
 
-    .akun-form button {
-      width: 100%;
-      border: none;
-      cursor: pointer;
-      font: inherit;
-    }
-
-    .akun-pesan {
-      margin-top: 16px;
-      font-size: 14px;
+    .form-hint {
       color: var(--abu);
-      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+
+    .tombol-simpan {
+      border: none;
+      background: var(--hijau);
+      color: white;
+      padding: 13px 18px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .tombol-simpan:hover {
+      background: var(--hijau-muda);
+    }
+
+    .tombol-simpan:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .pesan {
+      display: none;
+      padding: 13px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .pesan.berhasil {
+      display: block;
+      background: #e6f3e8;
+      color: #205b2c;
+      border: 1px solid #b7d9bd;
+    }
+
+    .pesan.gagal {
+      display: block;
+      background: #fbe9e7;
+      color: #8a2920;
+      border: 1px solid #e8b9b3;
     }
 
     .akun-kembali {
       display: inline-block;
       margin-top: 20px;
-      color: var(--hijau-muda);
-      font-weight: bold;
+      color: var(--hijau);
+      font-size: 14px;
       text-decoration: none;
+      font-weight: bold;
     }
 
     @media(max-width: 600px) {
-      .kelola-panel {
+      .akun-container {
         padding: 20px;
       }
     }
@@ -98,86 +135,122 @@
 
 <body>
 
-  <header class="header">
+  <header>
     <div class="header-inner">
-      <div class="logo-ambalan">
-        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra">
-      </div>
       <div class="identitas">
-        <h1>SI PRAM</h1>
-        <p>Sistem Informasi Pramuka</p>
+        <div>
+          <h1>SI PRAM</h1>
+          <p>Sistem Informasi Pramuka</p>
+        </div>
       </div>
+
       <div class="logo-ambalan">
-        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri">
+        <img src="ambalan_putra.jpg"
+             alt="Logo Ambalan Putra Sanca Rangga Nurgaha">
+        <img src="ambalan_putri.jpg"
+             alt="Logo Ambalan Putri Cempaka Larang">
       </div>
     </div>
   </header>
 
-  <nav class="navbar">
+  <nav>
     <div class="nav-inner">
-      <div class="nav-links">
+      <button class="menu-toggle"
+              id="menuToggle"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false">
+        ☰
+      </button>
+
+      <div class="nav-links" id="navLinks">
         <a href="dashboard.html">Dashboard</a>
-        <a href="kelola-akun.html" class="aktif">Kelola Akun</a>
+        <a href="index.html">Beranda Publik</a>
       </div>
     </div>
   </nav>
 
-  <main class="kelola-halaman">
-    <div class="kelola-container">
+  <main class="halaman-akun">
+    <div class="akun-container">
 
-      <h2 class="kelola-judul">Kelola Akun Pengguna</h2>
-      <p class="kelola-deskripsi">
-        Pembuatan akun Petugas dan Admin Utama SI PRAM.
+      <h2>Kelola Akun</h2>
+
+      <p class="deskripsi">
+        Halaman ini digunakan Admin Utama untuk membuat akun
+        Admin dan Admin Utama dalam sistem SI PRAM.
       </p>
 
-      <section class="kelola-panel">
-        <form class="akun-form" id="akunForm">
+      <div id="pesan" class="pesan" role="alert"></div>
 
-          <div class="form-group">
-            <label for="nama">Nama Lengkap</label>
-            <input type="text" id="nama" required
-              maxlength="150" placeholder="Nama lengkap pengguna">
-          </div>
+      <form id="akunForm" class="akun-form">
 
-          <div class="form-group">
-            <label for="nta">Nomor Tanda Anggota (NTA)</label>
-            <input type="text" id="nta" required
-              placeholder="00.00.00.000000.0000"
-              maxlength="19">
-          </div>
+        <div class="form-group">
+          <label for="fullName">Nama lengkap</label>
+          <input
+            type="text"
+            id="fullName"
+            maxlength="150"
+            autocomplete="name"
+            required
+            placeholder="Masukkan nama lengkap">
+        </div>
 
-          <div class="form-group">
-            <label for="peran">Peran Pengguna</label>
-            <select id="peran" required>
-              <option value="petugas">Petugas</option>
-              <option value="admin_utama">Admin Utama</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="nta">Nomor Tanda Anggota (NTA)</label>
+          <input
+            type="text"
+            id="nta"
+            required
+            placeholder="00.00.00.000000.0000"
+            pattern="\d{2}\.\d{2}\.\d{2}\.\d{6}\.\d{4}"
+            title="Gunakan format 00.00.00.000000.0000">
+          <span class="form-hint">
+            Format: 00.00.00.000000.0000
+          </span>
+        </div>
 
-          <div class="form-group">
-            <label for="password">Kata Sandi Awal</label>
-            <input type="password" id="password" required
-              minlength="8" autocomplete="new-password"
-              placeholder="Minimal 8 karakter">
-          </div>
+        <div class="form-group">
+          <label for="role">Jenis akun</label>
+          <select id="role" required>
+            <option value="admin">Admin</option>
+            <option value="admin_utama">Admin Utama</option>
+          </select>
+          <span class="form-hint">
+            Pembuatan akun Admin Utama memerlukan kewenangan
+            Admin Utama yang sedang login.
+          </span>
+        </div>
 
-          <div class="form-group">
-            <label for="konfirmasi">Konfirmasi Kata Sandi</label>
-            <input type="password" id="konfirmasi" required
-              minlength="8" autocomplete="new-password"
-              placeholder="Ulangi kata sandi">
-          </div>
+        <div class="form-group">
+          <label for="password">Kata sandi awal</label>
+          <input
+            type="password"
+            id="password"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+            placeholder="Minimal 8 karakter">
+        </div>
 
-          <button type="submit" class="tombol" id="simpanButton">
-            Buat Akun
-          </button>
+        <div class="form-group">
+          <label for="confirmPassword">Konfirmasi kata sandi</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+            placeholder="Ulangi kata sandi">
+        </div>
 
-          <p class="akun-pesan" id="pesan" role="status">
-            Hanya Admin Utama yang dapat membuat akun pengguna.
-          </p>
+        <button type="submit"
+                class="tombol-simpan"
+                id="submitButton">
+          Buat Akun
+        </button>
 
-        </form>
-      </section>
+      </form>
 
       <a href="dashboard.html" class="akun-kembali">
         ← Kembali ke Dashboard
@@ -186,22 +259,47 @@
     </div>
   </main>
 
-  <footer class="footer">
+  <footer>
     <div class="footer-inner">
       <div>
         <h3>SI PRAM</h3>
-        <p>Sistem Informasi Pramuka</p>
+        <p>
+          Sistem Informasi Pramuka untuk mendukung
+          pengelolaan data, penilaian kecakapan,
+          dan penerbitan sertifikat anggota Pramuka.
+        </p>
       </div>
+
       <div>
-        <h3>Ambalan</h3>
-        <p>Sanca Rangga Nurgaha</p>
-        <p>Cempaka Larang</p>
+        <h3>Identitas Ambalan</h3>
+        <p>Ambalan Putra: Sanca Rangga Nurgaha</p>
+        <p>Ambalan Putri: Cempaka Larang</p>
       </div>
     </div>
+
     <div class="footer-bottom">
-      <p>© 2026 SI PRAM · Sistem Informasi Pramuka</p>
+      <p>© 2026 SI PRAM — Sistem Informasi Pramuka</p>
     </div>
   </footer>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", function () {
+      const terbuka = navLinks.classList.toggle("aktif");
+      menuToggle.setAttribute("aria-expanded", terbuka);
+      menuToggle.textContent = terbuka ? "✕" : "☰";
+    });
+
+    navLinks.querySelectorAll("a").forEach(function (tautan) {
+      tautan.addEventListener("click", function () {
+        navLinks.classList.remove("aktif");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+      });
+    });
+  </script>
 
   <script type="module">
     import { createClient } from
@@ -211,7 +309,7 @@
       "https://bunviawngtztqzokumhw.supabase.co";
 
     const SUPABASE_KEY =
-      "GANTI_DENGAN_PUBLISHABLE_KEY";
+      "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb";
 
     const supabase = createClient(
       SUPABASE_URL,
@@ -220,15 +318,22 @@
 
     const form = document.getElementById("akunForm");
     const pesan = document.getElementById("pesan");
-    const tombol = document.getElementById("simpanButton");
+    const tombol = document.getElementById("submitButton");
 
-    async function periksaAdmin() {
-      const { data: { session } } =
-        await supabase.auth.getSession();
+    function tampilkanPesan(teks, jenis) {
+      pesan.textContent = teks;
+      pesan.className = "pesan " + jenis;
+    }
 
-      if (!session) {
+    async function periksaAdminUtama() {
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session) {
         window.location.replace("login.html");
-        return null;
+        return false;
       }
 
       const { data: profile, error } = await supabase
@@ -237,92 +342,120 @@
         .eq("id", session.user.id)
         .single();
 
-      if (error || !profile ||
-          profile.role !== "admin_utama" ||
-          !profile.is_active) {
-        alert("Akses hanya untuk Admin Utama.");
+      if (
+        error ||
+        !profile ||
+        profile.role !== "admin_utama" ||
+        profile.is_active !== true
+      ) {
+        await supabase.auth.signOut();
         window.location.replace("dashboard.html");
-        return null;
+        return false;
       }
 
-      return session;
+      return true;
     }
 
-    const session = await periksaAdmin();
+    const bolehMengelola = await periksaAdminUtama();
 
-    form.addEventListener("submit", async function(event) {
+    if (!bolehMengelola) {
+      form.style.display = "none";
+    }
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      if (!session) return;
+      if (!bolehMengelola) return;
 
-      const nama = document.getElementById("nama").value.trim();
-      const nta = document.getElementById("nta").value.trim();
-      const peran = document.getElementById("peran").value;
-      const password = document.getElementById("password").value;
-      const konfirmasi = document.getElementById("konfirmasi").value;
+      pesan.className = "pesan";
+      pesan.textContent = "";
+
+      const fullName =
+        document.getElementById("fullName").value.trim();
+
+      const nta =
+        document.getElementById("nta").value.trim();
+
+      const role =
+        document.getElementById("role").value;
+
+      const password =
+        document.getElementById("password").value;
+
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        tampilkanPesan(
+          "Konfirmasi kata sandi tidak sama.",
+          "gagal"
+        );
+        return;
+      }
 
       if (!/^\d{2}\.\d{2}\.\d{2}\.\d{6}\.\d{4}$/.test(nta)) {
-        pesan.textContent = "Format NTA tidak sesuai.";
-        return;
-      }
-
-      if (password.length < 8) {
-        pesan.textContent = "Kata sandi minimal 8 karakter.";
-        return;
-      }
-
-      if (password !== konfirmasi) {
-        pesan.textContent = "Konfirmasi kata sandi tidak sama.";
+        tampilkanPesan(
+          "Format NTA tidak sesuai.",
+          "gagal"
+        );
         return;
       }
 
       tombol.disabled = true;
-      tombol.textContent = "Membuat akun...";
-      pesan.textContent = "Sedang memproses permintaan.";
+      tombol.textContent = "Sedang membuat akun...";
 
       try {
-        const { data: refreshed, error: refreshError } =
-          await supabase.auth.refreshSession();
+        const {
+          data: { session },
+          error: sessionError
+        } = await supabase.auth.getSession();
 
-        if (refreshError || !refreshed.session) {
+        if (sessionError || !session) {
           throw new Error("Sesi login berakhir. Silakan login kembali.");
         }
 
-        const response = await fetch(
+        const hasil = await fetch(
           SUPABASE_URL + "/functions/v1/manage-users",
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Authorization":
-                "Bearer " + refreshed.session.access_token,
+              "Authorization": "Bearer " + session.access_token,
               "apikey": SUPABASE_KEY
             },
             body: JSON.stringify({
-              full_name: nama,
+              full_name: fullName,
               nta: nta,
-              role: peran,
+              role: role,
               password: password
             })
           }
         );
 
-        const hasil = await response.json();
+        const data = await hasil.json();
 
-        if (!response.ok) {
+        if (!hasil.ok || !data.success) {
           throw new Error(
-            hasil.error || "Akun tidak berhasil dibuat."
+            data.error || "Pembuatan akun gagal."
           );
         }
 
-        pesan.textContent =
-          "Akun berhasil dibuat untuk " + nama + ".";
+        tampilkanPesan(
+          "Akun berhasil dibuat. NTA: " +
+          data.nta +
+          ". Peran: " +
+          (data.role === "admin_utama" ? "Admin Utama" : "Admin") +
+          ".",
+          "berhasil"
+        );
 
         form.reset();
 
       } catch (error) {
-        pesan.textContent = error.message ||
-          "Terjadi kesalahan saat membuat akun.";
+        tampilkanPesan(
+          error.message || "Terjadi kesalahan.",
+          "gagal"
+        );
       } finally {
         tombol.disabled = false;
         tombol.textContent = "Buat Akun";
