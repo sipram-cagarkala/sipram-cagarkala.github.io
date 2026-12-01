@@ -4,65 +4,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Login Petugas dan Admin Utama SI PRAM">
+  <meta name="description" content="Login Petugas SI PRAM">
   <title>Login Petugas | SI PRAM</title>
   <link rel="stylesheet" href="style.css?v=2">
 </head>
-
 <body>
 
-  <!-- HEADER -->
   <header class="header">
     <div class="header-inner">
-
       <div class="logo-ambalan">
-        <img src="ambalan_putra.jpg" alt="Logo Ambalan Sanca Rangga Nurgaha">
+        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra">
       </div>
-
       <div class="identitas">
         <h1>SI PRAM</h1>
         <p>Sistem Informasi Pramuka</p>
       </div>
-
       <div class="logo-ambalan">
-        <img src="ambalan_putri.jpg" alt="Logo Ambalan Cempaka Larang">
+        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri">
       </div>
-
     </div>
   </header>
 
-  <!-- NAVIGASI -->
   <nav class="navbar">
     <div class="nav-inner">
-
-      <button class="menu-toggle" id="menuToggle"
-        aria-label="Buka menu navigasi">☰</button>
-
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button>
       <div class="nav-links" id="navLinks">
         <a href="index.html">Beranda</a>
         <a href="index.html#apresiasi">Apresiasi</a>
         <a href="index.html#kegiatan">Kegiatan</a>
         <a href="index.html#kabar">Kabar Terbaru</a>
         <a href="index.html#sertifikat">Cari Sertifikat</a>
-        <a href="login.html" class="login-link aktif">Login Petugas</a>
+        <a href="login.html" class="aktif">Login Petugas</a>
       </div>
-
     </div>
   </nav>
 
-  <!-- HALAMAN LOGIN -->
   <main>
-
     <section class="login-halaman">
-
       <div class="login-container">
 
         <div class="login-heading">
           <h2>Login Petugas</h2>
-          <p>
-            Silakan masuk menggunakan Nomor Tanda Anggota
-            dan kata sandi akun SI PRAM.
-          </p>
+          <p>Masuk ke sistem menggunakan NTA dan kata sandi.</p>
         </div>
 
         <form class="login-form" id="loginForm">
@@ -72,8 +55,7 @@
             <input
               type="text"
               id="nta"
-              name="nta"
-              placeholder="Contoh: 09.07.18.200686.0001"
+              placeholder="Masukkan NTA"
               autocomplete="username"
               required>
           </div>
@@ -83,18 +65,16 @@
             <input
               type="password"
               id="password"
-              name="password"
               placeholder="Masukkan kata sandi"
               autocomplete="current-password"
               required>
           </div>
 
-          <button type="submit" class="tombol">
+          <button type="submit" class="tombol" id="loginButton">
             Masuk
           </button>
 
-          <p id="loginMessage" class="login-keterangan"
-             role="status">
+          <p id="loginMessage" class="login-keterangan" role="status">
             Gunakan akun yang telah dibuat oleh Admin Utama.
           </p>
 
@@ -105,55 +85,124 @@
         </a>
 
       </div>
-
     </section>
-
   </main>
 
-  <!-- FOOTER -->
   <footer class="footer">
-
     <div class="footer-inner">
-
       <div>
         <h3>SI PRAM</h3>
         <p>Sistem Informasi Pramuka</p>
       </div>
-
       <div>
         <h3>Ambalan</h3>
         <p>Sanca Rangga Nurgaha</p>
         <p>Cempaka Larang</p>
       </div>
-
     </div>
 
     <div class="footer-bottom">
-      <p>
-        © 2026 SI PRAM · Sistem Informasi Pramuka
-      </p>
+      <p>© 2026 SI PRAM · Sistem Informasi Pramuka</p>
     </div>
-
   </footer>
 
   <script>
-    // Menu navigasi untuk perangkat seluler
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
 
     menuToggle.addEventListener("click", function () {
       navLinks.classList.toggle("aktif");
     });
+  </script>
 
-    // Formulir belum dihubungkan dengan Supabase
-    const loginForm = document.getElementById("loginForm");
-    const loginMessage = document.getElementById("loginMessage");
+  <script type="module">
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
 
-    loginForm.addEventListener("submit", function (event) {
+    const SUPABASE_URL =
+      "https://bunviawngtztqzokumhw.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      loginMessage.textContent =
-        "Sistem autentikasi sedang disiapkan. Login belum dapat digunakan.";
+      const ntaInput = document.getElementById("nta").value.trim();
+      const password = document.getElementById("password").value;
+
+      const digits = ntaInput.replace(/\D/g, "");
+
+      if (!/^\d{2}\.\d{2}\.\d{2}\.\d{6}\.\d{4}$/.test(ntaInput)) {
+        message.textContent =
+          "Format NTA tidak sesuai. Gunakan format 00.00.00.000000.0000.";
+        return;
+      }
+
+      const internalEmail = "nta-" + digits + "@si-pram.example.com";
+
+      button.disabled = true;
+      button.textContent = "Memeriksa akun...";
+      message.textContent = "Sedang menghubungkan ke sistem...";
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: internalEmail,
+          password: password
+        });
+
+        if (error) {
+          message.textContent = "NTA atau kata sandi tidak sesuai.";
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("full_name, nta, role, is_active")
+          .eq("id", data.user.id)
+          .single();
+
+        if (profileError || !profile) {
+          await supabase.auth.signOut();
+          message.textContent =
+            "Profil akun tidak dapat ditemukan. Hubungi Admin Utama.";
+          return;
+        }
+
+        if (!profile.is_active) {
+          await supabase.auth.signOut();
+          message.textContent =
+            "Akun tidak aktif. Hubungi Admin Utama.";
+          return;
+        }
+
+        message.textContent =
+          "Login berhasil. Selamat datang, " + profile.full_name + ".";
+
+        button.textContent = "Berhasil masuk";
+
+        // Dashboard akan dibuat pada tahap berikutnya.
+        // Sesi login sudah terbentuk di Supabase.
+
+      } catch (err) {
+        message.textContent =
+          "Koneksi bermasalah. Silakan coba kembali.";
+      } finally {
+        button.disabled = false;
+
+        if (button.textContent === "Memeriksa akun...") {
+          button.textContent = "Masuk";
+        }
+      }
     });
   </script>
 
