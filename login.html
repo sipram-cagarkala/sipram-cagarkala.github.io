@@ -189,9 +189,7 @@
           "Login berhasil. Selamat datang, " + profile.full_name + ".";
 
         button.textContent = "Berhasil masuk";
-
-        // Dashboard akan dibuat pada tahap berikutnya.
-        // Sesi login sudah terbentuk di Supabase.
+        window.location.replace("dashboard.html");
 
       } catch (err) {
         message.textContent =
