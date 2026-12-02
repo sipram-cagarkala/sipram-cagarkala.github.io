@@ -32,15 +32,55 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .cert-detail .table-wrap{margin:10px 0 20px}
 .cert-detail h4{color:var(--hijau);margin:20px 0 8px}
 .cert-predicate{font-weight:700;color:var(--hijau)}
+.certificate-sheet{position:relative;box-sizing:border-box;width:100%;max-width:820px;min-height:1120px;margin:24px auto;padding:54px 62px;background:#f8f1df;color:#392819;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+.certificate-sheet:before{content:"";position:absolute;inset:22px;border:2px solid #b18a3d;pointer-events:none}
+.certificate-topline,.certificate-bottomline{height:4px;background:#b18a3d;margin:4px 0 24px;position:relative;z-index:1}
+.certificate-logos{display:flex;justify-content:center;align-items:center;gap:20px;height:82px;position:relative;z-index:1}
+.certificate-logos img{width:66px;height:66px;object-fit:contain}
+.certificate-fleur{font-size:58px;color:#4a2e67;line-height:1}
+.certificate-org{text-align:center;font-size:24px;font-weight:bold;letter-spacing:.5px;margin-top:2px;position:relative;z-index:1}
+.certificate-motto{text-align:center;color:#28513a;font-size:12px;font-weight:bold;margin:5px 0 25px;position:relative;z-index:1}
+.certificate-heading{text-align:center;font-size:43px;font-weight:bold;letter-spacing:1px;margin:20px 0 0;position:relative;z-index:1}
+.certificate-stars{text-align:center;color:#b18a3d;font-size:25px;letter-spacing:8px;margin:0 0 4px;position:relative;z-index:1}
+.certificate-number{text-align:center;font-size:15px;position:relative;z-index:1}
+.certificate-given{text-align:center;margin-top:66px;font-size:17px;position:relative;z-index:1}
+.certificate-name{text-align:center;font-size:34px;font-weight:bold;margin:10px 0 6px;position:relative;z-index:1;text-transform:uppercase}
+.certificate-name-rule{height:3px;background:#b18a3d;width:78%;margin:0 auto 28px;position:relative;z-index:1}
+.certificate-person-meta{font-size:15px;line-height:1.5;margin:0 7%;position:relative;z-index:1}
+.certificate-description{text-align:center;font-size:16px;line-height:1.45;margin:70px 3% 0;position:relative;z-index:1}
+.certificate-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:30px;align-items:end;margin:90px 4% 0;position:relative;z-index:1}
+.certificate-stamp{width:132px;height:132px;border:3px solid #31553c;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#31553c;font-size:14px;font-weight:bold}
+.certificate-sign{text-align:center;font-size:14px;line-height:1.5}
+.certificate-signline{margin-top:42px;border-bottom:1px solid #392819;padding-bottom:4px}
+.certificate-nta{font-size:12px;font-weight:bold}
+.certificate-qr{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font:11px Arial,sans-serif}
+.certificate-qr img{width:82px;height:82px;object-fit:contain}
+.certificate-footer{text-align:center;color:#28513a;font-size:12px;font-weight:bold;letter-spacing:.5px;margin:32px 0 0;position:relative;z-index:1}
+.certificate-recap-title{text-align:center;font-size:29px;margin:18px 0 8px;position:relative;z-index:1}
+.certificate-recap-sub{text-align:center;font-weight:bold;margin:0 0 30px;position:relative;z-index:1}
+.certificate-section-title{background:#28513a;color:#fff;padding:12px 16px;border-radius:8px;font-size:15px;font-weight:bold;margin:22px 0 8px;position:relative;z-index:1}
+.certificate-table{width:100%;min-width:0;border-collapse:collapse;font-size:12px;position:relative;z-index:1}
+.certificate-table th,.certificate-table td{border:1px solid #ad873d;padding:7px 8px;vertical-align:top}
+.certificate-table th{background:#eee4c9;color:#392819;text-align:center}
+.certificate-watermark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:58%;opacity:.055;z-index:0;pointer-events:none}
+.certificate-recap-sign{margin:85px 5% 0 auto;width:45%;text-align:center;font-size:13px;position:relative;z-index:1}
+.certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
+ @page{size:21.5cm 33cm;margin:0}
  body *{visibility:hidden!important}
  #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
- #certificateDetailPanel{display:block!important;position:absolute;inset:0;width:100%;border:0;margin:0;padding:0;background:#fff}
+ #certificateDetailPanel{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;margin:0;padding:0;background:#fff}
  #certificateDetailPanel .no-print{display:none!important}
- #certificateDetailPanel .table-wrap{overflow:visible}
- #certificateDetailPanel table{width:100%;font-size:10pt}
- #certificateDetailPanel th{background:#e9e3d3!important;color:#111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #certificateDetailPanel tr{break-inside:avoid}
+ #certificateDetailPanel .cert-detail-head{display:none!important}
+ #certificateDetailPanel .certificate-sheet{width:21.5cm;height:33cm;min-height:33cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
+ #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto;break-after:auto}
+ #certificateDetailPanel .certificate-table{font-size:8.2pt}
+ #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{padding:4px 5px}
+ #certificateDetailPanel .certificate-section-title{padding:7px 10px}
+ #certificateDetailPanel .certificate-watermark{opacity:.07}
+ #certificateDetailPanel .certificate-stamp{width:3.2cm;height:3.2cm}
+ #certificateDetailPanel .certificate-qr img{width:1.8cm;height:1.8cm}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 @media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}}
 
@@ -547,7 +587,7 @@ function updateCertificateEligibility(){
 }
 async function loadCertificates(){
  const [pr,cr,ar,ir,sr]=await Promise.all([
-  supabase.from("participants").select("id,nta,full_name,ambalan,status").order("full_name"),
+  supabase.from("participants").select("*").order("full_name"),
   supabase.from("certificates").select("*").order("created_at",{ascending:false}).limit(1000),
   supabase.from("sku_assessments").select("id,participant_id,type,status"),
   supabase.from("sku_assessment_items").select("assessment_id,requirement_no,requirement_text,grade,notes").order("requirement_no"),
@@ -607,38 +647,70 @@ function showCertificateDetail(certificateId){
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
  const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—";
- let html='<div class="cert-detail-meta">'+
-  '<div><small>Nomor Sertifikat</small><strong>'+esc(cert.certificate_number||"—")+'</strong></div>'+
-  '<div><small>Nama Peserta</small><strong>'+esc(participant.full_name||"—")+'</strong></div>'+
-  '<div><small>NTA</small><strong>'+esc(participant.nta||"—")+'</strong></div>'+
-  '<div><small>Jenis Sertifikat</small><strong>'+esc(type)+'</strong></div>'+
-  '<div><small>Ambalan</small><strong>'+esc(participant.ambalan||cert.ambalan_code||"—")+'</strong></div>'+
-  '<div><small>Tanggal Terbit</small><strong>'+esc(date)+'</strong></div></div>';
+ const birth=participant.birthplace||participant.birth_date
+  ?[participant.birthplace,participant.birth_date?new Date(participant.birth_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):""].filter(Boolean).join(", "):"—";
+ const gudep=participant.gudep||cert.gudep||"—";
+ const ambalan=participant.ambalan==="putra"?"Sanca Rangga Nurgaha":participant.ambalan==="putri"?"Cempaka Larang":(participant.ambalan||cert.ambalan_code||"—");
+ const token=cert.qr_token||cert.verification_token||cert.token||cert.public_token||"";
+ const qrValue=token?token:(cert.certificate_number||"");
+ const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(qrValue);
+ const logo=participant.ambalan==="putri"?"ambalan_putri.jpg":"ambalan_putra.jpg";
+ const desc=cert.type==="skk"
+  ?"telah memenuhi persyaratan kecakapan khusus serta aktif dalam kegiatan kepramukaan."
+  :"telah menyelesaikan seluruh Syarat Kecakapan Umum "+type+" serta aktif dalam kegiatan kepramukaan.";
+ const watermark='<img class="certificate-watermark" src="'+logo+'" alt="">';
+ let page1='<article class="certificate-sheet">'+watermark+
+  '<div class="certificate-topline"></div>'+
+  '<div class="certificate-logos"><span class="certificate-fleur">⚜</span><img src="ambalan_putra.jpg" alt="Lambang Ambalan Putra"><img src="ambalan_putri.jpg" alt="Lambang Ambalan Putri"></div>'+
+  '<div class="certificate-org">GERAKAN PRAMUKA</div>'+
+  '<div class="certificate-motto">SATYAKU KUDARMAKAN, DARMAKU KUBAKTIKAN</div>'+
+  '<div class="certificate-heading">SERTIFIKAT</div><div class="certificate-stars">✦ • ✦ • ✦ • ✦</div>'+
+  '<div class="certificate-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
+  '<div class="certificate-given">Diberikan kepada:</div>'+
+  '<div class="certificate-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div><div class="certificate-name-rule"></div>'+
+  '<div class="certificate-person-meta">'+
+  '<div>Tempat / Tanggal Lahir&nbsp;&nbsp;: '+esc(birth)+'</div>'+
+  '<div>Pangkalan / Gugus Depan&nbsp;: SMAN 1 Rancah / '+esc(gudep)+'</div>'+
+  '<div>Golongan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Penegak</div>'+
+  '<div>Ambalan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: '+esc(ambalan)+'</div></div>'+
+  '<div class="certificate-description">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam<br>'+esc(desc)+'</div>'+
+  '<div class="certificate-bottom"><div class="certificate-stamp">STEMPEL<br>PRAMUKA</div>'+
+  '<div class="certificate-sign">'+esc("Rancah, "+date)+'<br><br>Mabigus Gugus Depan'+
+  '<div class="certificate-signline">(________________________)</div><div class="certificate-nta">NTA. '+esc(participant.nta||"—")+'</div></div></div>'+
+  '<div class="certificate-qr">'+(token?'<img src="'+qrUrl+'" alt="QR verifikasi sertifikat">':'<span>QR verifikasi belum tersedia</span>')+
+  '<span>Scan untuk kode verifikasi<br>'+esc(cert.certificate_number||"")+'</span></div>'+
+  '<div class="certificate-footer">✦ SATYAKU KUDARMAKAN • DARMAKU KUBAKTIKAN ✦</div>'+
+  '<div class="certificate-bottomline" style="margin-top:26px"></div></article>';
+ let recapRows="";
  if(cert.type==="skk"){
   const achieved=certificateData.skk.filter(x=>x.participant_id===cert.participant_id);
   const counts={purwa:achieved.filter(x=>x.level==="purwa").length,madya:achieved.filter(x=>x.level==="madya").length,utama:achieved.filter(x=>x.level==="utama").length};
-  html+='<h4>SYARAT KECAKAPAN KHUSUS (SKK)</h4>'+
-   '<p class="sub">Hanya TKK yang telah dicapai peserta ditampilkan. Rekap: Purwa '+counts.purwa+', Madya '+counts.madya+', Utama '+counts.utama+' (minimal 4–3–3).</p>'+
-   '<div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama TKK</th><th>Tingkat</th><th>Catatan</th></tr></thead><tbody>';
-  achieved.forEach((x,i)=>{html+='<tr><td>'+(i+1)+'</td><td>'+esc(x.tkk_name)+'</td><td>'+esc((x.level||"").charAt(0).toUpperCase()+(x.level||"").slice(1))+'</td><td>'+esc(x.notes||"—")+'</td></tr>';});
-  html+='</tbody></table></div>';
+  recapRows=achieved.map((x,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(x.tkk_name||"—")+'</td><td style="text-align:center">'+esc((x.level||"").charAt(0).toUpperCase()+(x.level||"").slice(1))+'</td><td>'+esc(x.notes||"—")+'</td></tr>').join("");
+  recapRows='<p class="sub">Pencapaian: Purwa '+counts.purwa+', Madya '+counts.madya+', Utama '+counts.utama+' (ketentuan minimal 4–3–3).</p>'+
+   '<div class="certificate-section-title">A. SYARAT KECAKAPAN KHUSUS (SKK)</div>'+
+   '<table class="certificate-table"><thead><tr><th style="width:9%">No.</th><th>Nama TKK</th><th style="width:22%">Tingkat</th><th>Catatan</th></tr></thead><tbody>'+
+   (recapRows||'<tr><td colspan="4">Belum ada rincian TKK.</td></tr>')+'</tbody></table>';
  }else{
   const assessmentType=cert.type==="sku_bantara"?"bantara":"laksana";
   const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type===assessmentType);
   const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
-  html+='<h4>SYARAT KECAKAPAN UMUM (SKU)</h4>'+
-   '<p class="sub">Seluruh butir SKU ditampilkan beserta predikat hasil penilaian.</p>'+
-   '<div class="table-wrap"><table><thead><tr><th>No.</th><th>Butir SKU</th><th>Predikat</th></tr></thead><tbody>';
-  items.forEach((x,i)=>{const grade=x.grade==="baik"?"Baik":x.grade==="istimewa"?"Istimewa":(x.grade||"Belum dinilai");html+='<tr><td>'+(x.requirement_no||i+1)+'</td><td>'+esc(x.requirement_text||"—")+'</td><td class="cert-predicate">'+esc(grade)+'</td></tr>';});
-  html+='</tbody></table></div>';
+  recapRows=items.map((x,i)=>'<tr><td style="text-align:center">'+(x.requirement_no||i+1)+'</td><td>'+esc(x.requirement_text||"—")+'</td><td style="text-align:center;font-weight:bold">'+esc(x.grade==="baik"?"Baik":x.grade==="istimewa"?"Istimewa":(x.grade||"Belum dinilai"))+'</td></tr>').join("");
+  recapRows='<div class="certificate-section-title">A. SYARAT KECAKAPAN UMUM (SKU) — '+esc(type.toUpperCase())+'</div>'+
+   '<table class="certificate-table"><thead><tr><th style="width:9%">No.</th><th>Tingkat SKU / Butir Kecakapan</th><th style="width:24%">Predikat</th></tr></thead><tbody>'+
+   (recapRows||'<tr><td colspan="3">Rincian penilaian belum tersedia.</td></tr>')+'</tbody></table>';
  }
- content.innerHTML=html;
+ const page2='<article class="certificate-sheet">'+watermark+
+  '<div class="certificate-topline"></div><div style="text-align:center;color:#b18a3d;font-size:30px;margin:20px 0">✦</div>'+
+  '<h2 class="certificate-recap-title">REKAPITULASI NILAI</h2>'+
+  '<div class="certificate-recap-sub">'+esc(type.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>'+
+  '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
+  recapRows+
+  '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(________________________)</div><div class="certificate-nta">NTA. __________________</div></div>'+
+  '<div class="certificate-bottomline" style="position:absolute;left:1.45cm;right:1.45cm;bottom:1.2cm"></div></article>';
+ content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: F4 portrait (21,5 × 33 cm).</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("certificatePrint").addEventListener("click",()=>window.print());
-$("certificateDetailClose").addEventListener("click",()=>{$("certificateDetailPanel").hidden=true;});
-
 async function issueCertificate(event){
  event.preventDefault();
  const participantId=$("certParticipant").value,type=$("certType").value;
