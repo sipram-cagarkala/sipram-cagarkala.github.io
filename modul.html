@@ -696,7 +696,8 @@ function showCertificateDetail(certificateId){
  const ambalan=isPutri?"Cempaka Larang":ambalanValue.includes("putra")||ambalanValue.includes("sanca")?"Sanca Rangga Nurgaha":(participant.ambalan||cert.ambalan_code||"—");
  const token=cert.qr_token||cert.verification_token||cert.token||cert.public_token||"";
  const qrValue=token?token:(cert.certificate_number||"");
- const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(qrValue);
+ const verifyUrl=token?"https://sipram-cagarkala.github.io/verifikasi.html?token="+encodeURIComponent(token):"";
+ const qrUrl=verifyUrl?"https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(verifyUrl):"";
  const logo=isPutri?"ambalan_putri.jpg":"ambalan_putra.jpg";
  const desc=cert.type==="skk"
   ?"telah memenuhi persyaratan kecakapan khusus serta aktif dalam kegiatan kepramukaan."
