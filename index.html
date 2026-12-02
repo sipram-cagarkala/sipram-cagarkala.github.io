@@ -542,6 +542,70 @@
           }
           back.innerHTML += '<div class="public-certificate-recap-sign">'+esc("Rancah, "+issuedDate)+'<br><br>Pembina Gugus Depan<div class="public-certificate-signline">(______________________________)</div><div class="public-certificate-nta">NTA. __________________________</div></div><div class="public-certificate-bottomline" style="margin:9px 0 0"></div>';
           preview.append(front, back);
+          // Samakan watermark Beranda dengan Dashboard: hapus piksel latar hitam
+          // yang tersambung ke tepi gambar, tanpa menghilangkan detail lambang.
+          async function removeWatermarkBlackBackground(img) {
+            if (!img) return;
+            try {
+              if (!img.complete || !img.naturalWidth) {
+                await new Promise((resolve, reject) => {
+                  img.onload = resolve;
+                  img.onerror = reject;
+                });
+              }
+              const maxSide = 700;
+              const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+              const w = Math.max(1, Math.round(img.naturalWidth * scale));
+              const h = Math.max(1, Math.round(img.naturalHeight * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d", { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, w, h);
+              const frame = ctx.getImageData(0, 0, w, h);
+              const px = frame.data;
+              const total = w * h;
+              const seen = new Uint8Array(total);
+              const queue = new Int32Array(total);
+              const isBlackBackground = (i) => {
+                const p = i * 4;
+                const red = px[p], green = px[p + 1], blue = px[p + 2];
+                return Math.max(red, green, blue) < 92 &&
+                  Math.max(red, green, blue) - Math.min(red, green, blue) < 48;
+              };
+              let head = 0, tail = 0;
+              const seed = (i) => {
+                if (i >= 0 && i < total && !seen[i] && isBlackBackground(i)) {
+                  seen[i] = 1;
+                  queue[tail++] = i;
+                }
+              };
+              for (let x = 0; x < w; x++) {
+                seed(x);
+                seed((h - 1) * w + x);
+              }
+              for (let y = 1; y < h - 1; y++) {
+                seed(y * w);
+                seed(y * w + w - 1);
+              }
+              while (head < tail) {
+                const i = queue[head++];
+                const x = i % w;
+                if (x > 0) seed(i - 1);
+                if (x < w - 1) seed(i + 1);
+                if (i >= w) seed(i - w);
+                if (i < total - w) seed(i + w);
+              }
+              for (let i = 0; i < total; i++) {
+                if (seen[i]) px[i * 4 + 3] = 0;
+              }
+              ctx.putImageData(frame, 0, 0);
+              img.src = canvas.toDataURL("image/png");
+            } catch (error) {
+              console.warn("Watermark background removal skipped:", error);
+            }
+          }
+          preview.querySelectorAll(".public-certificate-watermark").forEach(removeWatermarkBlackBackground);
           viewButton.addEventListener("click", () => { preview.hidden = !preview.hidden; viewButton.textContent = preview.hidden ? "Lihat Sertifikat" : "Tutup Pratinjau"; });
           printButton.addEventListener("click", () => { preview.hidden = false; window.print(); });
           actions.append(viewButton, printButton);
