@@ -745,7 +745,7 @@ function showCertificateDetail(certificateId){
   '<div class="certificate-recap-sub">'+esc(type.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>'+
   '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
   recapRows+
-  '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(______________________________)</div><div class="certificate-nta">NTA. __________________________</div><div class="certificate-bottomline" style="width:100%;margin:9px auto 0"></div></div></article>';
+  '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(______________________________)</div><div class="certificate-nta">NTA. __________________________</div></div><div class="certificate-bottomline" style="margin:9px 0 0"></div></article>';
  content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: F4 portrait (21,5 × 33 cm).</span></div>'+page1+page2;
  const sheets=content.querySelectorAll(".certificate-sheet");
  sheets.forEach(sheet=>{
