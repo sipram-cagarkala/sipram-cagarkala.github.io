@@ -12,7 +12,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=4">\n  <style>
+.public-certificate-form{max-width:560px;margin:22px auto 0;text-align:left}
+.public-certificate-form label{display:block;margin-bottom:8px;font-weight:700;color:#24344d}
+.public-certificate-controls{display:flex;gap:10px}
+.public-certificate-controls input{flex:1;min-width:0;padding:13px 14px;border:1px solid #cbd3df;border-radius:9px;font:inherit}
+.public-certificate-controls button{padding:12px 20px;border:0;border-radius:9px;background:#17243a;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.public-certificate-controls button:disabled{opacity:.6;cursor:wait}
+.public-certificate-message{max-width:560px;margin:16px auto 0;padding:12px 14px;border-radius:9px;background:#f1f4f8;color:#27364c;text-align:left}
+.public-certificate-message.error{background:#fff0ef;color:#9b2922}
+.public-certificate-result{max-width:560px;margin:16px auto 0;padding:18px;border:1px solid #d8dfE8;border-radius:12px;background:#fff;text-align:left;color:#26364d}
+.public-certificate-result h4{margin:0 0 12px;font-size:1.1rem}
+.public-certificate-result dl{display:grid;grid-template-columns:minmax(115px, .7fr) 1.3fr;gap:8px 12px;margin:0}
+.public-certificate-result dt{font-weight:700;color:#647187}
+.public-certificate-result dd{margin:0;overflow-wrap:anywhere}
+.public-certificate-status{display:inline-block;margin-bottom:12px;padding:6px 10px;border-radius:20px;background:#e7f6ed;color:#17643a;font-size:.85rem;font-weight:800}
+.public-certificate-status.invalid{background:#fff0ef;color:#9b2922}
+@media(max-width:560px){.public-certificate-controls{flex-direction:column}.public-certificate-controls button{width:100%}.public-certificate-result dl{grid-template-columns:1fr;gap:3px}.public-certificate-result dd{margin-bottom:8px}}
+</style>
 </head>
 
 <body class="halaman-beranda">
@@ -200,16 +217,19 @@
         </p>
       </div>
 
-      <div class="akses-kartu">
+      <div class="akses-kartu sertifikat-publik">
         <div class="ikon">📜</div>
         <h3>Validasi Sertifikat Pramuka</h3>
-        <p>
-          Pencarian sertifikat berdasarkan Nomor Tanda Anggota
-          (NTA) akan tersedia melalui layanan ini. Informasi
-          keaslian sertifikat juga dapat diperiksa melalui
-          kode QR pada sertifikat.
-        </p>
-        <span class="status">FITUR SEDANG DISIAPKAN</span>
+        <p>Masukkan Nomor Tanda Anggota (NTA) untuk menemukan sertifikat yang telah diterbitkan dan memeriksa status keabsahannya.</p>
+        <form id="publicCertificateForm" class="public-certificate-form">
+          <label for="publicCertificateNta">Nomor Tanda Anggota (NTA)</label>
+          <div class="public-certificate-controls">
+            <input id="publicCertificateNta" name="nta" type="text" placeholder="Contoh: 18.137" autocomplete="off" required maxlength="40">
+            <button id="publicCertificateSearch" type="submit">Cari Sertifikat</button>
+          </div>
+        </form>
+        <div id="publicCertificateMessage" class="public-certificate-message" role="status" aria-live="polite" hidden></div>
+        <div id="publicCertificateResult" class="public-certificate-result" hidden></div>
       </div>
 
     </section>
