@@ -96,7 +96,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 }
 @media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}}
 
-.sku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}.sku-grid label{font-weight:600}.sku-grid select,.sku-grid input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}.sku-grade{min-width:130px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-row-notes{min-width:150px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-table{min-width:850px}.sku-table td:first-child{width:48px;text-align:center}.sku-table td:nth-child(2){min-width:390px}.sku-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}.sku-grid label{font-weight:600}.sku-grid select,.sku-grid input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}.sku-grade{min-width:130px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-table{min-width:650px}.sku-table td:first-child{width:48px;text-align:center}.sku-table td:nth-child(2){min-width:390px}.sku-actions{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -414,8 +414,8 @@ function skuSetMessage(message,isError=false){$("pesan").className="notice"+(isE
 function skuSelectedRequirements(){return skuRequirements[$("skuType").value]||[];}
 function skuRenderItems(existing=[]){
  const req=skuSelectedRequirements();const map=new Map(existing.map(x=>[x.requirement_no,x]));
- const rows=req.map((text,i)=>{const old=map.get(i+1)||{};return '<tr><td>'+(i+1)+'</td><td>'+esc(text)+'</td><td><select class="sku-grade" data-no="'+(i+1)+'"><option value="">Belum dinilai</option><option value="baik" '+(old.grade==="baik"?"selected":"")+'>Baik</option><option value="istimewa" '+(old.grade==="istimewa"?"selected":"")+'>Istimewa</option></select></td><td><input class="sku-row-notes" data-notes="'+(i+1)+'" value="'+esc(old.notes||"")+'" placeholder="Catatan (opsional)"></td></tr>';}).join("");
- $("skuItemsWrap").innerHTML='<table class="sku-table"><thead><tr><th>No.</th><th>Persyaratan resmi</th><th>Predikat</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ const rows=req.map((text,i)=>{const old=map.get(i+1)||{};return '<tr><td>'+(i+1)+'</td><td>'+esc(text)+'</td><td><select class="sku-grade" data-no="'+(i+1)+'"><option value="">Belum dinilai</option><option value="baik" '+(old.grade==="baik"?"selected":"")+'>Baik</option><option value="istimewa" '+(old.grade==="istimewa"?"selected":"")+'>Istimewa</option></select></td></tr>';}).join("");
+ $("skuItemsWrap").innerHTML='<table class="sku-table"><thead><tr><th>No.</th><th>Persyaratan resmi</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 async function skuLoadExisting(){
  const pid=$("skuParticipant").value,type=$("skuType").value;
@@ -443,8 +443,8 @@ function downloadSkuTemplate(){
  const pid=$("skuParticipant").value,type=$("skuType").value;
  if(!pid){skuSetMessage("Pilih peserta terlebih dahulu sebelum mengunduh template Excel.",true);return;}
  const req=skuSelectedRequirements();
- const rows=[["nomor_butir","persyaratan_resmi","predikat","catatan"],...req.map((t,i)=>[i+1,t,"",""])];
- const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:14},{wch:100},{wch:18},{wch:35}];
+ const rows=[["nomor_butir","persyaratan_resmi","predikat"],...req.map((t,i)=>[i+1,t,""])];
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:14},{wch:100},{wch:18}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,type==="bantara"?"SKU Bantara":"SKU Laksana");
  XLSX.writeFile(wb,"Template_SKU_"+(type==="bantara"?"Bantara":"Laksana")+"_SI_PRAM.xlsx");
 }
@@ -457,17 +457,17 @@ async function readSkuExcel(){
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),sheet=wb.Sheets[type==="bantara"?"SKU Bantara":"SKU Laksana"]||wb.Sheets[wb.SheetNames[0]];
   const raw=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
   const headers=raw.length?Object.keys(raw[0]).map(x=>x.trim().toLowerCase()):[];
-  const required=["nomor_butir","persyaratan_resmi","predikat","catatan"];
+  const required=["nomor_butir","persyaratan_resmi","predikat"];
   if(required.some(x=>!headers.includes(x)))throw new Error("Kolom tidak sesuai template resmi.");
   if(raw.length!==req.length)throw new Error("Jumlah baris harus tepat "+req.length+" butir.");
   const seen=new Set(),prepared=[];
   raw.forEach((r,i)=>{
-   const no=Number(r.nomor_butir),text=String(r.persyaratan_resmi||"").trim(),grade=String(r.predikat||"").trim().toLowerCase(),notes=String(r.catatan||"").trim();
+   const no=Number(r.nomor_butir),text=String(r.persyaratan_resmi||"").trim(),grade=String(r.predikat||"").trim().toLowerCase();
    if(no!==i+1||seen.has(no))throw new Error("Nomor butir tidak lengkap atau berurutan pada baris Excel "+(i+2)+".");
    seen.add(no);
    if(text!==req[i])throw new Error("Redaksi persyaratan pada butir "+(i+1)+" berubah. Gunakan template asli dan jangan mengubah kolom persyaratan.");
    if(grade&&!["baik","istimewa"].includes(grade))throw new Error("Predikat butir "+(i+1)+" harus kosong, Baik, atau Istimewa.");
-   prepared.push({requirement_no:no,requirement_text:req[i],grade:grade||null,notes:notes||null});
+   prepared.push({requirement_no:no,requirement_text:req[i],grade:grade||null,notes:null});
   });
   $("skuExcelPreview").className="notice";
   $("skuExcelPreview").innerHTML="<strong>File valid: "+prepared.length+" butir "+(type==="bantara"?"Bantara":"Laksana")+".</strong><p>Peserta: "+esc(skuParticipants.find(p=>p.id===pid)?.full_name||"")+". Data siap disimpan setelah konfirmasi.</p><button class='btn' type='button' id='skuApplyExcel'>Gunakan Hasil Excel</button>";
@@ -478,7 +478,7 @@ async function readSkuExcel(){
 async function saveSkuAssessment(){
  const pid=$("skuParticipant").value,type=$("skuType").value,req=skuSelectedRequirements();
  if(!pid){skuSetMessage("Pilih peserta terlebih dahulu.",true);return;}
- const rows=req.map((text,i)=>({requirement_no:i+1,requirement_text:text,grade:$("skuItemsWrap").querySelector('[data-no="'+(i+1)+'"]')?.value||null,notes:$("skuItemsWrap").querySelector('[data-notes="'+(i+1)+'"]')?.value.trim()||null}));
+ const rows=req.map((text,i)=>({requirement_no:i+1,requirement_text:text,grade:$("skuItemsWrap").querySelector('[data-no="'+(i+1)+'"]')?.value||null,notes:null}));
  const btn=$("skuSave");btn.disabled=true;btn.textContent="Menyimpan...";
  const {data,error}=await supabase.rpc("save_sku_assessment",{p_participant_id:pid,p_type:type,p_rows:rows});
  btn.disabled=false;btn.textContent="Simpan Penilaian";
