@@ -35,9 +35,21 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-sheet{position:relative;box-sizing:border-box;width:100%;max-width:820px;min-height:1120px;margin:24px auto;padding:54px 62px;background:#f8f1df;color:#392819;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;font-family:Georgia,"Times New Roman",serif;overflow:hidden}
 .certificate-sheet:before{content:"";position:absolute;inset:22px;border:2px solid #b18a3d;pointer-events:none}
 .certificate-topline,.certificate-bottomline{height:4px;background:#b18a3d;margin:4px 0 24px;position:relative;z-index:1}
-.certificate-logos{display:flex;justify-content:center;align-items:center;gap:20px;height:82px;position:relative;z-index:1}
-.certificate-logos img{width:66px;height:66px;object-fit:contain}
-.certificate-fleur{font-size:58px;color:#4a2e67;line-height:1}
+.certificate-logos{display:flex;justify-content:center;align-items:center;gap:46px;height:76px;margin:0 auto 4px;position:relative;z-index:1}
+.certificate-logos img{display:block;width:74px;height:68px;object-fit:contain}
+.certificate-logos img.logo-wosm{width:126px;height:58px}
+.certificate-logos img.logo-kitri{width:46px;height:68px}
+.certificate-org{text-align:center;font-size:23px;font-weight:bold;letter-spacing:.7px;margin-top:0;position:relative;z-index:1}
+.certificate-person-meta{font-size:14px;line-height:1.65;margin:0 auto;max-width:590px;position:relative;z-index:1}
+.certificate-person-meta>div{display:grid;grid-template-columns:190px 16px minmax(0,1fr);align-items:start;gap:4px}
+.certificate-person-meta>div span:first-child{font-weight:600}
+.certificate-description{text-align:center;font-size:15px;line-height:1.5;margin:46px 5% 0;position:relative;z-index:1}
+.certificate-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:42px;align-items:end;margin:62px 5% 0;position:relative;z-index:1}
+.certificate-stamp{width:118px;height:118px;margin:auto}
+.certificate-sign{text-align:center;font-size:13px;line-height:1.5}
+.certificate-qr{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font:10px Arial,sans-serif}
+.certificate-qr img{width:72px;height:72px;object-fit:contain}
+.certificate-footer{text-align:center;color:#28513a;font-size:11px;font-weight:bold;letter-spacing:.5px;margin:20px 0 0;position:relative;z-index:1}
 .certificate-org{text-align:center;font-size:24px;font-weight:bold;letter-spacing:.5px;margin-top:2px;position:relative;z-index:1}
 .certificate-motto{text-align:center;color:#28513a;font-size:12px;font-weight:bold;margin:5px 0 25px;position:relative;z-index:1}
 .certificate-heading{text-align:center;font-size:43px;font-weight:bold;letter-spacing:1px;margin:20px 0 0;position:relative;z-index:1}
@@ -650,18 +662,20 @@ function showCertificateDetail(certificateId){
  const birth=participant.birthplace||participant.birth_date
   ?[participant.birthplace,participant.birth_date?new Date(participant.birth_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):""].filter(Boolean).join(", "):"—";
  const gudep=participant.gudep||cert.gudep||"—";
- const ambalan=participant.ambalan==="putra"?"Sanca Rangga Nurgaha":participant.ambalan==="putri"?"Cempaka Larang":(participant.ambalan||cert.ambalan_code||"—");
+ const ambalanValue=String(participant.ambalan||"").toLowerCase();
+ const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
+ const ambalan=isPutri?"Cempaka Larang":ambalanValue.includes("putra")||ambalanValue.includes("sanca")?"Sanca Rangga Nurgaha":(participant.ambalan||cert.ambalan_code||"—");
  const token=cert.qr_token||cert.verification_token||cert.token||cert.public_token||"";
  const qrValue=token?token:(cert.certificate_number||"");
  const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(qrValue);
- const logo=participant.ambalan==="putri"?"ambalan_putri.jpg":"ambalan_putra.jpg";
+ const logo=isPutri?"ambalan_putri.jpg":"ambalan_putra.jpg";
  const desc=cert.type==="skk"
   ?"telah memenuhi persyaratan kecakapan khusus serta aktif dalam kegiatan kepramukaan."
   :"telah menyelesaikan seluruh Syarat Kecakapan Umum "+type+" serta aktif dalam kegiatan kepramukaan.";
  const watermark='<img class="certificate-watermark" src="'+logo+'" alt="">';
  let page1='<article class="certificate-sheet">'+watermark+
   '<div class="certificate-topline"></div>'+
-  '<div class="certificate-logos"><span class="certificate-fleur">⚜</span><img src="ambalan_putra.jpg" alt="Lambang Ambalan Putra"><img src="ambalan_putri.jpg" alt="Lambang Ambalan Putri"></div>'+
+  '<div class="certificate-logos"><img class="logo-wosm" src="https://upload.wikimedia.org/wikipedia/commons/9/97/WOSM_Logo_2024.svg" alt="Logo WOSM"><img class="logo-kitri" src="https://upload.wikimedia.org/wikipedia/commons/0/03/Pramuka%2C_Tunas_Kelapa.svg" alt="Logo KITRI / Tunas Kelapa"></div>'+
   '<div class="certificate-org">GERAKAN PRAMUKA</div>'+
   '<div class="certificate-motto">SATYAKU KUDARMAKAN, DARMAKU KUBAKTIKAN</div>'+
   '<div class="certificate-heading">SERTIFIKAT</div><div class="certificate-stars">✦ • ✦ • ✦ • ✦</div>'+
@@ -669,10 +683,10 @@ function showCertificateDetail(certificateId){
   '<div class="certificate-given">Diberikan kepada:</div>'+
   '<div class="certificate-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div><div class="certificate-name-rule"></div>'+
   '<div class="certificate-person-meta">'+
-  '<div>Tempat / Tanggal Lahir&nbsp;&nbsp;: '+esc(birth)+'</div>'+
-  '<div>Pangkalan / Gugus Depan&nbsp;: SMAN 1 Rancah / '+esc(gudep)+'</div>'+
-  '<div>Golongan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Penegak</div>'+
-  '<div>Ambalan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: '+esc(ambalan)+'</div></div>'+
+  '<div><span>Tempat / Tanggal Lahir</span><b>:</b><span>'+esc(birth)+'</span></div>'+
+  '<div><span>Pangkalan / Gugus Depan</span><b>:</b><span>SMAN 1 Rancah / '+esc(gudep)+'</span></div>'+
+  '<div><span>Golongan</span><b>:</b><span>Penegak</span></div>'+
+  '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalan)+'</span></div></div>'+
   '<div class="certificate-description">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam<br>'+esc(desc)+'</div>'+
   '<div class="certificate-bottom"><div class="certificate-stamp">STEMPEL<br>PRAMUKA</div>'+
   '<div class="certificate-sign">'+esc("Rancah, "+date)+'<br><br>Mabigus Gugus Depan'+
