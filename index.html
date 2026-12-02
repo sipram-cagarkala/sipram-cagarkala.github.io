@@ -322,5 +322,89 @@
     });
   </script>
 
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const publicSupabase = createClient(
+      "https://bunviawngtztqzokumhw.supabase.co",
+      "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb"
+    );
+    const publicForm = document.getElementById("publicCertificateForm");
+    const publicNta = document.getElementById("publicCertificateNta");
+    const publicSearch = document.getElementById("publicCertificateSearch");
+    const publicMessage = document.getElementById("publicCertificateMessage");
+    const publicResult = document.getElementById("publicCertificateResult");
+
+    publicForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const nta = publicNta.value.trim();
+      publicResult.hidden = true;
+      publicResult.replaceChildren();
+      publicMessage.hidden = false;
+      publicMessage.className = "public-certificate-message";
+      publicMessage.textContent = "Sedang mencari sertifikat...";
+      publicSearch.disabled = true;
+      publicSearch.textContent = "Mencari...";
+      try {
+        const { data, error } = await publicSupabase.functions.invoke("verify-certificate", { body: { nta } });
+        if (error) {
+          let detail = error.message || "Layanan verifikasi belum dapat dihubungi.";
+          try {
+            if (error.context && typeof error.context.json === "function") {
+              const payload = await error.context.json();
+              if (payload && payload.message) detail = payload.message;
+            }
+          } catch {}
+          throw new Error(detail);
+        }
+        const certificates = data && Array.isArray(data.certificates)
+          ? data.certificates
+          : (data && data.certificate ? [data.certificate] : []);
+        if (!data || data.success !== true || certificates.length === 0) {
+          publicMessage.className = "public-certificate-message error";
+          publicMessage.textContent = (data && data.message) || "Sertifikat untuk NTA tersebut belum ditemukan.";
+          return;
+        }
+        const participant = data.participant || {};
+        publicMessage.hidden = true;
+        certificates.forEach((cert, index) => {
+          const card = document.createElement("article");
+          card.className = "public-certificate-result";
+          const heading = document.createElement("h4");
+          heading.textContent = certificates.length > 1 ? "Sertifikat " + (index + 1) : "Sertifikat ditemukan";
+          const isValid = cert.status === "valid";
+          const badge = document.createElement("span");
+          badge.className = "public-certificate-status" + (isValid ? "" : " invalid");
+          badge.textContent = isValid ? "✓ SERTIFIKAT VALID" : "STATUS: " + String(cert.status || "TIDAK DIKETAHUI").toUpperCase();
+          const details = document.createElement("dl");
+          const rows = [
+            ["Nama anggota", participant.full_name || "—"],
+            ["NTA", participant.nta || nta],
+            ["Ambalan", participant.ambalan || cert.ambalan_code || "—"],
+            ["Nomor sertifikat", cert.certificate_number || "—"],
+            ["Jenis sertifikat", cert.type_label || cert.type || "—"],
+            ["Tanggal terbit", cert.issued_at ? new Date(cert.issued_at).toLocaleDateString("id-ID", {day:"2-digit",month:"long",year:"numeric"}) : "—"]
+          ];
+          rows.forEach(([label, value]) => {
+            const dt = document.createElement("dt");
+            const dd = document.createElement("dd");
+            dt.textContent = label;
+            dd.textContent = value;
+            details.append(dt, dd);
+          });
+          card.append(heading, badge, details);
+          publicResult.append(card);
+        });
+        publicResult.hidden = false;
+      } catch (error) {
+        publicMessage.className = "public-certificate-message error";
+        publicMessage.textContent = "Pencarian belum berhasil: " + error.message;
+      } finally {
+        publicSearch.disabled = false;
+        publicSearch.textContent = "Cari Sertifikat";
+      }
+    });
+  </script>
+
 </body>
 </html>
