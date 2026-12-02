@@ -653,6 +653,33 @@ function renderCertificateList(){
  });
  wrap.append(table);box.append(wrap);$("isi").replaceChildren(box);
 }
+async function makeLogoBackgroundTransparent(img,mode){
+ if(!img)return;
+ try{
+  if(!img.complete)await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
+  const maxSide=700,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+  const frame=ctx.getImageData(0,0,w,h),px=frame.data,total=w*h,seen=new Uint8Array(total),queue=new Int32Array(total);
+  const isBackground=(i)=>{
+   const p=i*4,r=px[p],g=px[p+1],b=px[p+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+   return mode==="dark"?(hi<92&&hi-lo<48):(lo>205&&hi-lo<42);
+  };
+  let head=0,tail=0;
+  const seed=(i)=>{if(i>=0&&i<total&&!seen[i]&&isBackground(i)){seen[i]=1;queue[tail++]=i;}};
+  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}
+  for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1);}
+  while(head<tail){
+   const i=queue[head++],x=i%w;
+   if(x>0)seed(i-1);if(x<w-1)seed(i+1);
+   if(i>=w)seed(i-w);if(i<total-w)seed(i+w);
+  }
+  for(let i=0;i<total;i++)if(seen[i])px[i*4+3]=0;
+  ctx.putImageData(frame,0,0);
+  img.src=canvas.toDataURL("image/png");
+ }catch(err){console.warn("Logo background processing skipped:",err);}
+}
 function showCertificateDetail(certificateId){
  const cert=certificateRows.find(x=>x.id===certificateId);if(!cert)return;
  const participant=participantOptions.find(x=>x.id===cert.participant_id)||{};
@@ -722,6 +749,11 @@ function showCertificateDetail(certificateId){
   '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(________________________)</div><div class="certificate-nta">NTA. __________________</div></div>'+
   '<div class="certificate-bottomline" style="position:absolute;left:1.45cm;right:1.45cm;bottom:1.2cm"></div></article>';
  content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: F4 portrait (21,5 × 33 cm).</span></div>'+page1+page2;
+ const sheets=content.querySelectorAll(".certificate-sheet");
+ sheets.forEach(sheet=>{
+  makeLogoBackgroundTransparent(sheet.querySelector(".certificate-watermark"),"dark");
+  makeLogoBackgroundTransparent(sheet.querySelector(".logo-wosm"),"light");
+ });
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
