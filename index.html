@@ -74,8 +74,17 @@
  #publicCertificateResult .public-certificate-preview{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;padding:0;background:#fff}
  #publicCertificateResult .public-certificate-sheet{box-sizing:border-box;width:21.5cm;height:auto;min-height:33cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;overflow:visible;page-break-after:always;break-after:page;box-shadow:none}
  #publicCertificateResult .public-certificate-sheet:last-child{page-break-after:auto;break-after:auto}
- #publicCertificateResult .public-certificate-table{font-size:8.2pt}
- #publicCertificateResult .public-certificate-table th,#publicCertificateResult .public-certificate-table td{padding:4px 5px}
+ #publicCertificateResult .public-certificate-table{font-size:7.5pt}
+ #publicCertificateResult .public-certificate-table th,#publicCertificateResult .public-certificate-table td{padding:2px 4px;line-height:1.15}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2){padding:1.05cm 1.25cm}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-recap-title{font-size:23px;margin:3px 0 4px}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-recap-sub{font-size:11px;margin:0 0 8px}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-identity{font-size:10px!important;line-height:1.25!important;margin:5px 0 8px!important}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-section-title{font-size:11px;padding:5px 8px;margin:7px 0 4px}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-bottomline{margin-top:5px!important}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-bottomline+div{font-size:10px!important;line-height:1.2!important;margin-top:5px!important}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-bottomline+div br{line-height:1}
+ #publicCertificateResult .public-certificate-sheet:nth-child(2) .public-certificate-empty{font-size:10px;padding:4px 0}
  #publicCertificateResult .public-certificate-watermark{opacity:.04}
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
@@ -486,7 +495,7 @@
           back.prepend(backMark);
           const items = Array.isArray(cert.assessment_items) ? cert.assessment_items : [];
           const skkItems = Array.isArray(cert.skk_items) ? cert.skk_items : [];
-          back.innerHTML += '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name || "—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta || "—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number || "—")+'</div>';
+          back.innerHTML += '<div class="public-certificate-identity" style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name || "—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta || "—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number || "—")+'</div>';
           const tableSection = (title, headers, rows, emptyText, colSpan) => {
             let html = '<div class="public-certificate-section-title">'+esc(title)+'</div>';
             if (!rows.length) return html + '<div class="public-certificate-empty">'+esc(emptyText)+'</div>';
