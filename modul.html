@@ -74,7 +74,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-table th,.certificate-table td{border:1px solid #ad873d;padding:7px 8px;vertical-align:top}
 .certificate-table th{background:#eee4c9;color:#392819;text-align:center}
 .certificate-watermark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:58%;height:auto;opacity:.07;mix-blend-mode:normal;z-index:0;pointer-events:none}
-.certificate-recap-sign{margin:20px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
+.certificate-recap-sign{margin:22px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
 .certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
  @page{size:21.5cm 33cm;margin:0}
@@ -85,6 +85,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  #certificateDetailPanel .cert-detail-head{display:none!important}
  #certificateDetailPanel .certificate-sheet{width:21.5cm;height:33cm;min-height:33cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
  #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto;break-after:auto}
+ #certificateDetailPanel .certificate-sheet-back{padding-top:2cm}
  #certificateDetailPanel .certificate-table{font-size:8.2pt}
  #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{padding:4px 5px}
  #certificateDetailPanel .certificate-section-title{padding:7px 10px}
@@ -741,7 +742,7 @@ function showCertificateDetail(certificateId){
    '<table class="certificate-table"><thead><tr><th style="width:9%">No.</th><th>Tingkat SKU / Butir Kecakapan</th><th style="width:24%">Predikat</th></tr></thead><tbody>'+
    (recapRows||'<tr><td colspan="3">Rincian penilaian belum tersedia.</td></tr>')+'</tbody></table>';
  }
- const page2='<article class="certificate-sheet">'+watermark+
+ const page2='<article class="certificate-sheet certificate-sheet-back">'+watermark+
   '<div class="certificate-topline"></div><div style="text-align:center;color:#b18a3d;font-size:30px;margin:24px 0">✦</div>'+
   '<h2 class="certificate-recap-title">REKAPITULASI NILAI</h2>'+
   '<div class="certificate-recap-sub">'+esc(type.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>'+
