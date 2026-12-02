@@ -501,7 +501,7 @@
           const ambalanName = isPutri ? "Cempaka Larang" : (/putra|sanca/i.test(ambalanRaw) ? "Sanca Rangga Nurgaha" : (ambalanRaw || "—"));
           const certificateType = cert.type_label || (cert.type === "sku_bantara" ? "SKU Bantara" : cert.type === "sku_laksana" ? "SKU Laksana" : "SKK");
           const qrToken = cert.qr_token || cert.token || cert.public_token || "";
-          const qrData = qrToken || cert.certificate_number || "";
+          const qrData = qrToken ? "https://sipram-cagarkala.github.io/verifikasi.html?token=" + encodeURIComponent(qrToken) : "";
           const qrImage = qrData ? "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data=" + encodeURIComponent(qrData) : "";
           const logo = isPutri ? "ambalan_putri.jpg" : "ambalan_putra.jpg";
           const front = document.createElement("div");
