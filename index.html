@@ -486,19 +486,26 @@
           back.prepend(backMark);
           const items = Array.isArray(cert.assessment_items) ? cert.assessment_items : [];
           const skkItems = Array.isArray(cert.skk_items) ? cert.skk_items : [];
-          const tableSection = (title, headers, rows) => {
+          back.innerHTML += '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name || "—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta || "—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number || "—")+'</div>';
+          const tableSection = (title, headers, rows, emptyText, colSpan) => {
             let html = '<div class="public-certificate-section-title">'+esc(title)+'</div>';
-            if (!rows.length) return html + '<div class="public-certificate-empty">Rincian penilaian belum tersedia pada data sertifikat ini.</div>';
+            if (!rows.length) return html + '<div class="public-certificate-empty">'+esc(emptyText)+'</div>';
             html += '<table class="public-certificate-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>';
             html += rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell || "—")+'</td>').join("")+'</tr>').join("");
             return html+'</tbody></table>';
           };
           if (cert.type === "skk") {
-            back.innerHTML += tableSection("Daftar Tanda Kecakapan Khusus",["No.","Nama TKK","Tingkat","Catatan"],skkItems.map((item,i)=>[i+1,item.tkk_name,item.level,item.notes]));
+            const counts = {
+              purwa: skkItems.filter(item => item.level === "purwa").length,
+              madya: skkItems.filter(item => item.level === "madya").length,
+              utama: skkItems.filter(item => item.level === "utama").length
+            };
+            back.innerHTML += '<p class="sub">Pencapaian: Purwa '+counts.purwa+', Madya '+counts.madya+', Utama '+counts.utama+' (ketentuan minimal 4–3–3).</p>';
+            back.innerHTML += tableSection("A. SYARAT KECAKAPAN KHUSUS (SKK)",["No.","Nama TKK","Tingkat","Catatan"],skkItems.map((item,i)=>[i+1,item.tkk_name,item.level,item.notes]),"Belum ada rincian TKK.",4);
           } else {
-            back.innerHTML += tableSection("Rincian Penilaian SKU",["No.","Butir Persyaratan","Predikat","Catatan"],items.map((item,i)=>[item.requirement_no || i+1,item.requirement_text,item.grade,item.notes]));
+            back.innerHTML += tableSection("A. SYARAT KECAKAPAN UMUM (SKU) — "+certificateType.toUpperCase(),["No.","Tingkat SKU / Butir Kecakapan","Predikat"],items.map((item,i)=>[item.requirement_no || i+1,item.requirement_text,item.grade === "baik" ? "Baik" : item.grade === "istimewa" ? "Istimewa" : item.grade]),"Rincian penilaian belum tersedia.",3);
           }
-          back.innerHTML += '<div class="public-certificate-bottomline" style="margin-top:28px"></div><div style="text-align:center;font-size:12px;position:relative;z-index:1">'+esc("Rancah, "+issuedDate)+'<br><br>Pembina Gugus Depan<br><br><br>(______________________________)<br>NTA. __________________________</div>';
+          back.innerHTML += '<div class="public-certificate-bottomline" style="margin-top:9px"></div><div style="text-align:center;font-size:12px;line-height:1.5;margin-top:10px;position:relative;z-index:1">'+esc("Rancah, "+issuedDate)+'<br><br>Pembina Gugus Depan<br><br>(______________________________)<br>NTA. __________________________</div>';
           preview.append(front, back);
           viewButton.addEventListener("click", () => { preview.hidden = !preview.hidden; viewButton.textContent = preview.hidden ? "Lihat Sertifikat" : "Tutup Pratinjau"; });
           printButton.addEventListener("click", () => { preview.hidden = false; window.print(); });
