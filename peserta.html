@@ -34,7 +34,20 @@
     .status{padding:5px 10px;border-radius:20px;background:#e9efdf;color:var(--hijau);font-size:11px;font-weight:bold}
     .kosong{text-align:center;padding:25px;color:var(--abu)}
     .kembali{display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold}
-    @media(max-width:600px){.halaman-peserta{padding:22px 4%}.peserta-container{padding:19px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
+    .intro-peserta{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+    .alur-peserta{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .alur-peserta a{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #d8d1c1;border-radius:7px;color:var(--hijau);font-size:13px;font-weight:700;text-decoration:none;background:#fff}
+    .alur-peserta a:hover{background:#f3f0e6;border-color:var(--emas)}
+    .ringkasan-peserta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+    .ringkasan-item{padding:15px 17px;border:1px solid #e5dcc8;border-radius:9px;background:#fbfaf6}
+    .ringkasan-item span{display:block;color:var(--abu);font-size:12px}
+    .ringkasan-item strong{display:block;margin-top:5px;color:var(--hijau);font-size:25px}
+    .table-wrap{border:1px solid #e5dcc8;border-radius:8px}
+    table{min-width:900px}
+    .toolbar{align-items:center}
+    .toolbar .btn{white-space:nowrap}
+    @media(max-width:700px){.ringkasan-peserta{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.halaman-peserta{padding:22px 4%}.peserta-container{padding:19px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.ringkasan-peserta{grid-template-columns:1fr 1fr}.ringkasan-item{padding:12px}.ringkasan-item strong{font-size:22px}.toolbar input{min-width:100%}}
   </style>
 </head>
 <body>
@@ -48,8 +61,21 @@
 </div></nav>
 <main class="halaman-peserta">
   <section class="peserta-container">
-    <h2>Data Peserta Pramuka</h2>
-    <p class="deskripsi">Pengelolaan identitas anggota Pramuka yang tersimpan pada basis data SI PRAM.</p>
+    <div class="intro-peserta">
+      <div>
+        <h2>Data Peserta Pramuka</h2>
+        <p class="deskripsi">Kelola identitas anggota sebagai dasar proses penilaian kecakapan dan penerbitan sertifikat.</p>
+      </div>
+    </div>
+    <div class="alur-peserta" aria-label="Langkah pengelolaan peserta">
+      <a href="modul.html?jenis=sku">02 · Penilaian SKU <span aria-hidden="true">→</span></a>
+      <a href="modul.html?jenis=skk">03 · Penilaian SKK/TKK <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="ringkasan-peserta" aria-live="polite">
+      <div class="ringkasan-item"><span>Total Peserta</span><strong id="totalPeserta">0</strong></div>
+      <div class="ringkasan-item"><span>Peserta Aktif</span><strong id="aktifPeserta">0</strong></div>
+      <div class="ringkasan-item"><span>Ambalan Putra / Putri</span><strong id="jumlahAmbalan">0 / 0</strong></div>
+    </div>
     <div id="pesan" class="pesan" role="alert" aria-live="polite"></div>
     <div class="toolbar">
       <input id="cari" type="search" placeholder="Cari nama atau NTA peserta..." aria-label="Cari peserta">
@@ -118,10 +144,15 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":
 function draw(){
  const q=$("cari").value.trim().toLowerCase();
  const rows=records.filter(r=>[r.nta,r.full_name,r.ambalan].some(v=>String(v??"").toLowerCase().includes(q)));
+ $("totalPeserta").textContent=records.length;
+ $("aktifPeserta").textContent=records.filter(r=>r.status==="aktif").length;
+ const putra=records.filter(r=>String(r.ambalan||"").toLowerCase()==="putra").length;
+ const putri=records.filter(r=>String(r.ambalan||"").toLowerCase()==="putri").length;
+ $("jumlahAmbalan").textContent=`${putra} / ${putri}`;
  $("daftar").innerHTML=rows.length?rows.map((r,i)=>`<tr>
  <td>${i+1}</td><td>${escapeHtml(r.nta)}</td><td><strong>${escapeHtml(r.full_name)}</strong></td>
  <td>${escapeHtml(r.birthplace||"-")}</td><td>${escapeHtml(r.birth_date||"-")}</td><td>${escapeHtml(r.ambalan||"-")}</td><td>${escapeHtml(r.gudep||"-")}</td><td>${escapeHtml(r.cohort_year||"-")}</td><td>${escapeHtml(r.class_no||"-")}</td><td>${escapeHtml(r.status||"-")}</td>
- <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="10" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
+ <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="11" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
  $("statusDaftar").textContent=`${rows.length} peserta ditampilkan dari ${records.length} data.`;
 }
 async function load(){
