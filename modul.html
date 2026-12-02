@@ -164,7 +164,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 </section>
 <section class="panel cert-detail" id="certificateDetailPanel" hidden>
 <div class="cert-detail-head">
-<div><h3>Rincian Sertifikat</h3><p class="sub">Rincian butir SKU dan pencapaian SKK peserta.</p></div>
+<div><h3>Pratinjau Sertifikat</h3><p class="sub">Sertifikat yang sudah tersimpan beserta rekapitulasi SKU atau SKK peserta.</p></div>
 <div class="toolbar no-print"><button class="btn" type="button" id="certificatePrint">Cetak / Simpan PDF</button><button class="btn light" type="button" id="certificateDetailClose">Tutup Rincian</button></div>
 </div>
 <div id="certificateDetailContent"></div>
@@ -544,6 +544,8 @@ async function loadSku(){
 
 
 function initCertificateForm(){
+ $("certificatePrint").addEventListener("click",()=>window.print());
+ $("certificateDetailClose").addEventListener("click",()=>{$("certificateDetailPanel").hidden=true;});
  if(!["admin","admin_utama"].includes(activeProfile?.role))return;
  $("certAdd").hidden=false;
  $("certAdd").addEventListener("click",()=>{
@@ -646,7 +648,7 @@ function renderCertificateList(){
   const tr=document.createElement("tr");
   [i+1,cert.certificate_number||"—",type,p.full_name||"Peserta tidak ditemukan",date,cert.status==="valid"?"Valid":safe(cert.status)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
   const action=document.createElement("td"),button=document.createElement("button");
-  button.className="btn light";button.type="button";button.textContent="Lihat Rincian";
+  button.className="btn light";button.type="button";button.textContent="Lihat Sertifikat";
   button.addEventListener("click",()=>showCertificateDetail(cert.id));
   action.append(button);tr.append(action);body.append(tr);
  });
