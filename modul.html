@@ -94,8 +94,18 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  #certificateDetailPanel .certificate-qr img{width:1.8cm;height:1.8cm}
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
-@media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}}
-
+.workflow-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.workflow-nav a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e1d8c5;border-radius:7px;background:#fff;color:var(--hijau);font-size:13px;font-weight:700;text-decoration:none}
+.workflow-nav a[aria-current="step"]{background:#173c2b;color:#fff;border-color:#173c2b}
+.workflow-nav a:hover{border-color:var(--emas);text-decoration:none}
+.module-intro{padding:17px 18px;border-left:4px solid var(--emas);background:#fbf8ef;border-radius:7px;margin:14px 0}
+.module-intro p{margin:0;color:var(--abu);font-size:13px;line-height:1.6}
+.progress-cell{min-width:105px}
+.progress-track{height:7px;background:#e9e4d8;border-radius:99px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:#3d7950;border-radius:99px}
+.toolbar .btn{white-space:nowrap}
+@media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}.workflow-nav a{font-size:12px;padding:8px 9px}}
+ 
 .sku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}.sku-grid label{font-weight:600}.sku-grid select,.sku-grid input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}.sku-grade{min-width:130px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-table{min-width:650px}.sku-table td:first-child{width:48px;text-align:center}.sku-table td:nth-child(2){min-width:390px}.sku-actions{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
@@ -105,6 +115,13 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <main class="modul">
 <section class="panel">
 <h2 id="judul">Modul SI PRAM</h2><p class="sub" id="deskripsi">Memeriksa hak akses...</p>
+<nav class="workflow-nav" aria-label="Alur kerja SI PRAM">
+<a href="peserta.html" data-step="peserta">01 · Data Peserta</a>
+<a href="modul.html?jenis=sku" data-step="sku">02 · Penilaian SKU</a>
+<a href="modul.html?jenis=skk" data-step="skk">03 · Penilaian SKK/TKK</a>
+<a href="modul.html?jenis=sertifikat" data-step="sertifikat">04 · Sertifikat</a>
+</nav>
+<div class="module-intro"><p id="petunjukModul">Ikuti alur pengelolaan anggota dari data peserta, penilaian kecakapan, hingga penerbitan sertifikat.</p></div>
 <div id="pesan" class="notice" role="status">Menghubungkan ke basis data...</div>
 <div id="metrik" class="cards"></div>
 <div class="toolbar"><input id="cari" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data"><button class="btn light" id="muat">Muat Ulang</button><button class="btn" id="skkAdd" hidden>＋ Tambah Penilaian TKK</button><button class="btn" id="certAdd" hidden>＋ Terbitkan Sertifikat</button></div>
@@ -195,6 +212,18 @@ const configs={
 };
 const kind=new URLSearchParams(location.search).get("jenis")||"panduan";
 const cfg=configs[kind]||configs.panduan;
+document.querySelectorAll(".workflow-nav a").forEach(a=>{
+ if(a.dataset.step===kind){a.setAttribute("aria-current","step");}
+});
+const moduleGuidance={
+ sku:"Nilai seluruh butir SKU peserta. Progres dihitung dari butir yang sudah memperoleh predikat.",
+ skk:"Catat TKK yang dicapai peserta beserta tingkat Purwa, Madya, atau Utama.",
+ sertifikat:"Periksa kelayakan terlebih dahulu. Sertifikat hanya diterbitkan melalui proses server setelah persyaratan terpenuhi.",
+ laporan:"Lihat rekap data peserta, penilaian SKU, SKK/TKK, dan sertifikat.",
+ panduan:"Gunakan alur dari Data Peserta, lanjutkan penilaian kecakapan, lalu terbitkan sertifikat.",
+ pengaturan:"Pengaturan sistem hanya dapat diakses oleh Admin Utama."
+};
+$("petunjukModul").textContent=moduleGuidance[kind]||moduleGuidance.panduan;
 let rowsForSearch=[];
 function safe(v){if(v===null||v===undefined||v==="")return"—";if(typeof v==="object")return JSON.stringify(v);return String(v)}
 function esc(v){return safe(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -530,7 +559,7 @@ async function loadSku(){
  filtered.forEach((a,i)=>{
   const p=byId.get(a.participant_id)||{},tr=document.createElement("tr");
   const values=[i+1,p.nta||"—",p.full_name||"Peserta tidak ditemukan",a.type==="bantara"?"SKU Bantara":"SKU Laksana",a.progress.graded+"/"+a.total,a.progress.baik,a.progress.istimewa,a.percent+"%",a.eligible?"Memenuhi Syarat":"Belum Memenuhi",a.status==="sudah_diterbitkan"?"Sudah Diterbitkan":a.status==="memenuhi_syarat"?"Memenuhi Syarat":a.status==="dalam_penilaian"?"Dalam Penilaian":"Belum Dinilai"];
-  values.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+  values.forEach((v,index)=>{const td=document.createElement("td");if(index===7){td.className="progress-cell";td.innerHTML='<strong>'+esc(v)+'</strong><div class="progress-track" role="progressbar" aria-label="Progres penilaian SKU" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+a.percent+'"><div class="progress-fill" style="width:'+a.percent+'%"></div></div>';}else td.textContent=v;tr.append(td);});
   const td=document.createElement("td"),b=document.createElement("button");
   b.className="btn light";b.textContent="Buka Penilaian";
   b.addEventListener("click",()=>{
