@@ -60,9 +60,8 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-name-rule{height:3px;background:#b18a3d;width:78%;margin:0 auto 28px;position:relative;z-index:1}
 .certificate-person-meta{font-size:15px;line-height:1.5;margin:0 7%;position:relative;z-index:1}
 .certificate-description{text-align:center;font-size:16px;line-height:1.45;margin:70px 3% 0;position:relative;z-index:1}
-.certificate-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:30px;align-items:end;margin:90px 4% 0;position:relative;z-index:1}
-.certificate-stamp{width:132px;height:132px;border:3px solid #31553c;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#31553c;font-size:14px;font-weight:bold}
-.certificate-sign{text-align:center;font-size:14px;line-height:1.5}
+.certificate-bottom{display:flex;justify-content:center;align-items:center;margin:62px 5% 0;position:relative;z-index:1}
+.certificate-sign{text-align:center;width:48%;font-size:14px;line-height:1.5}
 .certificate-signline{margin-top:42px;border-bottom:1px solid #392819;padding-bottom:4px}
 .certificate-nta{font-size:12px;font-weight:bold}
 .certificate-qr{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font:11px Arial,sans-serif}
@@ -75,7 +74,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-table th,.certificate-table td{border:1px solid #ad873d;padding:7px 8px;vertical-align:top}
 .certificate-table th{background:#eee4c9;color:#392819;text-align:center}
 .certificate-watermark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:58%;height:auto;opacity:.07;mix-blend-mode:normal;z-index:0;pointer-events:none}
-.certificate-recap-sign{margin:85px 5% 0 auto;width:45%;text-align:center;font-size:13px;position:relative;z-index:1}
+.certificate-recap-sign{margin:34px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
 .certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
  @page{size:21.5cm 33cm;margin:0}
@@ -715,7 +714,7 @@ function showCertificateDetail(certificateId){
   '<div><span>Golongan</span><b>:</b><span>Penegak</span></div>'+
   '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalan)+'</span></div></div>'+
   '<div class="certificate-description">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam<br>'+esc(desc)+'</div>'+
-  '<div class="certificate-bottom"><div class="certificate-stamp">STEMPEL<br>PRAMUKA</div>'+
+  '<div class="certificate-bottom">'+
   '<div class="certificate-sign">'+esc("Rancah, "+date)+'<br><br>Mabigus Gugus Depan'+
   '<div class="certificate-signline">(________________________)</div><div class="certificate-nta">NTA. '+esc(participant.nta||"—")+'</div></div></div>'+
   '<div class="certificate-qr">'+(token?'<img src="'+qrUrl+'" alt="QR verifikasi sertifikat">':'<span>QR verifikasi belum tersedia</span>')+
@@ -746,7 +745,7 @@ function showCertificateDetail(certificateId){
   '<div class="certificate-recap-sub">'+esc(type.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>'+
   '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
   recapRows+
-  '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(________________________)</div><div class="certificate-nta">NTA. __________________</div></div>'+
+  '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(______________________________)</div><div class="certificate-nta">NTA. __________________________</div></div>'+
   '<div class="certificate-bottomline" style="position:absolute;left:1.45cm;right:1.45cm;bottom:1.2cm"></div></article>';
  content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: F4 portrait (21,5 × 33 cm).</span></div>'+page1+page2;
  const sheets=content.querySelectorAll(".certificate-sheet");
