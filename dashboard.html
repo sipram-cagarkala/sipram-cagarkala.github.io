@@ -103,6 +103,83 @@
       opacity: .9;
     }
 
+    .workflow-section,
+    .support-section {
+      margin-top: 30px;
+    }
+
+    .section-heading {
+      margin-bottom: 16px;
+    }
+
+    .section-heading h2 {
+      color: var(--hijau);
+      font-size: 21px;
+      margin: 5px 0 6px;
+    }
+
+    .section-heading p {
+      color: var(--abu);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .section-kicker {
+      color: #92702a;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    .workflow-menu {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .workflow-card {
+      position: relative;
+      min-height: 205px;
+      padding: 22px;
+    }
+
+    .workflow-step {
+      position: absolute;
+      top: 17px;
+      right: 18px;
+      color: #b6a16d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .workflow-card .card-icon {
+      margin-top: 7px;
+    }
+
+    .workflow-card p {
+      min-height: 54px;
+    }
+
+    .workflow-card .card-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--hijau);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .workflow-card-primary {
+      border-color: var(--hijau);
+      background: #f5f8f2;
+    }
+
+    .support-menu {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .support-menu .dashboard-card {
+      min-height: 145px;
+    }
+
     .dashboard-status {
       margin-top: 25px;
       padding: 16px;
@@ -129,13 +206,17 @@
     }
 
     @media(max-width: 900px) {
-      .dashboard-menu {
-        grid-template-columns: repeat(2, 1fr);
+      .dashboard-menu,
+      .workflow-menu,
+      .support-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media(max-width: 500px) {
-      .dashboard-menu {
+      .dashboard-menu,
+      .workflow-menu,
+      .support-menu {
         grid-template-columns: 1fr;
       }
 
@@ -207,61 +288,79 @@
       <p id="welcomeRole">Memuat informasi akun...</p>
     </section>
 
-    <section>
-      <div class="dashboard-menu">
+    <section class="workflow-section" aria-labelledby="workflowTitle">
+      <div class="section-heading">
+        <span class="section-kicker">ALUR KERJA UTAMA</span>
+        <h2 id="workflowTitle">Pengelolaan Anggota</h2>
+        <p>Ikuti tahapan berikut untuk mengelola pencapaian anggota sampai sertifikat diterbitkan.</p>
+      </div>
 
-        <a href="peserta.html" class="dashboard-card">
+      <div class="dashboard-menu workflow-menu">
+        <a href="peserta.html" class="dashboard-card workflow-card">
+          <span class="workflow-step">01</span>
           <div class="card-icon">👥</div>
           <h3>Data Peserta</h3>
-          <p>Pengelolaan identitas dan data anggota Pramuka.</p>
+          <p>Daftarkan dan perbarui identitas anggota Pramuka sebagai dasar seluruh proses.</p>
+          <span class="card-link">Kelola peserta →</span>
         </a>
 
-        <a href="modul.html?jenis=sku" class="dashboard-card">
+        <a href="modul.html?jenis=sku" class="dashboard-card workflow-card">
+          <span class="workflow-step">02</span>
           <div class="card-icon">📋</div>
           <h3>Penilaian SKU</h3>
-          <p>Pengelolaan penilaian SKU Bantara dan Laksana.</p>
+          <p>Catat pencapaian SKU Bantara dan Laksana berdasarkan butir persyaratan.</p>
+          <span class="card-link">Buka penilaian →</span>
         </a>
 
-        <a href="modul.html?jenis=skk" class="dashboard-card">
+        <a href="modul.html?jenis=skk" class="dashboard-card workflow-card">
+          <span class="workflow-step">03</span>
           <div class="card-icon">🏅</div>
-          <h3>Penilaian SKK</h3>
-          <p>Pencatatan TKK dan tingkat pencapaiannya.</p>
+          <h3>Penilaian SKK / TKK</h3>
+          <p>Catat TKK yang telah dicapai anggota beserta tingkat Purwa, Madya, atau Utama.</p>
+          <span class="card-link">Buka penilaian →</span>
         </a>
 
-        <a href="modul.html?jenis=sertifikat" class="dashboard-card">
+        <a href="modul.html?jenis=sertifikat" class="dashboard-card workflow-card workflow-card-primary">
+          <span class="workflow-step">04</span>
           <div class="card-icon">📜</div>
-          <h3>Sertifikat</h3>
-          <p>Penerbitan dan pengelolaan sertifikat.</p>
+          <h3>Penerbitan Sertifikat</h3>
+          <p>Periksa kelayakan, terbitkan sertifikat, lalu lihat dan cetak dokumennya.</p>
+          <span class="card-link">Kelola sertifikat →</span>
         </a>
+      </div>
+    </section>
 
+    <section class="support-section" aria-labelledby="supportTitle">
+      <div class="section-heading">
+        <span class="section-kicker">MENU PENDUKUNG</span>
+        <h2 id="supportTitle">Administrasi dan Informasi</h2>
+        <p>Fitur pelengkap untuk pemantauan dan pengelolaan aplikasi.</p>
+      </div>
+
+      <div class="dashboard-menu support-menu">
         <a href="modul.html?jenis=laporan" class="dashboard-card">
           <div class="card-icon">📊</div>
           <h3>Laporan</h3>
-          <p>Rekapitulasi individu dan keseluruhan.</p>
-        </a>
-
-        <a href="kelola-akun.html"
-           class="dashboard-card"
-           id="accountMenu">
-          <div class="card-icon">👤</div>
-          <h3>Kelola Akun</h3>
-          <p>Pengelolaan akun Admin dan Admin Utama.</p>
-        </a>
-
-        <a href="modul.html?jenis=pengaturan"
-           class="dashboard-card"
-           id="settingsMenu">
-          <div class="card-icon">⚙️</div>
-          <h3>Pengaturan</h3>
-          <p>Pengaturan sistem dan identitas SI PRAM.</p>
+          <p>Ringkasan data peserta, penilaian, dan sertifikat.</p>
         </a>
 
         <a href="modul.html?jenis=panduan" class="dashboard-card">
           <div class="card-icon">📖</div>
           <h3>Panduan Penggunaan</h3>
-          <p>Petunjuk penggunaan aplikasi SI PRAM.</p>
+          <p>Petunjuk singkat penggunaan setiap tahapan SIPRAM.</p>
         </a>
 
+        <a href="kelola-akun.html" class="dashboard-card admin-only-card" id="accountMenu">
+          <div class="card-icon">👤</div>
+          <h3>Kelola Akun</h3>
+          <p>Pengelolaan akun Admin dan Admin Utama.</p>
+        </a>
+
+        <a href="modul.html?jenis=pengaturan" class="dashboard-card admin-only-card" id="settingsMenu">
+          <div class="card-icon">⚙️</div>
+          <h3>Pengaturan Sistem</h3>
+          <p>Informasi dan konfigurasi dasar SIPRAM.</p>
+        </a>
       </div>
     </section>
 
