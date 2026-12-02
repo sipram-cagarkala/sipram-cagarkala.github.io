@@ -36,7 +36,7 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <h2 id="judul">Modul SI PRAM</h2><p class="sub" id="deskripsi">Memeriksa hak akses...</p>
 <div id="pesan" class="notice" role="status">Menghubungkan ke basis data...</div>
 <div id="metrik" class="cards"></div>
-<div class="toolbar"><input id="cari" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data"><button class="btn light" id="muat">Muat Ulang</button><button class="btn" id="skkAdd" hidden>＋ Tambah Penilaian TKK</button></div>
+<div class="toolbar"><input id="cari" type="search" placeholder="Cari data pada tabel..." aria-label="Cari data"><button class="btn light" id="muat">Muat Ulang</button><button class="btn" id="skkAdd" hidden>＋ Tambah Penilaian TKK</button><button class="btn" id="certAdd" hidden>＋ Terbitkan Sertifikat</button></div>
 
 
 <button class="btn" id="skuAdd" hidden>＋ Penilaian SKU</button>
@@ -72,6 +72,26 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <div id="skkExcelPreview" class="notice">Belum ada file yang dipilih.</div>
 <div class="toolbar"><button class="btn" type="button" id="skkExcelImport" disabled>Impor Data yang Valid</button><button class="btn light" type="button" id="skkExcelClear">Bersihkan</button></div>
 </section>
+<section class="panel" id="certificateFormPanel" hidden>
+<h3>Formulir Penerbitan Sertifikat</h3>
+<p class="sub">Pilih peserta dan jenis sertifikat. Sistem akan memeriksa kelayakan sebelum meminta penerbitan ke server.</p>
+<form id="certificateForm">
+<div class="sku-grid">
+<label>Peserta<select id="certParticipant" required><option value="">Pilih peserta</option></select></label>
+<label>Jenis Sertifikat<select id="certType" required>
+<option value="sku_bantara">SKU Bantara</option>
+<option value="sku_laksana">SKU Laksana</option>
+<option value="skk">SKK</option>
+</select></label>
+</div>
+<div id="certEligibility" class="notice">Pilih peserta dan jenis sertifikat untuk memeriksa kelayakan.</div>
+<div id="certResult" class="notice" hidden></div>
+<div class="toolbar">
+<button class="btn" id="certSubmit" type="submit" disabled>Terbitkan Sertifikat</button>
+<button class="btn light" id="certCancel" type="button">Tutup Form</button>
+</div>
+</form>
+</section>
 <div id="isi"></div>
 <div class="notice" id="catatan">Data ditampilkan sesuai hak akses akun yang sedang masuk.</div>
 <a href="dashboard.html" style="display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold">← Kembali ke Dashboard</a>
@@ -89,7 +109,7 @@ const $=id=>document.getElementById(id);
 const configs={
  sku:{title:"Penilaian SKU",desc:"Rekap penilaian Syarat Kecakapan Umum (SKU) anggota Pramuka.",tables:[["Penilaian SKU","sku_assessments"],["Butir / Materi SKU","sku_assessment_items"]]},
  skk:{title:"Penilaian SKK",desc:"Rekap pencapaian Syarat Kecakapan Khusus dan Tanda Kecakapan Khusus.",tables:[["Data SKK / TKK","skk_tkk"]]},
- sertifikat:{title:"Sertifikat",desc:"Daftar sertifikat yang telah tercatat pada sistem.",tables:[["Daftar Sertifikat","certificates"]]},
+ sertifikat:{title:"Sertifikat",desc:"Rekap dan penerbitan sertifikat SKU Bantara, SKU Laksana, dan SKK.",tables:[["Daftar Sertifikat","certificates"]]},
  laporan:{title:"Laporan SI PRAM",desc:"Ringkasan jumlah data peserta, penilaian, SKK/TKK, dan sertifikat.",tables:[["Peserta","participants"],["Penilaian SKU","sku_assessments"],["Penilaian SKK / TKK","skk_tkk"],["Sertifikat","certificates"]]},
  pengaturan:{title:"Pengaturan Sistem",desc:"Informasi konfigurasi dasar SI PRAM.",tables:[]},
  panduan:{title:"Panduan Penggunaan",desc:"Petunjuk ringkas penggunaan aplikasi SI PRAM.",tables:[]}
@@ -115,6 +135,7 @@ function renderTable(title,table,rows){
 
 
 let activeProfile=null,participantOptions=[],skkRows=[],editingSkkId=null;
+let certificateRows=[],certificateData={assessments:[],items:[],skk:[]};
 let skkExcelRows=[],skkExcelValid=[];
 function initSkkForm(){
  $("skkExcelPanel").hidden=false;
@@ -444,11 +465,139 @@ async function loadSku(){
  $("pesan").className="notice";$("pesan").textContent="Rekap penilaian SKU berhasil dimuat. Kelayakan dihitung dari seluruh butir yang sudah mendapat predikat Baik atau Istimewa.";
 }
 
+
+function initCertificateForm(){
+ if(!["admin","admin_utama"].includes(activeProfile?.role))return;
+ $("certAdd").hidden=false;
+ $("certAdd").addEventListener("click",()=>{
+  $("certificateFormPanel").hidden=false;
+  $("certResult").hidden=true;
+  updateCertificateEligibility();
+  $("certificateFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ $("certCancel").addEventListener("click",()=>{$("certificateFormPanel").hidden=true;});
+ $("certParticipant").addEventListener("change",updateCertificateEligibility);
+ $("certType").addEventListener("change",updateCertificateEligibility);
+ $("certificateForm").addEventListener("submit",issueCertificate);
+}
+function certificateEligibility(participantId,type){
+ const participant=participantOptions.find(p=>p.id===participantId);
+ const problems=[];
+ if(!participant)problems.push("Peserta belum dipilih.");
+ else if(participant.status!=="aktif")problems.push("Status peserta tidak aktif.");
+ const duplicate=certificateRows.some(c=>c.participant_id===participantId&&c.type===type&&c.status==="valid");
+ if(duplicate)problems.push("Peserta sudah memiliki sertifikat valid untuk jenis ini.");
+ if(participant&&participant.status==="aktif"&&!duplicate){
+  if(type==="skk"){
+   const count=certificateData.skk.filter(x=>x.participant_id===participantId).length;
+   if(count<1)problems.push("Peserta belum memiliki pencatatan SKK/TKK.");
+  }else{
+   const assessmentType=type==="sku_bantara"?"bantara":"laksana";
+   const assessment=certificateData.assessments.find(x=>x.participant_id===participantId&&x.type===assessmentType);
+   const required=assessmentType==="bantara"?28:27;
+   if(!assessment)problems.push("Penilaian "+(assessmentType==="bantara"?"SKU Bantara":"SKU Laksana")+" belum tersedia.");
+   else{
+    if(!["memenuhi_syarat","sudah_diterbitkan"].includes(assessment.status))problems.push("Status penilaian belum memenuhi syarat.");
+    const items=certificateData.items.filter(x=>x.assessment_id===assessment.id);
+    if(items.length!==required)problems.push("Jumlah butir penilaian tidak sesuai ("+items.length+"/"+required+").");
+    if(items.some(x=>!x.grade))problems.push("Masih ada butir SKU yang belum dinilai.");
+   }
+  }
+ }
+ return {eligible:problems.length===0,problems};
+}
+function updateCertificateEligibility(){
+ const participantId=$("certParticipant").value,type=$("certType").value;
+ const result=certificateEligibility(participantId,type);
+ const box=$("certEligibility"),submit=$("certSubmit");
+ box.className="notice"+(result.eligible?"":" error");
+ box.textContent=result.eligible
+  ?"Pemeriksaan awal lolos. Peserta memenuhi syarat untuk mengajukan penerbitan. Validasi akhir tetap dilakukan oleh server."
+  :"Belum dapat diterbitkan: "+result.problems.join(" ");
+ submit.disabled=!result.eligible;
+}
+async function loadCertificates(){
+ const [pr,cr,ar,ir,sr]=await Promise.all([
+  supabase.from("participants").select("id,nta,full_name,ambalan,status").order("full_name"),
+  supabase.from("certificates").select("*").order("created_at",{ascending:false}).limit(1000),
+  supabase.from("sku_assessments").select("id,participant_id,type,status"),
+  supabase.from("sku_assessment_items").select("assessment_id,grade"),
+  supabase.from("skk_tkk").select("participant_id")
+ ]);
+ if(pr.error)throw new Error("Data peserta: "+pr.error.message);
+ if(cr.error)throw new Error("Data sertifikat: "+cr.error.message);
+ if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
+ if(ir.error)throw new Error("Butir penilaian SKU: "+ir.error.message);
+ if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
+ participantOptions=pr.data||[];
+ certificateRows=cr.data||[];
+ certificateData={assessments:ar.data||[],items:ir.data||[],skk:sr.data||[]};
+ const eligibleSku=participantOptions.filter(p=>
+  ["sku_bantara","sku_laksana"].some(type=>certificateEligibility(p.id,type).eligible)
+ ).length;
+ const eligibleSkk=participantOptions.filter(p=>certificateEligibility(p.id,"skk").eligible).length;
+ $("metrik").innerHTML=
+  '<div class="metric"><strong>'+certificateRows.length+'</strong><span>Sertifikat tercatat</span></div>'+
+  '<div class="metric"><strong>'+eligibleSku+'</strong><span>Peserta memenuhi syarat SKU</span></div>'+
+  '<div class="metric"><strong>'+eligibleSkk+'</strong><span>Peserta memiliki pencatatan SKK</span></div>';
+ const selected=$("certParticipant").value;
+ $("certParticipant").innerHTML='<option value="">Pilih peserta</option>'+participantOptions.map(p=>
+  '<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>'
+ ).join("");
+ $("certParticipant").value=selected;
+ $("isi").replaceChildren(renderTable("Daftar Sertifikat","certificates",certificateRows));
+ $("pesan").className="notice";
+ $("pesan").textContent="Data sertifikat berhasil dimuat. Total sertifikat tercatat: "+certificateRows.length+".";
+ if($("certificateFormPanel")&&!$("certificateFormPanel").hidden)updateCertificateEligibility();
+}
+async function issueCertificate(event){
+ event.preventDefault();
+ const participantId=$("certParticipant").value,type=$("certType").value;
+ const participant=participantOptions.find(p=>p.id===participantId);
+ const check=certificateEligibility(participantId,type);
+ if(!check.eligible){updateCertificateEligibility();return;}
+ const typeLabel=type==="sku_bantara"?"SKU Bantara":type==="sku_laksana"?"SKU Laksana":"SKK";
+ if(!confirm("Terbitkan sertifikat "+typeLabel+" untuk "+participant.full_name+"? Proses ini akan mencatat sertifikat resmi."))return;
+ const button=$("certSubmit");
+ button.disabled=true;button.textContent="Memproses...";
+ $("certResult").hidden=false;
+ $("certResult").className="notice";
+ $("certResult").textContent="Mengirim permintaan penerbitan ke server...";
+ try{
+  const {data,error}=await supabase.functions.invoke("issue-certificate",{
+   body:{participant_id:participantId,type}
+  });
+  if(error){
+   let message=error.message||"Penerbitan sertifikat gagal.";
+   try{
+    if(error.context&&typeof error.context.json==="function"){
+     const payload=await error.context.json();
+     if(payload?.message)message=payload.message;
+    }
+   }catch{}
+   throw new Error(message);
+  }
+  if(!data?.success)throw new Error(data?.message||"Server tidak mengonfirmasi penerbitan sertifikat.");
+  await loadCertificates();
+  $("certResult").hidden=false;
+  $("certResult").className="notice";
+  $("certResult").textContent="Berhasil diterbitkan. Nomor sertifikat: "+(data.certificate?.certificate_number||"tersimpan di daftar sertifikat")+".";
+ }catch(err){
+  $("certResult").hidden=false;
+  $("certResult").className="notice error";
+  $("certResult").textContent="Penerbitan gagal: "+err.message;
+ }finally{
+  button.textContent="Terbitkan Sertifikat";
+  updateCertificateEligibility();
+ }
+}
+
 async function load(){
  $("pesan").className="notice";$("pesan").textContent="Memuat data...";
  $("isi").replaceChildren();$("metrik").replaceChildren();rowsForSearch=[];
  if(kind==="sku"){try{await loadSku();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
  if(kind==="skk"){try{await loadSkk();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
+ if(kind==="sertifikat"){try{await loadCertificates();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
  if(kind==="pengaturan"){
   $("isi").innerHTML='<div class="notice">Pengaturan sistem akan memuat pengelolaan identitas ambalan, tahun kegiatan, dan parameter penerbitan setelah struktur konfigurasi ditetapkan. Akses halaman ini dibatasi untuk Admin Utama.</div>';
   $("metrik").innerHTML='<div class="metric"><strong>SI PRAM</strong><span>Nama aplikasi</span></div><div class="metric"><strong>Supabase</strong><span>Penyimpanan dan autentikasi</span></div>';
@@ -479,6 +628,7 @@ $("muat").addEventListener("click",load);
 $("cari").addEventListener("input",()=>{
  if(kind==="sku"){loadSku().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
  if(kind==="skk"){loadSkk().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
+ if(kind==="sertifikat"){loadCertificates().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
  const q=$("cari").value.toLowerCase().trim();
  document.querySelectorAll("#isi tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");
 });
@@ -490,6 +640,7 @@ async function init(){
  activeProfile={userId:session.user.id,role:profile.role};
  if(kind==="sku")initSkuForm();
  if(kind==="skk")initSkkForm();
+ if(kind==="sertifikat")initCertificateForm();
  if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
