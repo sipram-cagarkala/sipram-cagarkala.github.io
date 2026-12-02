@@ -43,8 +43,8 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-person-meta{font-size:14px;line-height:1.65;margin:0 auto;max-width:590px;position:relative;z-index:1}
 .certificate-person-meta>div{display:grid;grid-template-columns:190px 16px minmax(0,1fr);align-items:start;gap:4px}
 .certificate-person-meta>div span:first-child{font-weight:600}
-.certificate-description{text-align:center;font-size:15px;line-height:1.5;margin:46px 5% 0;position:relative;z-index:1}
-.certificate-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:42px;align-items:end;margin:62px 5% 0;position:relative;z-index:1}
+.certificate-description{text-align:center;font-size:15px;line-height:1.5;margin:28px 5% 0;position:relative;z-index:1}
+.certificate-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:42px;align-items:end;margin:38px 5% 0;position:relative;z-index:1}
 .certificate-stamp{width:118px;height:118px;margin:auto}
 .certificate-sign{text-align:center;font-size:13px;line-height:1.5}
 .certificate-qr{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font:10px Arial,sans-serif}
@@ -68,13 +68,13 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-qr img{width:82px;height:82px;object-fit:contain}
 .certificate-footer{text-align:center;color:#28513a;font-size:12px;font-weight:bold;letter-spacing:.5px;margin:32px 0 0;position:relative;z-index:1}
 .certificate-recap-title{text-align:center;font-size:29px;margin:18px 0 8px;position:relative;z-index:1}
-.certificate-recap-sub{text-align:center;font-weight:bold;margin:0 0 30px;position:relative;z-index:1}
+.certificate-recap-sub{text-align:center;font-weight:bold;margin:0 0 34px;position:relative;z-index:1}
 .certificate-section-title{background:#28513a;color:#fff;padding:12px 16px;border-radius:8px;font-size:15px;font-weight:bold;margin:22px 0 8px;position:relative;z-index:1}
 .certificate-table{width:100%;min-width:0;border-collapse:collapse;font-size:12px;position:relative;z-index:1}
 .certificate-table th,.certificate-table td{border:1px solid #ad873d;padding:7px 8px;vertical-align:top}
 .certificate-table th{background:#eee4c9;color:#392819;text-align:center}
 .certificate-watermark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:58%;height:auto;opacity:.07;mix-blend-mode:normal;z-index:0;pointer-events:none}
-.certificate-recap-sign{margin:10px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
+.certificate-recap-sign{margin:20px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
 .certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
  @page{size:21.5cm 33cm;margin:0}
@@ -742,7 +742,7 @@ function showCertificateDetail(certificateId){
    (recapRows||'<tr><td colspan="3">Rincian penilaian belum tersedia.</td></tr>')+'</tbody></table>';
  }
  const page2='<article class="certificate-sheet">'+watermark+
-  '<div class="certificate-topline"></div><div style="text-align:center;color:#b18a3d;font-size:30px;margin:20px 0">✦</div>'+
+  '<div class="certificate-topline"></div><div style="text-align:center;color:#b18a3d;font-size:30px;margin:24px 0">✦</div>'+
   '<h2 class="certificate-recap-title">REKAPITULASI NILAI</h2>'+
   '<div class="certificate-recap-sub">'+esc(type.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>'+
   '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
