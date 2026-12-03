@@ -268,6 +268,7 @@ const configs={
  sertifikat:{title:"Sertifikat",desc:"Rekap dan penerbitan sertifikat SKU Bantara, SKU Laksana, dan SKK.",tables:[["Daftar Sertifikat","certificates"]]},
  laporan:{title:"Laporan SI PRAM",desc:"Ringkasan jumlah data peserta, penilaian, SKK/TKK, dan sertifikat.",tables:[["Peserta","participants"],["Penilaian SKU","sku_assessments"],["Penilaian SKK / TKK","skk_tkk"],["Sertifikat","certificates"]]},
  pengumuman:{title:"Kelola Kabar Terbaru",desc:"Buat, sunting, dan publikasikan informasi untuk halaman Beranda SI PRAM.",tables:[]},
+ apresiasi:{title:"Kelola Apresiasi Anggota",desc:"Publikasikan prestasi anggota di luar penerbitan sertifikat.",tables:[]},
  pengaturan:{title:"Pengaturan Sistem",desc:"Informasi konfigurasi dasar SI PRAM.",tables:[]},
  panduan:{title:"Panduan Penggunaan",desc:"Petunjuk ringkas penggunaan aplikasi SI PRAM.",tables:[]}
 };
@@ -282,6 +283,7 @@ const moduleGuidance={
  sertifikat:"Periksa kelayakan terlebih dahulu. Sertifikat hanya diterbitkan melalui proses server setelah persyaratan terpenuhi.",
  laporan:"Lihat rekap data peserta, penilaian SKU, SKK/TKK, dan sertifikat.",
  pengumuman:"Kelola informasi yang akan ditampilkan pada bagian Kabar Terbaru di Beranda publik. Hanya Admin Utama yang dapat mengelolanya.",
+ apresiasi:"Kelola apresiasi manual untuk prestasi di luar sertifikat. Hanya Admin Utama yang dapat mengelolanya.",
  panduan:"Gunakan alur dari Data Peserta, lanjutkan penilaian kecakapan, lalu terbitkan sertifikat.",
  pengaturan:"Pengaturan sistem hanya dapat diakses oleh Admin Utama."
 };
@@ -910,6 +912,60 @@ async function issueCertificate(event){
  }
 }
 
+let appreciationEditId=null;
+async function loadManualAppreciations(){
+ $("cari").closest(".toolbar").hidden=true;$("metrik").hidden=true;$("catatan").hidden=true;
+ const {data,error}=await supabase.from("manual_appreciations").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error)throw new Error("Data apresiasi gagal dimuat: "+error.message);
+ $("isi").innerHTML=
+  '<section class="panel"><h3 id="appreciationFormTitle">Tulis Apresiasi Prestasi</h3>'+
+  '<p class="sub">Gunakan untuk prestasi di luar sertifikat, seperti juara lomba, prestasi akademik, atau penghargaan kegiatan.</p>'+
+  '<form id="appreciationForm"><div class="sku-grid">'+
+  '<label>Nama anggota / tim<input id="appreciationName" maxlength="180" required placeholder="Nama anggota atau tim"></label>'+
+  '<label>Judul prestasi<input id="appreciationTitle" maxlength="180" required placeholder="Contoh: Juara 1 Lomba Pionering"></label>'+
+  '<label>Ambalan<select id="appreciationAmbalan"><option value="">Tidak dicantumkan</option><option value="Sanca Rangga Nurgaha">Putra — Sanca Rangga Nurgaha</option><option value="Cempaka Larang">Putri — Cempaka Larang</option></select></label>'+
+  '<label>Tanggal prestasi<input id="appreciationDate" type="date" required></label></div>'+
+  '<label style="display:block;margin:12px 0">Keterangan<textarea id="appreciationDescription" rows="4" maxlength="3000" placeholder="Jelaskan nama kegiatan, tingkat lomba, atau keterangan penghargaan."></textarea></label>'+
+  '<label style="display:flex;gap:9px;align-items:center;margin:12px 0"><input id="appreciationPublished" type="checkbox"> Publikasikan di Beranda sekarang</label>'+
+  '<div class="toolbar"><button class="btn" id="appreciationSave" type="submit">Simpan Apresiasi</button><button class="btn light" id="appreciationCancel" type="button" hidden>Batalkan Edit</button></div>'+
+  '<div id="appreciationFormMessage" class="notice" role="status" aria-live="polite"></div></form></section>'+
+  '<section class="panel"><h3>Daftar Apresiasi Manual</h3><p class="sub">Apresiasi manual terpisah dari catatan sertifikat. Draf tidak terlihat oleh pengunjung.</p><div id="manualAppreciationList"></div></section>';
+ const form=$("appreciationForm"),save=$("appreciationSave"),cancel=$("appreciationCancel"),message=$("appreciationFormMessage");
+ const reset=()=>{appreciationEditId=null;form.reset();$("appreciationFormTitle").textContent="Tulis Apresiasi Prestasi";save.textContent="Simpan Apresiasi";cancel.hidden=true;message.textContent="";};
+ cancel.addEventListener("click",reset);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();save.disabled=true;save.textContent="Menyimpan...";
+  message.className="notice";message.textContent="Menyimpan apresiasi...";
+  const published=$("appreciationPublished").checked;
+  const payload={participant_name:$("appreciationName").value.trim(),title:$("appreciationTitle").value.trim(),ambalan:$("appreciationAmbalan").value||null,achievement:$("appreciationTitle").value.trim(),description:$("appreciationDescription").value.trim()||null,achieved_at:$("appreciationDate").value,is_published:published};
+  try{
+   const result=appreciationEditId?await supabase.from("manual_appreciations").update(payload).eq("id",appreciationEditId):await supabase.from("manual_appreciations").insert({...payload,created_by:activeProfile.userId});
+   if(result.error)throw result.error;
+   message.className="notice";message.textContent=published?"Apresiasi berhasil disimpan dan dipublikasikan.":"Apresiasi berhasil disimpan sebagai draf.";
+   appreciationEditId=null;await loadManualAppreciations();
+  }catch(err){message.className="notice error";message.textContent="Penyimpanan gagal: "+err.message;}
+  finally{save.disabled=false;}
+ });
+ const list=$("manualAppreciationList");
+ if(!data.length){list.textContent="Belum ada apresiasi manual. Gunakan formulir di atas untuk menambahkan prestasi.";return;}
+ data.forEach(item=>{
+  const article=document.createElement("article");article.style.cssText="padding:16px 0;border-bottom:1px solid #e4e0d5";
+  const status=document.createElement("span");status.className="level-pill"+(item.is_published?"":" madya");status.textContent=item.is_published?"Dipublikasikan":"Draf";
+  const title=document.createElement("h4");title.textContent=item.title;title.style.margin="9px 0 5px";
+  const meta=document.createElement("p");meta.className="sub";meta.textContent=(item.participant_name||"Anggota")+" · "+(item.ambalan||"Ambalan tidak dicantumkan")+" · "+new Date(item.achieved_at+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+  const desc=document.createElement("p");desc.textContent=item.description||"";desc.style.whiteSpace="pre-line";
+  const actions=document.createElement("div");actions.className="toolbar";
+  const edit=document.createElement("button");edit.type="button";edit.className="btn light";edit.textContent="Sunting";
+  edit.addEventListener("click",()=>{appreciationEditId=item.id;$("appreciationName").value=item.participant_name||"";$("appreciationTitle").value=item.title||"";$("appreciationAmbalan").value=item.ambalan||"";$("appreciationDate").value=item.achieved_at||"";$("appreciationDescription").value=item.description||"";$("appreciationPublished").checked=!!item.is_published;$("appreciationFormTitle").textContent="Sunting Apresiasi";save.textContent="Simpan Perubahan";cancel.hidden=false;message.textContent="Mode penyuntingan aktif.";form.scrollIntoView({behavior:"smooth",block:"start"});});
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="btn light";toggle.textContent=item.is_published?"Jadikan Draf":"Publikasikan";
+  toggle.addEventListener("click",async()=>{toggle.disabled=true;const result=await supabase.from("manual_appreciations").update({is_published:!item.is_published}).eq("id",item.id);if(result.error){$("pesan").className="notice error";$("pesan").textContent="Status gagal diubah: "+result.error.message;toggle.disabled=false;return;}await loadManualAppreciations();});
+  const remove=document.createElement("button");remove.type="button";remove.className="btn light";remove.textContent="Hapus";
+  remove.addEventListener("click",async()=>{if(!confirm("Hapus apresiasi '"+item.title+"'?"))return;remove.disabled=true;const result=await supabase.from("manual_appreciations").delete().eq("id",item.id);if(result.error){$("pesan").className="notice error";$("pesan").textContent="Penghapusan gagal: "+result.error.message;remove.disabled=false;return;}await loadManualAppreciations();});
+  actions.append(edit,toggle,remove);article.append(status,title,meta,desc,actions);list.append(article);
+ });
+ $("pesan").textContent="Pengelolaan apresiasi siap. "+data.length+" data ditemukan.";
+}
+
 let announcementEditId=null;
 async function loadAnnouncements(){
  $("cari").closest(".toolbar").hidden=true;
@@ -1006,6 +1062,10 @@ async function load(){
  if(kind==="sertifikat"){try{await loadCertificates();return;}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;return;}}
  if(kind==="pengumuman"){
   try{await loadAnnouncements();}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;}
+  return;
+ }
+ if(kind==="apresiasi"){
+  try{await loadManualAppreciations();}catch(err){$("pesan").className="notice error";$("pesan").textContent=err.message;}
   return;
  }
  if(kind==="pengaturan"){
@@ -1133,7 +1193,7 @@ async function init(){
  if(kind==="sku")initSkuForm();
  if(kind==="skk")initSkkForm();
  if(kind==="sertifikat")initCertificateForm();
- if(["pengaturan","pengumuman"].includes(kind)&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
+ if(["pengaturan","pengumuman","apresiasi"].includes(kind)&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
 await init();
