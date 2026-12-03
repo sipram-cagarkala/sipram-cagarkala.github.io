@@ -76,13 +76,13 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-recap-sign{margin:22px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
 .certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
- @page{size:A4 portrait;margin:0}
+ @page{size:19.05cm 25.4cm;margin:0}
  body *{visibility:hidden!important}
  #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
  #certificateDetailPanel{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;margin:0;padding:0;background:#fff}
  #certificateDetailPanel .no-print{display:none!important}
  #certificateDetailPanel .cert-detail-head{display:none!important}
- #certificateDetailPanel .certificate-sheet{width:21.5cm;height:29.7cm;min-height:29.7cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
+ #certificateDetailPanel .certificate-sheet{width:21.5cm;height:25.4cm;min-height:25.4cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
  #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto;break-after:auto}
  #certificateDetailPanel .certificate-sheet-back{padding-top:2cm}
  #certificateDetailPanel .certificate-table{font-size:8.2pt}
@@ -167,14 +167,14 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .level-pill.utama{background:#e8e6f5;color:#51447d}
 @media(max-width:600px){.metric strong{font-size:21px}.sku-grid{grid-template-columns:1fr}.sku-grade{min-width:110px}}
 
-/* PENATAAN SERTIFIKAT A4 POTRET — DUA HALAMAN */
+/* PENATAAN SERTIFIKAT 7,5 × 10 INCI — DUA HALAMAN */
 .certificate-sheet{
  box-sizing:border-box;
- width:min(100%,21cm);
- max-width:21cm;
- height:29.7cm;
- min-height:29.7cm;
- aspect-ratio:21/29.7;
+ width:min(100%,19.05cm);
+ max-width:19.05cm;
+ height:25.4cm;
+ min-height:25.4cm;
+ aspect-ratio:19.05/25.4;
  margin:24px auto;
  padding:1.25cm 1.45cm;
  overflow:hidden;
@@ -249,20 +249,20 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  .certificate-sheet-back .certificate-recap-sign{margin:14px auto 0;padding-top:0}
 }
 @media print{
- @page{size:21.5cm 33cm;margin:0}
- html,body{width:21cm!important;margin:0!important;padding:0!important}
+ @page{size:19.05cm 25.4cm;margin:0}
+ html,body{width:19.05cm!important;margin:0!important;padding:0!important}
  body *{visibility:hidden!important}
  #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
- #certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:21cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ #certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:19.05cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
  #certificateDetailPanel .no-print,#certificateDetailPanel .cert-detail-head{display:none!important}
  #certificateDetailPanel .certificate-sheet{
   position:relative!important;
   display:flex!important;
   flex-direction:column!important;
   box-sizing:border-box!important;
-  width:21cm!important;
-  height:29.7cm!important;
-  min-height:29.7cm!important;
+  width:19.05cm!important;
+  height:25.4cm!important;
+  min-height:25.4cm!important;
   max-width:none!important;
   aspect-ratio:auto!important;
   margin:0!important;
@@ -1055,7 +1055,7 @@ function showCertificateDetail(certificateId){
   '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
   recapRows+
   '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(______________________________)</div><div class="certificate-nta">NTA. __________________________</div></div><div class="certificate-bottomline" style="margin:9px 0 0"></div></article>';
- content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: A4 portrait (21 × 29,7 cm).</span></div>'+page1+page2;
+ content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: 7,5 × 10 inci (19,05 × 25,4 cm).</span></div>'+page1+page2;
  const sheets=content.querySelectorAll(".certificate-sheet");
  sheets.forEach(sheet=>{
   makeLogoBackgroundTransparent(sheet.querySelector(".certificate-watermark"),"dark");
