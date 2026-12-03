@@ -55,9 +55,13 @@
             <input
               type="text"
               id="nta"
-              placeholder="Masukkan NTA"
+              placeholder="Contoh: 00.00.00.000000.0000"
               autocomplete="username"
+              inputmode="numeric"
+              autocapitalize="off"
+              spellcheck="false"
               required>
+            <small class="login-bantuan">Masukkan NTA sesuai format pada akun petugas.</small>
           </div>
 
           <div class="form-group">
@@ -68,6 +72,10 @@
               placeholder="Masukkan kata sandi"
               autocomplete="current-password"
               required>
+            <label class="login-lihat-sandi">
+              <input type="checkbox" id="showPassword">
+              Tampilkan kata sandi
+            </label>
           </div>
 
           <button type="submit" class="tombol" id="loginButton">
@@ -79,6 +87,11 @@
           </p>
 
         </form>
+
+        <div class="login-keamanan">
+          <span aria-hidden="true">🔒</span>
+          <p>Akses ini khusus petugas yang telah didaftarkan oleh Admin Utama.</p>
+        </div>
 
         <a href="index.html" class="login-kembali">
           ← Kembali ke Beranda
@@ -109,9 +122,16 @@
   <script>
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
+    const showPassword = document.getElementById("showPassword");
+    const passwordInput = document.getElementById("password");
 
     menuToggle.addEventListener("click", function () {
-      navLinks.classList.toggle("aktif");
+      const opened = navLinks.classList.toggle("aktif");
+      menuToggle.setAttribute("aria-expanded", String(opened));
+    });
+
+    showPassword.addEventListener("change", function () {
+      passwordInput.type = showPassword.checked ? "text" : "password";
     });
   </script>
 
