@@ -221,6 +221,34 @@
       color: var(--abu);
     }
 
+    .akun-pencarian {
+      display: grid;
+      gap: 7px;
+      max-width: 430px;
+      margin: 0 0 16px;
+    }
+
+    .akun-pencarian label {
+      color: var(--hijau);
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .akun-pencarian input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #d8d1c1;
+      border-radius: 6px;
+      color: var(--teks);
+      font: inherit;
+    }
+
+    .akun-pencarian input:focus {
+      outline: 2px solid var(--emas);
+      border-color: var(--emas);
+    }
+
     .aksi-akun {
       display: flex;
       flex-wrap: wrap;
@@ -323,6 +351,16 @@
       <div id="statusDaftar" class="daftar-info"
            aria-live="polite">
         Memuat daftar akun...
+      </div>
+
+      <div class="akun-pencarian">
+        <label for="cariAkun">Cari akun</label>
+        <input
+          type="search"
+          id="cariAkun"
+          placeholder="Cari nama, NTA, peran, atau status..."
+          autocomplete="off"
+          aria-controls="isiDaftarAkun">
       </div>
 
       <div class="tabel-wrapper">
@@ -508,6 +546,34 @@
     const tombolMuat = document.getElementById("tombolMuat");
     const isiDaftar = document.getElementById("isiDaftarAkun");
     const statusDaftar = document.getElementById("statusDaftar");
+    const cariAkun = document.getElementById("cariAkun");
+
+    function terapkanPencarianAkun() {
+      const kataKunci = cariAkun.value.trim().toLocaleLowerCase("id");
+      const barisAkun = Array.from(isiDaftar.querySelectorAll("tr"))
+        .filter(function (baris) {
+          return !baris.querySelector(".daftar-kosong");
+        });
+
+      let jumlahTampil = 0;
+
+      barisAkun.forEach(function (baris) {
+        const cocok = baris.textContent
+          .toLocaleLowerCase("id")
+          .includes(kataKunci);
+
+        baris.hidden = !cocok;
+        if (cocok) jumlahTampil++;
+      });
+
+      if (barisAkun.length > 0) {
+        statusDaftar.textContent = kataKunci
+          ? "Menampilkan " + jumlahTampil + " dari " + barisAkun.length + " akun."
+          : "Jumlah akun terdaftar: " + barisAkun.length + " akun.";
+      }
+    }
+
+    cariAkun.addEventListener("input", terapkanPencarianAkun);
 
     function tampilkanPesan(teks, jenis) {
       pesan.textContent = teks;
@@ -727,6 +793,7 @@
 
         statusDaftar.textContent =
           "Jumlah akun terdaftar: " + accounts.length + " akun.";
+        terapkanPencarianAkun();
 
       } catch (error) {
         statusDaftar.textContent =
