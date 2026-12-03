@@ -429,7 +429,7 @@ function renderTable(title,table,rows){
 }
 
 
-let activeProfile=null,participantOptions=[],skkRows=[],editingSkkId=null;
+let activeProfile=null,participantOptions=[],participantArchiveLookup=[],skuParticipantLookup=[],skkRows=[],editingSkkId=null;
 let certificateRows=[],certificateData={assessments:[],items:[],skk:[]};
 let skkExcelRows=[],skkExcelValid=[];
 function initSkkForm(){
@@ -534,7 +534,7 @@ async function loadSkk(){
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
- participantOptions=pr.data||[];skkRows=sr.data||[];
+ participantArchiveLookup=pr.data||[];participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);skkRows=sr.data||[];
  const pesertaDenganTkk=new Set(skkRows.map(r=>r.participant_id)).size;
  const levelCounts={purwa:skkRows.filter(r=>r.level==="purwa").length,madya:skkRows.filter(r=>r.level==="madya").length,utama:skkRows.filter(r=>r.level==="utama").length};
  $("metrik").innerHTML=
@@ -542,7 +542,7 @@ async function loadSkk(){
   '<div class="metric"><strong>'+skkRows.length+'</strong><span>Catatan TKK tersimpan</span></div>'+
   '<div class="metric"><strong>'+pesertaDenganTkk+'</strong><span>Peserta dengan TKK</span></div>'+
   '<div class="metric"><strong>'+levelCounts.purwa+' / '+levelCounts.madya+' / '+levelCounts.utama+'</strong><span>Purwa / Madya / Utama</span></div>';
- const byId=new Map(participantOptions.map(p=>[p.id,p]));
+ const byId=new Map(participantArchiveLookup.map(p=>[p.id,p]));
  const filtered=skkRows.filter(r=>{const p=byId.get(r.participant_id);return (r.tkk_name+" "+r.level+" "+(p?.full_name||"")+" "+(p?.nta||"")).toLowerCase().includes($("cari").value.toLowerCase().trim())});
  const table=document.createElement("div");table.className="table-wrap";
  table.innerHTML='<table><thead><tr><th>No.</th><th>NTA</th><th>Nama Peserta</th><th>Jenis TKK</th><th>Predikat</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody></tbody></table>';
@@ -717,7 +717,7 @@ async function loadSku(){
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
- skuParticipants=pr.data||[];skuAssessments=ar.data||[];
+ skuParticipantLookup=pr.data||[];skuParticipants=skuParticipantLookup.filter(p=>!p.is_archived);skuAssessments=ar.data||[];
  const selectedParticipant=$("skuParticipant").value;
  $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
  $("skuParticipant").value=selectedParticipant;
@@ -729,7 +729,7 @@ async function loadSku(){
   if(x.grade){a.graded++;if(x.grade==="baik")a.baik++;if(x.grade==="istimewa")a.istimewa++;}
   byAssessment.set(x.assessment_id,a);
  });
- const byId=new Map(skuParticipants.map(p=>[p.id,p]));
+ const byId=new Map(skuParticipantLookup.map(p=>[p.id,p]));
  const stats=skuAssessments.map(a=>{
   const progress=byAssessment.get(a.id)||{graded:0,baik:0,istimewa:0};
   const total=a.type==="bantara"?28:27;
@@ -862,7 +862,7 @@ function renderCertificateList(){
  const note=document.createElement("p");note.className="sub";note.textContent="Pilih rincian untuk melihat seluruh butir SKU atau hanya SKK yang telah dicapai.";box.append(note);
  const q=$("cari").value.toLowerCase().trim();
  const filtered=certificateRows.filter(cert=>{
-  const p=participantOptions.find(x=>x.id===cert.participant_id)||{};
+  const p=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
   const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
   const status=cert.status==="valid"?"Valid":String(cert.status||"");
   return [cert.certificate_number,p.full_name,p.nta,type,status].some(v=>String(v||"").toLowerCase().includes(q));
@@ -918,7 +918,7 @@ async function makeLogoBackgroundTransparent(img,mode){
 }
 function showCertificateDetail(certificateId){
  const cert=certificateRows.find(x=>x.id===certificateId);if(!cert)return;
- const participant=participantOptions.find(x=>x.id===cert.participant_id)||{};
+ const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
  const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—";
