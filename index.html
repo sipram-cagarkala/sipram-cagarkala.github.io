@@ -5,15 +5,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17243A">
-  <meta name="description" content="SI PRAM - Sistem Informasi Pramuka untuk pengelolaan data, penilaian kecakapan, dan sertifikat anggota Pramuka.">
-
-  <title>SI PRAM | Sistem Informasi Pramuka</title>
+  <meta name="description" content="Portal SI PRAM SMAN 1 Rancah: informasi kepramukaan, pencarian dan verifikasi sertifikat, serta layanan pengelolaan pencapaian anggota Pramuka.">
+  <meta name="author" content="SI PRAM - SMAN 1 Rancah">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://sipram-cagarkala.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="SI PRAM - SMAN 1 Rancah">
+  <meta property="og:title" content="SI PRAM | Portal Informasi Pramuka SMAN 1 Rancah">
+  <meta property="og:description" content="Portal informasi kepramukaan, pencarian sertifikat, dan layanan pencapaian anggota Pramuka SMAN 1 Rancah.">
+  <meta property="og:url" content="https://sipram-cagarkala.github.io/">
+  <meta name="twitter:card" content="summary">
+  <title>SI PRAM | Portal Informasi Pramuka SMAN 1 Rancah</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "SI PRAM",
+    "alternateName": "Sistem Informasi Pramuka SMAN 1 Rancah",
+    "url": "https://sipram-cagarkala.github.io/",
+    "inLanguage": "id-ID",
+    "description": "Portal informasi kepramukaan, pencarian sertifikat, dan layanan pengelolaan pencapaian anggota Pramuka."
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=5">
   <style>
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:11px 16px;border-radius:8px;background:#fff;color:#17243a;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.skip-link:focus{top:12px;outline:3px solid #b18a3d;outline-offset:3px}
+:where(a,button,input):focus-visible{outline:3px solid #b18a3d;outline-offset:3px}
 .public-certificate-form{max-width:560px;margin:22px auto 0;text-align:left}
 .public-certificate-form label{display:block;margin-bottom:8px;font-weight:700;color:#24344d}
 .public-certificate-controls{display:flex;gap:10px}
@@ -122,6 +145,7 @@
 </head>
 
 <body class="halaman-beranda">
+  <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
 
   <!-- HEADER: DIPERTAHANKAN -->
   <header>
@@ -143,7 +167,7 @@
   </header>
 
   <!-- NAVIGASI -->
-  <nav>
+  <nav aria-label="Navigasi utama">
     <div class="nav-inner">
 
       <button class="menu-toggle" id="menuToggle"
@@ -193,7 +217,7 @@
     </div>
   </section>
 
-  <main>
+  <main id="konten-utama">
 
     <!-- APRESIASI -->
     <section class="bagian" id="apresiasi">
