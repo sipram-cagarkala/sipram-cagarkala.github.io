@@ -941,8 +941,9 @@ async function loadManualAppreciations(){
   try{
    const result=appreciationEditId?await supabase.from("manual_appreciations").update(payload).eq("id",appreciationEditId):await supabase.from("manual_appreciations").insert({...payload,created_by:activeProfile.userId});
    if(result.error)throw result.error;
-   message.className="notice";message.textContent=published?"Apresiasi berhasil disimpan dan dipublikasikan.":"Apresiasi berhasil disimpan sebagai draf.";
+   const successText=published?"Apresiasi berhasil disimpan dan dipublikasikan.":"Apresiasi berhasil disimpan sebagai draf.";
    appreciationEditId=null;await loadManualAppreciations();
+   $("pesan").className="notice";$("pesan").textContent=successText;
   }catch(err){message.className="notice error";message.textContent="Penyimpanan gagal: "+err.message;}
   finally{save.disabled=false;}
  });
