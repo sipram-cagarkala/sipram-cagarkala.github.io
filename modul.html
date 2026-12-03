@@ -704,12 +704,23 @@ function renderCertificateList(){
  const box=document.createElement("section");box.className="dataset";
  const heading=document.createElement("h3");heading.textContent="Daftar Sertifikat";box.append(heading);
  const note=document.createElement("p");note.className="sub";note.textContent="Pilih rincian untuk melihat seluruh butir SKU atau hanya SKK yang telah dicapai.";box.append(note);
- if(!certificateRows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Belum ada sertifikat yang diterbitkan.";box.append(empty);$("isi").replaceChildren(box);return;}
+ const q=$("cari").value.toLowerCase().trim();
+ const filtered=certificateRows.filter(cert=>{
+  const p=participantOptions.find(x=>x.id===cert.participant_id)||{};
+  const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
+  const status=cert.status==="valid"?"Valid":String(cert.status||"");
+  return [cert.certificate_number,p.full_name,p.nta,type,status].some(v=>String(v||"").toLowerCase().includes(q));
+ });
+ if(!filtered.length){
+  const empty=document.createElement("div");empty.className="empty";
+  empty.textContent=q?"Tidak ditemukan sertifikat yang sesuai dengan pencarian." : "Belum ada sertifikat yang diterbitkan.";
+  box.append(empty);$("isi").replaceChildren(box);return;
+ }
  const wrap=document.createElement("div");wrap.className="table-wrap";
  const table=document.createElement("table");
  table.innerHTML='<thead><tr><th>No.</th><th>Nomor Sertifikat</th><th>Jenis</th><th>Peserta</th><th>Tanggal Terbit</th><th>Status</th><th>Rincian</th></tr></thead><tbody></tbody>';
  const body=table.querySelector("tbody");
- certificateRows.forEach((cert,i)=>{
+ filtered.forEach((cert,i)=>{
   const p=participantOptions.find(x=>x.id===cert.participant_id)||{};
   const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
   const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—";
@@ -904,7 +915,7 @@ $("muat").addEventListener("click",load);
 $("cari").addEventListener("input",()=>{
  if(kind==="sku"){loadSku().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
  if(kind==="skk"){loadSkk().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
- if(kind==="sertifikat"){loadCertificates().catch(err=>{$("pesan").textContent=err.message;$("pesan").className="notice error";});return;}
+ if(kind==="sertifikat"){renderCertificateList();return;}
  const q=$("cari").value.toLowerCase().trim();
  document.querySelectorAll("#isi tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");
 });
