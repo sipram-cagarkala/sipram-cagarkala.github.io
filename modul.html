@@ -1025,6 +1025,8 @@ async function loadAnnouncements(){
   const title=document.createElement("h4");title.textContent=item.title;title.style.margin="9px 0 5px";
   const meta=document.createElement("p");meta.className="sub";const sectionLabels={latihan_rutin:"Latihan Rutin",kegiatan_lapangan:"Kegiatan Lapangan"};
   meta.textContent=(item.category||"Informasi")+" · "+(sectionLabels[item.homepage_section]||"Kabar umum")+" · "+new Date(item.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+  const image=item.image_url?document.createElement("img"):null;
+  if(image){image.src=item.image_url;image.alt="Gambar: "+item.title;image.loading="lazy";image.style.cssText="display:block;max-width:100%;max-height:220px;margin:10px 0;border-radius:10px;object-fit:contain";}
   const content=document.createElement("p");content.textContent=item.content;content.style.cssText="white-space:pre-line;line-height:1.6";
   const actions=document.createElement("div");actions.className="toolbar";
   const edit=document.createElement("button");edit.type="button";edit.className="btn light";edit.textContent="Sunting";
