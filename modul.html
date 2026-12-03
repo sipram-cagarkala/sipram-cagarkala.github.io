@@ -103,6 +103,11 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .progress-cell{min-width:105px}
 .progress-track{height:7px;background:#e9e4d8;border-radius:99px;overflow:hidden;margin-top:6px}
 .progress-fill{height:100%;background:#3d7950;border-radius:99px}
+.report-intro{margin:18px 0 8px;padding:18px;border-left:4px solid var(--emas);background:#fbf8ef;border-radius:7px}
+.report-intro h3{margin:0 0 5px}
+.report-intro p{margin:0}
+#isi .dataset{padding:16px;background:#fff;border:1px solid #e5dcc8;border-radius:10px}
+#isi .dataset .cards{margin-top:10px}
 .toolbar .btn{white-space:nowrap}
 @media(max-width:700px){
  .certificate-sheet{padding:42px 34px;border-width:7px;outline-offset:-14px}
@@ -903,6 +908,72 @@ async function load(){
  if(kind==="panduan"){
   $("isi").innerHTML='<div class="panel"><h3>1. Masuk ke aplikasi</h3><p class="sub">Gunakan NTA dan kata sandi akun yang dibuat Admin Utama.</p></div><div class="panel"><h3>2. Data Peserta</h3><p class="sub">Tambahkan, cari, dan perbarui identitas anggota Pramuka. Penghapusan hanya tersedia bagi Admin Utama.</p></div><div class="panel"><h3>3. Penilaian SKU dan SKK/TKK</h3><p class="sub">Gunakan modul penilaian untuk memantau pencapaian kecakapan anggota.</p></div><div class="panel"><h3>4. Sertifikat dan Laporan</h3><p class="sub">Periksa catatan sertifikat dan rekap data yang telah tersimpan.</p></div><div class="notice">Jaga kerahasiaan kata sandi. Keluar dari aplikasi setelah selesai menggunakan perangkat bersama.</div>';
   $("pesan").textContent="Panduan penggunaan SI PRAM.";return;
+ }
+ if(kind==="laporan"){
+  const reportTables=[
+   ["Peserta","participants"],
+   ["Penilaian SKU","sku_assessments"],
+   ["Penilaian SKK / TKK","skk_tkk"],
+   ["Sertifikat","certificates"]
+  ];
+  const reportData={};const failures=[];
+  for(const [label,table] of reportTables){
+   const {data,error}=await supabase.from(table).select("*").limit(500);
+   if(error){failures.push(label+": "+error.message);continue;}
+   reportData[table]=data||[];
+  }
+  if(failures.length){
+   $("pesan").className="notice error";
+   $("pesan").textContent="Laporan belum lengkap: "+failures.join(" | ");
+   $("catatan").textContent="Periksa hak akses baca tabel terkait. Ringkasan tidak ditampilkan agar angka tidak menyesatkan.";
+   return;
+  }
+  const participants=reportData.participants,sku=reportData.sku_assessments,skk=reportData.skk_tkk,certs=reportData.certificates;
+  const skuDone=sku.filter(x=>["memenuhi_syarat","sudah_diterbitkan"].includes(x.status)).length;
+  const skuProgress=sku.filter(x=>x.status==="dalam_penilaian").length;
+  const skuTypes={bantara:sku.filter(x=>x.type==="bantara").length,laksana:sku.filter(x=>x.type==="laksana").length};
+  const skkLevels={purwa:skk.filter(x=>x.level==="purwa").length,madya:skk.filter(x=>x.level==="madya").length,utama:skk.filter(x=>x.level==="utama").length};
+  const certTypes={
+   bantara:certs.filter(x=>x.type==="sku_bantara").length,
+   laksana:certs.filter(x=>x.type==="sku_laksana").length,
+   skk:certs.filter(x=>x.type==="skk").length
+  };
+  const activeParticipants=participants.filter(x=>String(x.status||"").toLowerCase()==="aktif"||x.is_active===true).length;
+  const metric=(value,label)=>'<div class="metric"><strong>'+esc(value)+'</strong><span>'+esc(label)+'</span></div>';
+  $("metrik").innerHTML=
+   metric(participants.length,"Total peserta")+
+   metric(activeParticipants,"Peserta aktif")+
+   metric(sku.length,"Penilaian SKU")+
+   metric(skk.length,"Catatan TKK")+
+   metric(certs.length,"Sertifikat terbit");
+  const breakdown=(title,items)=>'<section class="dataset"><h3>'+title+'</h3><div class="cards">'+items.map(x=>metric(x[1],x[0])).join("")+'</div></section>';
+  $("isi").innerHTML=
+   '<div class="report-intro"><h3>Ikhtisar Pengelolaan Pramuka</h3><p class="sub">Ringkasan dihitung dari data yang dapat dibaca pada basis data SI PRAM.</p></div>'+
+   breakdown("Status Penilaian SKU",[
+    ["Memenuhi syarat",skuDone],
+    ["Dalam penilaian",skuProgress],
+    ["Jenis Bantara",skuTypes.bantara],
+    ["Jenis Laksana",skuTypes.laksana]
+   ])+
+   breakdown("Pencapaian SKK / TKK",[
+    ["Tingkat Purwa",skkLevels.purwa],
+    ["Tingkat Madya",skkLevels.madya],
+    ["Tingkat Utama",skkLevels.utama]
+   ])+
+   breakdown("Penerbitan Sertifikat",[
+    ["SKU Bantara",certTypes.bantara],
+    ["SKU Laksana",certTypes.laksana],
+    ["SKK",certTypes.skk]
+   ])+
+   '<section class="dataset"><h3>Rincian Data</h3><p class="sub">Gunakan kolom pencarian di atas untuk menyaring baris pada tabel.</p></section>';
+  for(const [label,table] of reportTables){
+   rowsForSearch.push(...reportData[table]);
+   $("isi").append(renderTable(label,table,reportData[table]));
+  }
+  $("pesan").className="notice";
+  $("pesan").textContent="Laporan berhasil dimuat. Total "+(participants.length+sku.length+skk.length+certs.length)+" baris data berhasil dibaca.";
+  $("catatan").textContent="Batas pembacaan laporan adalah 500 baris per tabel. Angka tingkat TKK menghitung catatan pencapaian, bukan jumlah peserta. Peserta aktif dihitung dari status aktif atau is_active=true.";
+  return;
  }
  let count=0,failures=[];
  for(const [label,table] of cfg.tables){
