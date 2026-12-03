@@ -759,19 +759,24 @@ async function loadSku(){
  const selectedParticipant=$("skuParticipant").value;
  $("skuParticipant").innerHTML='<option value="">Pilih peserta</option>'+skuParticipants.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>').join("");
  $("skuParticipant").value=selectedParticipant;
- const {data:items,error:ie}=await supabase.from("sku_assessment_items").select("assessment_id,grade");
+ const {data:items,error:ie}=await supabase.from("sku_assessment_items").select("assessment_id,requirement_no,grade");
  if(ie)throw new Error("Data butir SKU: "+ie.message);
  const byAssessment=new Map();
  (items||[]).forEach(x=>{
-  const a=byAssessment.get(x.assessment_id)||{graded:0,baik:0,istimewa:0};
-  if(x.grade){a.graded++;if(x.grade==="baik")a.baik++;if(x.grade==="istimewa")a.istimewa++;}
+  const a=byAssessment.get(x.assessment_id)||{graded:0,baik:0,istimewa:0,requirements:new Set()};
+  const no=Number(x.requirement_no);
+  if(Number.isInteger(no)&&no>0&&["baik","istimewa"].includes(x.grade)&&!a.requirements.has(no)){
+   a.requirements.add(no);a.graded++;
+   if(x.grade==="baik")a.baik++;
+   if(x.grade==="istimewa")a.istimewa++;
+  }
   byAssessment.set(x.assessment_id,a);
  });
  const byId=new Map(skuParticipantLookup.map(p=>[p.id,p]));
  const stats=skuAssessments.map(a=>{
-  const progress=byAssessment.get(a.id)||{graded:0,baik:0,istimewa:0};
+  const progress=byAssessment.get(a.id)||{graded:0,baik:0,istimewa:0,requirements:new Set()};
   const total=a.type==="bantara"?28:27;
-  return {...a,progress,total,eligible:progress.graded===total,percent:Math.round(progress.graded/total*100)};
+  return {...a,progress,total,eligible:progress.graded===total&&progress.requirements.size===total,percent:Math.round(progress.graded/total*100)};
  });
  $("metrik").innerHTML=
   '<div class="metric"><strong>'+skuParticipants.length+'</strong><span>Peserta tersedia</span></div>'+
@@ -831,7 +836,8 @@ function certificateEligibility(participantId,type){
  if(participant&&participant.status==="aktif"&&!duplicate){
   if(type==="skk"){
    const achieved=certificateData.skk.filter(x=>x.participant_id===participantId);
-   const levels={purwa:achieved.filter(x=>x.level==="purwa").length,madya:achieved.filter(x=>x.level==="madya").length,utama:achieved.filter(x=>x.level==="utama").length};
+   const countLevel=level=>new Set(achieved.filter(x=>x.level===level).map(x=>String(x.tkk_name||"").trim().toLocaleLowerCase("id-ID")).filter(Boolean)).size;
+   const levels={purwa:countLevel("purwa"),madya:countLevel("madya"),utama:countLevel("utama")};
    if(levels.purwa<4||levels.madya<3||levels.utama<3){
     problems.push("Pencapaian SKK belum memenuhi format minimal 433 (Purwa "+levels.purwa+"/4, Madya "+levels.madya+"/3, Utama "+levels.utama+"/3).");
    }
@@ -843,8 +849,9 @@ function certificateEligibility(participantId,type){
    else{
     if(!["memenuhi_syarat","sudah_diterbitkan"].includes(assessment.status))problems.push("Status penilaian belum memenuhi syarat.");
     const items=certificateData.items.filter(x=>x.assessment_id===assessment.id);
-    if(items.length!==required)problems.push("Jumlah butir penilaian tidak sesuai ("+items.length+"/"+required+").");
-    if(items.some(x=>!x.grade))problems.push("Masih ada butir SKU yang belum dinilai.");
+    const numbered=new Set(items.map(x=>Number(x.requirement_no)).filter(no=>Number.isInteger(no)&&no>=1&&no<=required));
+    if(numbered.size!==required)problems.push("Nomor butir penilaian belum lengkap ("+numbered.size+"/"+required+").");
+    if(items.some(x=>!["baik","istimewa"].includes(x.grade)))problems.push("Masih ada butir SKU yang belum mendapat predikat Baik atau Istimewa.");
    }
   }
  }
