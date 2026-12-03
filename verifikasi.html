@@ -7,21 +7,24 @@
 <title>Verifikasi Sertifikat | SI PRAM</title>
 <link rel="stylesheet" href="style.css?v=5">
 <style>
-.verifikasi-wrap{max-width:760px;margin:54px auto;padding:0 20px}
-.verifikasi-card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:30px;box-shadow:0 12px 34px rgba(20,40,30,.08)}
-.verifikasi-brand{text-align:center;color:#1f5138;font-weight:800;letter-spacing:1px}
-.verifikasi-icon{font-size:42px;text-align:center;margin:14px 0}
-.verifikasi-title{text-align:center;margin:0 0 8px;color:#183d2b}
-.verifikasi-sub{text-align:center;color:#64748b;line-height:1.6}
-.verifikasi-status{padding:14px 16px;border-radius:12px;margin:22px 0;font-weight:800;text-align:center;background:#ecfdf3;color:#166534}
-.verifikasi-status.invalid{background:#fff1f2;color:#9f1239}
-.verifikasi-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
-.verifikasi-details div{padding:13px;background:#f8fafc;border-radius:10px;min-width:0}
-.verifikasi-details small{display:block;color:#64748b;margin-bottom:5px}
-.verifikasi-details strong{display:block;color:#172b21;overflow-wrap:anywhere}
+.verifikasi-wrap{max-width:820px;margin:48px auto;padding:0 20px}
+.verifikasi-card{position:relative;overflow:hidden;background:#fff;border:1px solid #e3dfd2;border-radius:18px;padding:34px;box-shadow:0 14px 38px rgba(20,40,30,.09)}
+.verifikasi-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#173c2b,#b18a3d,#173c2b)}
+.verifikasi-brand{text-align:center;color:#1f5138;font-weight:800;letter-spacing:1.2px;font-size:13px}
+.verifikasi-icon{width:66px;height:66px;display:grid;place-items:center;margin:18px auto 12px;border-radius:50%;background:#f5f1e6;color:#1f5138;font-size:32px}
+.verifikasi-title{text-align:center;margin:0 0 8px;color:#183d2b;font-size:clamp(24px,4vw,32px)}
+.verifikasi-sub{text-align:center;color:#64748b;line-height:1.7;max-width:570px;margin:0 auto}
+.verifikasi-status{padding:17px 18px;border:1px solid #b9e4c9;border-radius:12px;margin:24px 0 18px;font-weight:800;text-align:center;background:#effaf2;color:#166534;line-height:1.55}
+.verifikasi-status.invalid{border-color:#f2c4ca;background:#fff1f2;color:#9f1239}
+.verifikasi-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.verifikasi-details div{padding:15px 16px;background:#f8f8f5;border:1px solid #ece9df;border-radius:10px;min-width:0}
+.verifikasi-details small{display:block;color:#64748b;margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:.55px;font-weight:700}
+.verifikasi-details strong{display:block;color:#172b21;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.verifikasi-source{margin:20px 0 0;padding:13px 15px;border-radius:9px;background:#f7f5ef;color:#6b6250;font-size:12px;line-height:1.6;text-align:center}
 .verifikasi-actions{text-align:center;margin-top:24px}
-.verifikasi-actions a{display:inline-block;padding:11px 18px;border-radius:9px;background:#1f5138;color:#fff;text-decoration:none;font-weight:700}
-@media(max-width:560px){.verifikasi-card{padding:22px 17px}.verifikasi-details{grid-template-columns:1fr}}
+.verifikasi-actions a{display:inline-block;padding:12px 20px;border-radius:9px;background:#1f5138;color:#fff;text-decoration:none;font-weight:700;transition:background .2s}
+.verifikasi-actions a:hover{background:#163b29}
+@media(max-width:560px){.verifikasi-wrap{margin:24px auto;padding:0 13px}.verifikasi-card{padding:27px 17px}.verifikasi-details{grid-template-columns:1fr}.verifikasi-details div{padding:13px 14px}}
 </style>
 </head>
 <body>
@@ -32,6 +35,7 @@
 <div class="verifikasi-icon" aria-hidden="true">🔎</div>
 <h1 class="verifikasi-title">Verifikasi Sertifikat</h1>
 <p class="verifikasi-sub">Pemeriksaan keaslian sertifikat melalui data penerbitan SI PRAM.</p>
+<div class="verifikasi-source">Pemeriksaan dilakukan secara langsung terhadap catatan penerbitan pada basis data SI PRAM. Pastikan nomor sertifikat dan identitas pemegang sesuai dengan dokumen yang diterima.</div>
 <div id="verifyStatus" class="verifikasi-status" role="status" aria-live="polite">Memeriksa kode sertifikat...</div>
 <div id="verifyDetails" class="verifikasi-details" hidden></div>
 <div class="verifikasi-actions"><a href="index.html">Kembali ke Beranda SI PRAM</a></div>
