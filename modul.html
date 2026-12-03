@@ -144,6 +144,10 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 @media(max-width:600px){.modul{padding:22px 4%}.panel{padding:17px}.workflow-nav a{font-size:12px;padding:8px 9px}}
  
 .sku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}.sku-grid label{font-weight:600}.sku-grid select,.sku-grid input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}.sku-grade{min-width:130px;padding:8px;border:1px solid #d8d1c1;border-radius:6px}.sku-table{min-width:650px}.sku-table td:first-child{width:48px;text-align:center}.sku-table td:nth-child(2){min-width:390px}.sku-actions{display:flex;gap:8px;flex-wrap:wrap}
+.level-pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#e9efdf;color:#245338;font-size:11px;font-weight:800;white-space:nowrap}
+.level-pill.madya{background:#f7efd8;color:#78591d}
+.level-pill.utama{background:#e8e6f5;color:#51447d}
+@media(max-width:600px){.metric strong{font-size:21px}.sku-grid{grid-template-columns:1fr}.sku-grade{min-width:110px}}
 </style>
 </head>
 <body>
@@ -385,18 +389,24 @@ async function loadSkk(){
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
  participantOptions=pr.data||[];skkRows=sr.data||[];
- $("metrik").innerHTML='<div class="metric"><strong>'+participantOptions.length+'</strong><span>Peserta tersedia</span></div><div class="metric"><strong>'+skkRows.length+'</strong><span>Catatan TKK tersimpan</span></div><div class="metric"><strong>51</strong><span>Jenis TKK tersedia</span></div>';
+ const pesertaDenganTkk=new Set(skkRows.map(r=>r.participant_id)).size;
+ const levelCounts={purwa:skkRows.filter(r=>r.level==="purwa").length,madya:skkRows.filter(r=>r.level==="madya").length,utama:skkRows.filter(r=>r.level==="utama").length};
+ $("metrik").innerHTML=
+  '<div class="metric"><strong>'+participantOptions.length+'</strong><span>Peserta tersedia</span></div>'+
+  '<div class="metric"><strong>'+skkRows.length+'</strong><span>Catatan TKK tersimpan</span></div>'+
+  '<div class="metric"><strong>'+pesertaDenganTkk+'</strong><span>Peserta dengan TKK</span></div>'+
+  '<div class="metric"><strong>'+levelCounts.purwa+' / '+levelCounts.madya+' / '+levelCounts.utama+'</strong><span>Purwa / Madya / Utama</span></div>';
  const byId=new Map(participantOptions.map(p=>[p.id,p]));
  const filtered=skkRows.filter(r=>{const p=byId.get(r.participant_id);return (r.tkk_name+" "+r.level+" "+(p?.full_name||"")+" "+(p?.nta||"")).toLowerCase().includes($("cari").value.toLowerCase().trim())});
  const table=document.createElement("div");table.className="table-wrap";
  table.innerHTML='<table><thead><tr><th>No.</th><th>NTA</th><th>Nama Peserta</th><th>Jenis TKK</th><th>Predikat</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody></tbody></table>';
  const body=table.querySelector("tbody");
  if(!filtered.length){body.innerHTML='<tr><td colspan="7" class="empty">Belum ada penilaian TKK yang tercatat.</td></tr>';}
- filtered.forEach((r,i)=>{const p=byId.get(r.participant_id)||{};const tr=document.createElement("tr");[i+1,p.nta||"—",p.full_name||"Peserta tidak ditemukan",r.tkk_name,r.level?.charAt(0).toUpperCase()+r.level?.slice(1),r.notes||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.append(td)});const td=document.createElement("td");td.innerHTML='<button class="btn light skk-edit" data-id="'+esc(r.id)+'">Edit</button> <button class="btn light skk-del" data-id="'+esc(r.id)+'">Hapus</button>';tr.append(td);body.append(tr);});
+ filtered.forEach((r,i)=>{const p=byId.get(r.participant_id)||{};const tr=document.createElement("tr");[i+1,p.nta||"—",p.full_name||"Peserta tidak ditemukan",r.tkk_name].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.append(td)});const levelCell=document.createElement("td");const levelBadge=document.createElement("span");levelBadge.className="level-pill "+(r.level||"");levelBadge.textContent=r.level?.charAt(0).toUpperCase()+r.level?.slice(1)||"—";levelCell.append(levelBadge);tr.append(levelCell);const noteCell=document.createElement("td");noteCell.textContent=r.notes||"—";tr.append(noteCell);const td=document.createElement("td");td.innerHTML='<button class="btn light skk-edit" data-id="'+esc(r.id)+'">Edit</button> <button class="btn light skk-del" data-id="'+esc(r.id)+'">Hapus</button>';tr.append(td);body.append(tr);});
  $("isi").replaceChildren(table);
  $("isi").querySelectorAll(".skk-edit").forEach(b=>b.addEventListener("click",()=>{const r=skkRows.find(x=>x.id===b.dataset.id);if(r)openSkkForm(r)}));
  $("isi").querySelectorAll(".skk-del").forEach(b=>b.addEventListener("click",async()=>{const r=skkRows.find(x=>x.id===b.dataset.id);if(!r||!confirm("Hapus catatan "+r.tkk_name+"?"))return;const {error}=await supabase.from("skk_tkk").delete().eq("id",r.id);if(error){$("pesan").textContent="Gagal menghapus: "+error.message;$("pesan").className="notice error";return;}await loadSkk();}));
- $("pesan").className="notice";$("pesan").textContent="Data SKK/TKK berhasil dimuat.";
+ $("pesan").className="notice";$("pesan").textContent="Data SKK/TKK berhasil dimuat. Ringkasan tingkat menunjukkan jumlah catatan TKK, bukan jumlah peserta.";
 }
 async function saveSkk(e){
  e.preventDefault();const b=$("skkSave");b.disabled=true;b.textContent="Menyimpan...";
