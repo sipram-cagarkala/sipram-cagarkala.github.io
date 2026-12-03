@@ -232,11 +232,20 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-table th,.certificate-table td{padding:4px 5px;overflow-wrap:anywhere;word-break:normal}
 .certificate-recap-sign{margin:14px auto 0;font-size:11px;line-height:1.35}
 .certificate-recap-sign .certificate-signline{margin-top:28px}
+/* Override aturan dasar agar komposisi kedua halaman konsisten */
+.certificate-bottom{margin:auto 5% 0;padding-top:.7cm}
+.certificate-qr{margin-top:.35cm}
+.certificate-footer{margin-top:.35cm}
+.certificate-sheet-back{padding-top:1.1cm}
+.certificate-sheet-back .certificate-recap-sign{margin:auto auto 0;padding-top:.55cm}
+.certificate-table thead{display:table-header-group}
+.certificate-table tr{break-inside:avoid;page-break-inside:avoid}
 @media screen and (max-width:700px){
  .certificate-sheet{aspect-ratio:auto;min-height:0;height:auto;padding:34px 23px}
  .certificate-person-meta>div{grid-template-columns:120px 10px minmax(0,1fr)}
  .certificate-description{margin-top:28px}
- .certificate-bottom{margin-top:28px}
+ .certificate-bottom{margin:28px 2% 0;padding-top:0}
+ .certificate-sheet-back .certificate-recap-sign{margin:14px auto 0;padding-top:0}
 }
 @media print{
  @page{size:21.5cm 33cm;margin:0}
@@ -297,6 +306,11 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  #certificateDetailPanel .certificate-recap-sign .certificate-signline{margin-top:20px!important}
  #certificateDetailPanel .certificate-watermark{opacity:.035!important}
  #certificateDetailPanel .certificate-stamp{width:2.5cm!important;height:2.5cm!important}
+ #certificateDetailPanel .certificate-bottom{margin:auto 4% 0!important;padding-top:.7cm!important}
+ #certificateDetailPanel .certificate-qr{margin-top:.35cm!important}
+ #certificateDetailPanel .certificate-footer{margin-top:.35cm!important}
+ #certificateDetailPanel .certificate-sheet-back .certificate-recap-sign{margin:auto auto 0!important;padding-top:.55cm!important}
+ #certificateDetailPanel .certificate-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
