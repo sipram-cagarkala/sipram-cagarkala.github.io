@@ -76,13 +76,13 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .certificate-recap-sign{margin:22px auto 0;width:48%;text-align:center;font-size:13px;line-height:1.5;position:relative;z-index:1}
 .certificate-screen-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
 @media print{
- @page{size:21.5cm 33cm;margin:0}
+ @page{size:A4 portrait;margin:0}
  body *{visibility:hidden!important}
  #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
  #certificateDetailPanel{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;margin:0;padding:0;background:#fff}
  #certificateDetailPanel .no-print{display:none!important}
  #certificateDetailPanel .cert-detail-head{display:none!important}
- #certificateDetailPanel .certificate-sheet{width:21.5cm;height:33cm;min-height:33cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
+ #certificateDetailPanel .certificate-sheet{width:21.5cm;height:29.7cm;min-height:29.7cm;max-width:none;margin:0;padding:1.45cm 1.55cm;border:9px double #72502a;outline:2px solid #b18a3d;outline-offset:-17px;page-break-after:always;break-after:page;box-shadow:none}
  #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto;break-after:auto}
  #certificateDetailPanel .certificate-sheet-back{padding-top:2cm}
  #certificateDetailPanel .certificate-table{font-size:8.2pt}
@@ -167,14 +167,14 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .level-pill.utama{background:#e8e6f5;color:#51447d}
 @media(max-width:600px){.metric strong{font-size:21px}.sku-grid{grid-template-columns:1fr}.sku-grade{min-width:110px}}
 
-/* PENATAAN FINAL SERTIFIKAT F4 — DUA HALAMAN */
+/* PENATAAN SERTIFIKAT A4 POTRET — DUA HALAMAN */
 .certificate-sheet{
  box-sizing:border-box;
- width:min(100%,21.5cm);
- max-width:21.5cm;
+ width:min(100%,21cm);
+ max-width:21cm;
  height:33cm;
  min-height:33cm;
- aspect-ratio:21.5/33;
+ aspect-ratio:21/29.7;
  margin:24px auto;
  padding:1.25cm 1.45cm;
  overflow:hidden;
@@ -249,23 +249,23 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 }
 @media print{
  @page{size:21.5cm 33cm;margin:0}
- html,body{width:21.5cm!important;margin:0!important;padding:0!important}
+ html,body{width:21cm!important;margin:0!important;padding:0!important}
  body *{visibility:hidden!important}
  #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
- #certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:21.5cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ #certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:21cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
  #certificateDetailPanel .no-print,#certificateDetailPanel .cert-detail-head{display:none!important}
  #certificateDetailPanel .certificate-sheet{
   position:relative!important;
   display:flex!important;
   flex-direction:column!important;
   box-sizing:border-box!important;
-  width:21.5cm!important;
-  height:33cm!important;
-  min-height:33cm!important;
+  width:21cm!important;
+  height:29.7cm!important;
+  min-height:29.7cm!important;
   max-width:none!important;
   aspect-ratio:auto!important;
   margin:0!important;
-  padding:1.15cm 1.35cm!important;
+  padding:.8cm 1.05cm!important;
   border:7px double #72502a!important;
   outline:1.5px solid #b18a3d!important;
   outline-offset:-13px!important;
@@ -276,34 +276,34 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  }
  #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto!important;break-after:auto!important}
  #certificateDetailPanel .certificate-sheet:before{inset:15px!important}
- #certificateDetailPanel .certificate-logos{height:1.65cm!important;margin-bottom:2px!important}
- #certificateDetailPanel .certificate-logos img.logo-kitri{width:1.5cm!important;height:1.5cm!important}
- #certificateDetailPanel .certificate-org{font-size:18pt!important}
+ #certificateDetailPanel .certificate-logos{height:1.35cm!important;margin-bottom:1px!important}
+ #certificateDetailPanel .certificate-logos img.logo-kitri{width:1.25cm!important;height:1.25cm!important}
+ #certificateDetailPanel .certificate-org{font-size:16pt!important}
  #certificateDetailPanel .certificate-motto{font-size:8.5pt!important;margin:3px 0 9px!important}
- #certificateDetailPanel .certificate-heading{font-size:29pt!important;margin-top:7px!important}
+ #certificateDetailPanel .certificate-heading{font-size:25pt!important;margin-top:5px!important}
  #certificateDetailPanel .certificate-stars{font-size:16pt!important}
  #certificateDetailPanel .certificate-number{font-size:10pt!important}
- #certificateDetailPanel .certificate-given{margin-top:25px!important;font-size:11pt!important}
- #certificateDetailPanel .certificate-name{font-size:23pt!important;margin:6px 0 4px!important}
- #certificateDetailPanel .certificate-name-rule{margin-bottom:12px!important}
+ #certificateDetailPanel .certificate-given{margin-top:16px!important;font-size:10pt!important}
+ #certificateDetailPanel .certificate-name{font-size:20pt!important;margin:4px 0 3px!important}
+ #certificateDetailPanel .certificate-name-rule{margin-bottom:8px!important}
  #certificateDetailPanel .certificate-person-meta{font-size:9.5pt!important;line-height:1.35!important}
  #certificateDetailPanel .certificate-person-meta>div{grid-template-columns:4.2cm 0.3cm minmax(0,1fr)!important}
- #certificateDetailPanel .certificate-description{font-size:10pt!important;line-height:1.35!important;margin:25px 3% 0!important}
- #certificateDetailPanel .certificate-bottom{margin:25px 4% 0!important}
+ #certificateDetailPanel .certificate-description{font-size:9pt!important;line-height:1.3!important;margin:16px 3% 0!important}
+ #certificateDetailPanel .certificate-bottom{margin:14px 4% 0!important}
  #certificateDetailPanel .certificate-sign{font-size:9pt!important}
- #certificateDetailPanel .certificate-signline{margin-top:25px!important}
+ #certificateDetailPanel .certificate-signline{margin-top:18px!important}
  #certificateDetailPanel .certificate-qr{margin-top:9px!important;font-size:7.5pt!important}
- #certificateDetailPanel .certificate-qr img{width:1.35cm!important;height:1.35cm!important}
- #certificateDetailPanel .certificate-footer{font-size:8pt!important;margin-top:11px!important}
+ #certificateDetailPanel .certificate-qr img{width:1.15cm!important;height:1.15cm!important}
+ #certificateDetailPanel .certificate-footer{font-size:7pt!important;margin-top:7px!important}
  #certificateDetailPanel .certificate-sheet-back{padding-top:1.1cm!important}
- #certificateDetailPanel .certificate-recap-title{font-size:19pt!important;margin:8px 0 4px!important}
- #certificateDetailPanel .certificate-recap-sub{font-size:9pt!important;margin-bottom:10px!important}
- #certificateDetailPanel .certificate-section-title{font-size:8.5pt!important;padding:5px 8px!important;margin:8px 0 4px!important}
- #certificateDetailPanel .certificate-table{font-size:7.2pt!important;line-height:1.12!important;table-layout:fixed!important}
- #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{padding:2.5px 3.5px!important;overflow-wrap:anywhere!important}
+ #certificateDetailPanel .certificate-recap-title{font-size:17pt!important;margin:5px 0 3px!important}
+ #certificateDetailPanel .certificate-recap-sub{font-size:8pt!important;margin-bottom:6px!important}
+ #certificateDetailPanel .certificate-section-title{font-size:8pt!important;padding:4px 7px!important;margin:5px 0 3px!important}
+ #certificateDetailPanel .certificate-table{font-size:6.7pt!important;line-height:1.08!important;table-layout:fixed!important}
+ #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{padding:2px 3px!important;overflow-wrap:anywhere!important}
  #certificateDetailPanel .certificate-sheet-back>div[style*="font-size:13px"]{font-size:8pt!important;line-height:1.3!important;margin:8px 0 12px!important}
  #certificateDetailPanel .certificate-recap-sign{font-size:8.5pt!important;margin-top:10px!important;line-height:1.25!important}
- #certificateDetailPanel .certificate-recap-sign .certificate-signline{margin-top:20px!important}
+ #certificateDetailPanel .certificate-recap-sign .certificate-signline{margin-top:14px!important}
  #certificateDetailPanel .certificate-watermark{opacity:.035!important}
  #certificateDetailPanel .certificate-stamp{width:2.5cm!important;height:2.5cm!important}
  #certificateDetailPanel .certificate-bottom{margin:auto 4% 0!important;padding-top:.7cm!important}
@@ -1054,7 +1054,7 @@ function showCertificateDetail(certificateId){
   '<div style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name||"—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta||"—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number||"—")+'</div>'+
   recapRows+
   '<div class="certificate-recap-sign">'+esc("Rancah, "+date)+'<br><br>Pembina Gugus Depan<div class="certificate-signline">(______________________________)</div><div class="certificate-nta">NTA. __________________________</div></div><div class="certificate-bottomline" style="margin:9px 0 0"></div></article>';
- content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: F4 portrait (21,5 × 33 cm).</span></div>'+page1+page2;
+ content.innerHTML='<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau mengikuti template asli. Ukuran cetak: A4 portrait (21 × 29,7 cm).</span></div>'+page1+page2;
  const sheets=content.querySelectorAll(".certificate-sheet");
  sheets.forEach(sheet=>{
   makeLogoBackgroundTransparent(sheet.querySelector(".certificate-watermark"),"dark");
