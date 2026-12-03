@@ -382,9 +382,15 @@ const mt=document.getElementById("menuToggle"),nl=document.getElementById("navLi
 </script>
 <script type="module">
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
-import * as XLSX from "https://esm.sh/xlsx@0.18.5";
 const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
 const $=id=>document.getElementById(id);
+let XLSX=null;
+async function getXLSX(){
+ if(XLSX)return XLSX;
+ const module=await import("https://esm.sh/xlsx@0.18.5");
+ XLSX=module.default||module;
+ return XLSX;
+}
 const configs={
  sku:{title:"Penilaian SKU",desc:"Rekap penilaian Syarat Kecakapan Umum (SKU) anggota Pramuka.",tables:[["Penilaian SKU","sku_assessments"],["Butir / Materi SKU","sku_assessment_items"]]},
  skk:{title:"Penilaian SKK",desc:"Rekap pencapaian Syarat Kecakapan Khusus dan Tanda Kecakapan Khusus.",tables:[["Data SKK / TKK","skk_tkk"]]},
@@ -443,7 +449,8 @@ function initSkkForm(){
  $("skkCancel").addEventListener("click",()=>closeSkkForm());
  $("skkForm").addEventListener("submit",saveSkk);
 }
-function downloadSkkTemplate(){
+async function downloadSkkTemplate(){
+ const XLSX=await getXLSX();
  const data=[["nta","nama_tkk","level","catatan"],["ISI_NTA","Ketik nama TKK","purwa","Opsional"]];
  const ws=XLSX.utils.aoa_to_sheet(data);
  ws["!cols"]=[{wch:20},{wch:36},{wch:16},{wch:35}];
@@ -471,6 +478,7 @@ async function readSkkExcel(){
  $("skkExcelPreview").className="notice";$("skkExcelPreview").textContent="Memeriksa file...";
  if(!file)return;
  try{
+  const XLSX=await getXLSX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
   const ws=wb.Sheets["Data SKK"]||wb.Sheets[wb.SheetNames[0]];
   const raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
@@ -662,7 +670,8 @@ function initSkuForm(){
  $("skuExcelFile").addEventListener("change",readSkuExcel);
  $("skuExcelClear").addEventListener("click",()=>{$("skuExcelFile").value="";$("skuExcelPreview").textContent="Template Excel mengikuti peserta dan jenis SKU yang dipilih di atas.";});
 }
-function downloadSkuTemplate(){
+async function downloadSkuTemplate(){
+ const XLSX=await getXLSX();
  const pid=$("skuParticipant").value,type=$("skuType").value;
  if(!pid){skuSetMessage("Pilih peserta terlebih dahulu sebelum mengunduh template Excel.",true);return;}
  const req=skuSelectedRequirements();
@@ -677,6 +686,7 @@ async function readSkuExcel(){
  $("skuExcelPreview").textContent="Memeriksa file Excel...";
  if(!pid){$("skuExcelPreview").className="notice error";$("skuExcelPreview").textContent="Pilih peserta terlebih dahulu.";return;}
  try{
+  const XLSX=await getXLSX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),sheet=wb.Sheets[type==="bantara"?"SKU Bantara":"SKU Laksana"]||wb.Sheets[wb.SheetNames[0]];
   const raw=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
   const headers=raw.length?Object.keys(raw[0]).map(x=>x.trim().toLowerCase()):[];
@@ -1329,6 +1339,12 @@ async function init(){
  if(["pengumuman","apresiasi"].includes(kind)&&!["admin","admin_utama"].includes(profile.role)){alert("Akses hanya untuk Admin dan Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
-await init();
+try{
+ await init();
+}catch(err){
+ console.error("Gagal memuat modul SI PRAM:",err);
+ $("pesan").className="notice error";
+ $("pesan").textContent="Modul gagal dimuat: "+(err?.message||"Terjadi gangguan koneksi atau proses autentikasi.")+". Silakan tekan Muat Ulang. Jika berulang, hubungi Admin Utama.";
+}
 </script>
 </body></html>
