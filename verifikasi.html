@@ -16,6 +16,12 @@
 .verifikasi-sub{text-align:center;color:#64748b;line-height:1.7;max-width:570px;margin:0 auto}
 .verifikasi-status{padding:17px 18px;border:1px solid #b9e4c9;border-radius:12px;margin:24px 0 18px;font-weight:800;text-align:center;background:#effaf2;color:#166534;line-height:1.55}
 .verifikasi-status.invalid{border-color:#f2c4ca;background:#fff1f2;color:#9f1239}
+.verifikasi-status.loading{border-color:#e5dcc8;background:#fbf8ef;color:#6b6250}
+.verifikasi-status.pending{border-color:#f1d99a;background:#fff9e8;color:#805d13}
+.verifikasi-retry{display:none;margin:15px auto 0;padding:10px 16px;border:1px solid #1f5138;border-radius:8px;background:#fff;color:#1f5138;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.verifikasi-retry:hover{background:#f1f6f1}
+.verifikasi-retry:focus-visible,.verifikasi-actions a:focus-visible{outline:3px solid #b18a3d;outline-offset:3px}
+.verifikasi-footnote{margin:16px 0 0;color:#64748b;font-size:12px;line-height:1.6;text-align:center}
 .verifikasi-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .verifikasi-details div{padding:15px 16px;background:#f8f8f5;border:1px solid #ece9df;border-radius:10px;min-width:0}
 .verifikasi-details small{display:block;color:#64748b;margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:.55px;font-weight:700}
@@ -36,8 +42,10 @@
 <h1 class="verifikasi-title">Verifikasi Sertifikat</h1>
 <p class="verifikasi-sub">Pemeriksaan keaslian sertifikat melalui data penerbitan SI PRAM.</p>
 <div class="verifikasi-source">Pemeriksaan dilakukan secara langsung terhadap catatan penerbitan pada basis data SI PRAM. Pastikan nomor sertifikat dan identitas pemegang sesuai dengan dokumen yang diterima.</div>
-<div id="verifyStatus" class="verifikasi-status" role="status" aria-live="polite">Memeriksa kode sertifikat...</div>
+<div id="verifyStatus" class="verifikasi-status loading" role="status" aria-live="polite">Memeriksa kode sertifikat...</div>
+<button type="button" id="verifyRetry" class="verifikasi-retry">Coba Periksa Kembali</button>
 <div id="verifyDetails" class="verifikasi-details" hidden></div>
+<p class="verifikasi-footnote">Hasil valid berarti nomor dan kode sertifikat tercatat pada basis data SI PRAM. Cocokkan nama, NTA, dan nomor sertifikat dengan dokumen fisik atau PDF yang diterima.</p>
 <div class="verifikasi-actions"><a href="index.html">Kembali ke Beranda SI PRAM</a></div>
 </section>
 </main>
@@ -46,9 +54,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
 const statusBox=document.getElementById("verifyStatus");
 const details=document.getElementById("verifyDetails");
-function showStatus(message,valid=false){
+const retryButton=document.getElementById("verifyRetry");
+
+function showStatus(message,state="invalid"){
  statusBox.textContent=message;
- statusBox.className="verifikasi-status"+(valid?"":" invalid");
+ statusBox.className="verifikasi-status "+state;
 }
 function addDetail(label,value){
  const cell=document.createElement("div");
@@ -56,10 +66,30 @@ function addDetail(label,value){
  const strong=document.createElement("strong");strong.textContent=value||"—";
  cell.append(small,strong);details.append(cell);
 }
+function certificateTypeLabel(type){
+ const labels={sku_bantara:"SKU Bantara",sku_laksana:"SKU Laksana",skk:"SKK"};
+ return labels[type]||type||"—";
+}
+function formatDate(value){
+ if(!value)return "—";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "—";
+ return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(date);
+}
 async function verify(){
- const token=new URLSearchParams(location.search).get("token");
- if(!token){showStatus("Kode verifikasi tidak ditemukan. Gunakan QR pada sertifikat yang diterbitkan SI PRAM.");return;}
- if(token.length>300){showStatus("Kode verifikasi tidak valid.");return;}
+ const token=(new URLSearchParams(location.search).get("token")||"").trim();
+ details.replaceChildren();
+ details.hidden=true;
+ retryButton.style.display="none";
+ if(!token){
+  showStatus("Kode verifikasi tidak ditemukan. Gunakan QR pada sertifikat yang diterbitkan SI PRAM.");
+  return;
+ }
+ if(token.length>300){
+  showStatus("Kode verifikasi tidak valid.");
+  return;
+ }
+ showStatus("Sedang memeriksa catatan penerbitan...","loading");
  try{
   const {data,error}=await supabase.functions.invoke("verify-certificate",{body:{token}});
   if(error)throw error;
@@ -69,20 +99,26 @@ async function verify(){
    showStatus(data?.message||"Sertifikat tidak ditemukan atau kode verifikasi tidak sah.");
    return;
   }
-  const valid=cert.status==="valid";
-  showStatus(valid?"✓ SERTIFIKAT VALID — tercatat dalam basis data SI PRAM":"Sertifikat ditemukan, tetapi statusnya bukan VALID: "+String(cert.status||"tidak diketahui").toUpperCase(),valid);
+  const valid=String(cert.status||"").toLowerCase()==="valid";
+  showStatus(valid
+   ?"✓ SERTIFIKAT VALID — tercatat dalam basis data SI PRAM"
+   :"PERLU KONFIRMASI — data ditemukan, tetapi status sertifikat bukan VALID ("+String(cert.status||"tidak diketahui").toUpperCase()+").",
+   valid?"":"pending");
   details.hidden=false;
   addDetail("Nama anggota",participant.full_name);
   addDetail("NTA",participant.nta);
   addDetail("Nomor sertifikat",cert.certificate_number);
-  addDetail("Jenis sertifikat",cert.type_label||cert.type);
-  addDetail("Tanggal terbit",cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—");
+  addDetail("Jenis sertifikat",certificateTypeLabel(cert.type));
+  addDetail("Tanggal terbit",formatDate(cert.issued_at));
   addDetail("Ambalan",participant.ambalan||cert.ambalan_code);
+  addDetail("Status penerbitan",String(cert.status||"tidak diketahui").toUpperCase());
  }catch(error){
   console.error("Verifikasi sertifikat gagal:",error);
-  showStatus("Layanan verifikasi belum dapat dihubungi. Silakan coba kembali beberapa saat lagi.");
+  showStatus("Layanan verifikasi belum dapat dihubungi. Periksa koneksi internet, lalu coba kembali.");
+  retryButton.style.display="inline-block";
  }
 }
+retryButton.addEventListener("click",verify);
 verify();
 </script>
 </body>
