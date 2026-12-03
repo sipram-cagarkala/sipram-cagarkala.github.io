@@ -529,7 +529,7 @@ function openSkkForm(row=null){
 function closeSkkForm(){ $("skkFormPanel").hidden=true;editingSkkId=null;$("skkForm").reset();$("skkParticipant").disabled=false; }
 async function loadSkk(){
  const [pr,sr]=await Promise.all([
-  supabase.from("participants").select("id,nta,full_name,ambalan").order("full_name"),
+  supabase.from("participants").select("id,nta,full_name,ambalan,is_archived").order("full_name"),
   supabase.from("skk_tkk").select("*").order("created_at",{ascending:false}).limit(1000)
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
@@ -712,7 +712,7 @@ async function saveSkuAssessment(){
 }
 async function loadSku(){
  const [pr,ar]=await Promise.all([
-  supabase.from("participants").select("id,nta,full_name,ambalan").order("full_name"),
+  supabase.from("participants").select("id,nta,full_name,ambalan,is_archived").order("full_name"),
   supabase.from("sku_assessments").select("*").order("updated_at",{ascending:false})
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
