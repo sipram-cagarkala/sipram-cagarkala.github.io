@@ -1093,8 +1093,8 @@ function showCertificateDetail(certificateId){
  const ambalan=isPutri?"putri":"putra";
  const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type==="laksana");
  const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
- const front="assets/sertifikat/ambalan-"+ambalan+"-depan.png";
- const back="assets/sertifikat/ambalan-"+ambalan+"-belakang.png";
+ const front=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
+ const back=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
  const rows=items.map((x,i)=>{
   const no=Number(x.requirement_no)||i+1;
   const grade=x.grade==="baik"?"Baik":x.grade==="istimewa"?"Istimewa":(x.grade||"Belum dinilai");
