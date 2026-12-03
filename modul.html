@@ -282,8 +282,8 @@ const moduleGuidance={
  skk:"Catat TKK yang dicapai peserta beserta tingkat Purwa, Madya, atau Utama.",
  sertifikat:"Periksa kelayakan terlebih dahulu. Sertifikat hanya diterbitkan melalui proses server setelah persyaratan terpenuhi.",
  laporan:"Lihat rekap data peserta, penilaian SKU, SKK/TKK, dan sertifikat.",
- pengumuman:"Kelola informasi yang akan ditampilkan pada bagian Kabar Terbaru di Beranda publik. Hanya Admin Utama yang dapat mengelolanya.",
- apresiasi:"Kelola apresiasi manual untuk prestasi di luar sertifikat. Hanya Admin Utama yang dapat mengelolanya.",
+ pengumuman:"Kelola informasi yang akan ditampilkan pada bagian Kabar Terbaru di Beranda publik. Admin dan Admin Utama dapat mengelolanya.",
+ apresiasi:"Kelola apresiasi manual untuk prestasi di luar sertifikat. Admin dan Admin Utama dapat mengelolanya.",
  panduan:"Gunakan alur dari Data Peserta, lanjutkan penilaian kecakapan, lalu terbitkan sertifikat.",
  pengaturan:"Pengaturan sistem hanya dapat diakses oleh Admin Utama."
 };
@@ -1194,7 +1194,7 @@ async function init(){
  if(kind==="sku")initSkuForm();
  if(kind==="skk")initSkkForm();
  if(kind==="sertifikat")initCertificateForm();
- if(["pengaturan","pengumuman","apresiasi"].includes(kind)&&profile.role!=="admin_utama"){alert("Akses hanya untuk Admin Utama.");location.replace("dashboard.html");return;}
+ if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Pengaturan Sistem hanya dapat diakses oleh Admin Utama.");location.replace("dashboard.html");return;}\n if(["pengumuman","apresiasi"].includes(kind)&&!["admin","admin_utama"].includes(profile.role)){alert("Akses hanya untuk Admin dan Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
 await init();
