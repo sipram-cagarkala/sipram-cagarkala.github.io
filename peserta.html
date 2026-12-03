@@ -78,7 +78,13 @@
     </div>
     <div id="pesan" class="pesan" role="alert" aria-live="polite"></div>
     <div class="toolbar">
-      <input id="cari" type="search" placeholder="Cari nama atau NTA peserta..." aria-label="Cari peserta">
+      <input id="cari" type="search" placeholder="Cari nama, NTA, gudep, kelas, angkatan..." aria-label="Cari peserta">
+      <select id="filterAmbalan" aria-label="Saring berdasarkan ambalan" style="padding:11px 12px;border:1px solid #d8d1c1;border-radius:6px;background:white;font:inherit;color:var(--teks)">
+        <option value="">Semua Ambalan</option><option value="putra">Putra</option><option value="putri">Putri</option>
+      </select>
+      <select id="filterStatus" aria-label="Saring berdasarkan status" style="padding:11px 12px;border:1px solid #d8d1c1;border-radius:6px;background:white;font:inherit;color:var(--teks)">
+        <option value="">Semua Status</option><option value="aktif">Aktif</option><option value="tidak_aktif">Tidak Aktif</option>
+      </select>
       <button class="btn secondary" id="muatUlang" type="button">Muat Ulang</button>
       <button class="btn" id="tambahBaru" type="button">＋ Tambah Peserta</button>
     </div>
@@ -143,7 +149,15 @@ function hideForm(){$("formPanel").hidden=true;editingId=null;$("formPeserta").r
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function draw(){
  const q=$("cari").value.trim().toLowerCase();
- const rows=records.filter(r=>[r.nta,r.full_name,r.ambalan].some(v=>String(v??"").toLowerCase().includes(q)));
+ const ambalanFilter=$("filterAmbalan").value;
+ const statusFilter=$("filterStatus").value;
+ const rows=records.filter(r=>{
+  const searchable=[r.nta,r.full_name,r.birthplace,r.birth_date,r.ambalan,r.gudep,r.cohort_year,r.class_no,r.status]
+   .some(v=>String(v??"").toLowerCase().includes(q));
+  const ambalanMatch=!ambalanFilter||String(r.ambalan||"").toLowerCase()===ambalanFilter;
+  const statusMatch=!statusFilter||String(r.status||"").toLowerCase()===statusFilter;
+  return searchable&&ambalanMatch&&statusMatch;
+ });
  $("totalPeserta").textContent=records.length;
  $("aktifPeserta").textContent=records.filter(r=>r.status==="aktif").length;
  const putra=records.filter(r=>String(r.ambalan||"").toLowerCase()==="putra").length;
@@ -173,6 +187,8 @@ $("tambahBaru").addEventListener("click",()=>{clearMessage();showForm();});
 $("batal").addEventListener("click",hideForm);
 $("muatUlang").addEventListener("click",load);
 $("cari").addEventListener("input",draw);
+$("filterAmbalan").addEventListener("change",draw);
+$("filterStatus").addEventListener("change",draw);
 $("daftar").addEventListener("click",async e=>{
  const edit=e.target.closest(".edit"),del=e.target.closest(".hapus");
  if(edit){const row=records.find(r=>String(r.id)===edit.dataset.id);if(row)showForm(row);}
