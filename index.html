@@ -200,7 +200,8 @@
         <a href="#kegiatan">Kegiatan</a>
         <a href="#kabar">Kabar Terbaru</a>
         <a href="#sertifikat">Cari Sertifikat</a>
-        <a href="login.html" class="login-link">Login Petugas</a>
+        <a href="login.html" class="login-link" id="publicLoginLink">Login Petugas</a>
+        <a href="dashboard.html" id="dashboardReturnLink" hidden>Dashboard</a>
       </div>
 
     </div>
@@ -403,6 +404,18 @@
       "https://bunviawngtztqzokumhw.supabase.co",
       "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb"
     );
+    const publicLoginLink = document.getElementById("publicLoginLink");
+    const dashboardReturnLink = document.getElementById("dashboardReturnLink");
+
+    async function updatePublicNavigation() {
+      const { data: { session } } = await publicSupabase.auth.getSession();
+      const isLoggedIn = Boolean(session);
+      if (publicLoginLink) publicLoginLink.hidden = isLoggedIn;
+      if (dashboardReturnLink) dashboardReturnLink.hidden = !isLoggedIn;
+    }
+
+    updatePublicNavigation();
+    publicSupabase.auth.onAuthStateChange(() => updatePublicNavigation());
     const publicForm = document.getElementById("publicCertificateForm");
     const publicNta = document.getElementById("publicCertificateNta");
     const publicSearch = document.getElementById("publicCertificateSearch");
