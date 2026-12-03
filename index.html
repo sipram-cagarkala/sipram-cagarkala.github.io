@@ -252,7 +252,7 @@
       </div>
 
       <div class="appreciation-intro">
-        <p>Ucapan selamat dan penghargaan bagi anggota yang telah memperoleh sertifikat kecakapan. Apresiasi diperbarui otomatis setiap kali sertifikat diterbitkan.</p>
+        <p>Ucapan selamat dan penghargaan bagi anggota Pramuka atas pencapaian kecakapan maupun prestasi lainnya. Apresiasi dapat diperbarui otomatis melalui penerbitan sertifikat atau dipublikasikan oleh Admin.</p>
       </div>
       <div id="publicAppreciations" class="appreciation-list" aria-live="polite">
         <div class="appreciation-empty">Memuat apresiasi anggota...</div>
@@ -460,46 +460,50 @@
       const container = document.getElementById("publicAppreciations");
       if (!container) return;
       try {
-        const { data, error } = await publicSupabase
-          .from("member_appreciations")
-          .select("id,participant_name,ambalan,achievement,issued_at")
-          .eq("is_published", true)
-          .order("issued_at", { ascending: false })
-          .limit(8);
-        if (error) throw error;
+        const [certResult, manualResult] = await Promise.all([
+          publicSupabase.from("member_appreciations")
+            .select("id,participant_name,ambalan,achievement,issued_at")
+            .eq("is_published", true).order("issued_at", {ascending:false}).limit(20),
+          publicSupabase.from("manual_appreciations")
+            .select("id,title,participant_name,ambalan,achievement,description,achieved_at,created_at")
+            .eq("is_published", true).order("achieved_at", {ascending:false}).limit(20)
+        ]);
+        if (certResult.error) throw certResult.error;
+        if (manualResult.error) throw manualResult.error;
+        const certificates = (certResult.data || []).map(x => ({...x, source:"certificate", date:x.issued_at}));
+        const manual = (manualResult.data || []).map(x => ({...x, source:"manual", date:x.achieved_at || x.created_at}));
+        const items = [...certificates, ...manual].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,8);
         container.replaceChildren();
-        if (!data || data.length === 0) {
+        if (!items.length) {
           const empty = document.createElement("div");
           empty.className = "appreciation-empty";
-          empty.textContent = "Belum ada sertifikat yang diterbitkan. Apresiasi anggota akan tampil otomatis di sini.";
+          empty.textContent = "Belum ada apresiasi yang dipublikasikan.";
           container.append(empty);
           return;
         }
-        data.forEach(item => {
+        items.forEach(item => {
           const card = document.createElement("article");
           card.className = "appreciation-card";
           const ribbon = document.createElement("span");
           ribbon.className = "appreciation-ribbon";
-          ribbon.textContent = "SELAMAT & APRESIASI";
+          ribbon.textContent = item.source === "certificate" ? "SELAMAT & APRESIASI · SERTIFIKAT" : "PRESTASI & PENGHARGAAN";
           const name = document.createElement("h3");
-          name.textContent = item.participant_name || "Anggota Pramuka";
+          name.textContent = item.participant_name || item.title || "Anggota Pramuka";
           const achievement = document.createElement("p");
           achievement.className = "appreciation-achievement";
-          achievement.textContent = item.achievement || "Sertifikat Kepramukaan";
+          achievement.textContent = item.source === "certificate" ? (item.achievement || "Sertifikat Kepramukaan") : (item.achievement || item.title || "Prestasi Anggota");
           const detail = document.createElement("p");
           detail.className = "appreciation-detail";
-          detail.textContent = item.ambalan ? "Ambalan " + item.ambalan : "Anggota Gerakan Pramuka";
+          const rawAmbalan = String(item.ambalan || "");
+          const normalized = /putri|cempaka/i.test(rawAmbalan) ? "Cempaka Larang" : (/putra|sanca/i.test(rawAmbalan) ? "Sanca Rangga Nurgaha" : rawAmbalan);
+          detail.textContent = [normalized ? "Ambalan " + normalized : "Anggota Gerakan Pramuka", item.source === "manual" ? item.description : ""].filter(Boolean).join(" · ");
           const date = document.createElement("time");
           date.className = "appreciation-date";
-          if (item.issued_at && !Number.isNaN(new Date(item.issued_at).getTime())) {
-            date.dateTime = new Date(item.issued_at).toISOString();
-            date.textContent = "Diterbitkan " + new Date(item.issued_at).toLocaleDateString("id-ID", {
-              day: "2-digit", month: "long", year: "numeric"
-            });
-          } else {
-            date.textContent = "Pencapaian tercatat di SI PRAM";
-          }
-          card.append(ribbon, name, achievement, detail, date);
+          if (item.date && !Number.isNaN(new Date(item.date).getTime())) {
+            date.dateTime = new Date(item.date).toISOString();
+            date.textContent = (item.source === "certificate" ? "Diterbitkan " : "Prestasi diraih ") + new Date(item.date).toLocaleDateString("id-ID", {day:"2-digit",month:"long",year:"numeric"});
+          } else date.textContent = "Pencapaian tercatat di SI PRAM";
+          card.append(ribbon,name,achievement,detail,date);
           container.append(card);
         });
       } catch (error) {
