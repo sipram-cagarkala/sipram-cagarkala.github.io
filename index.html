@@ -41,6 +41,17 @@
 .announcement-card h3{margin:0 0 10px;color:#17243a;font-size:18px;line-height:1.4}
 .announcement-card p{margin:0;color:#526078;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}.announcement-card .announcement-excerpt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.announcement-readmore{display:inline-flex;margin-top:16px;padding:9px 13px;border-radius:8px;background:#17243a;color:#fff;text-decoration:none;font-size:13px;font-weight:800}.announcement-readmore:hover{background:#28513a}
 .announcement-empty{grid-column:1/-1;text-align:center;padding:24px;background:#f5f6f8;border-radius:10px;color:#5e6a7d}
+.appreciation-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#526078;line-height:1.7}
+.appreciation-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:1100px;margin:0 auto}
+.appreciation-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff,#f8f5eb);border:1px solid #e5dcc6;border-radius:14px;padding:24px;text-align:left;box-shadow:0 5px 18px rgba(23,36,58,.05)}
+.appreciation-card:before{content:"⚜";position:absolute;right:16px;top:10px;color:#b18a3d;font-size:34px;opacity:.2}
+.appreciation-ribbon{display:inline-block;padding:5px 10px;border-radius:20px;background:#edf3e9;color:#28513a;font-size:11px;font-weight:800;letter-spacing:.4px}
+.appreciation-card h3{margin:14px 0 5px;color:#17243a;font-size:19px;line-height:1.35}
+.appreciation-achievement{margin:0 0 10px;color:#8a6424;font-weight:800}
+.appreciation-detail{margin:0;color:#647187;font-size:13px;line-height:1.6}
+.appreciation-date{display:block;margin-top:14px;color:#68758a;font-size:12px}
+.appreciation-empty{grid-column:1/-1;padding:24px;background:#f5f6f8;border-radius:10px;color:#5e6a7d;text-align:center}
+
 .skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:11px 16px;border-radius:8px;background:#fff;color:#17243a;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.18)}
 .skip-link:focus{top:12px;outline:3px solid #b18a3d;outline-offset:3px}
 :where(a,button,input):focus-visible{outline:3px solid #b18a3d;outline-offset:3px}
@@ -240,15 +251,11 @@
         </p>
       </div>
 
-      <div class="info-panel">
-        <h3>Setiap Pencapaian Layak Diapresiasi</h3>
-        <p>
-          Perjalanan dalam kepramukaan merupakan proses belajar,
-          berlatih, dan mengembangkan diri. Setiap usaha dan
-          pencapaian anggota menjadi bagian dari perjalanan
-          untuk menjadi pribadi yang lebih baik.
-        </p>
-        <span class="status">RUANG APRESIASI</span>
+      <div class="appreciation-intro">
+        <p>Ucapan selamat dan penghargaan bagi anggota yang telah memperoleh sertifikat kecakapan. Apresiasi diperbarui otomatis setiap kali sertifikat diterbitkan.</p>
+      </div>
+      <div id="publicAppreciations" class="appreciation-list" aria-live="polite">
+        <div class="appreciation-empty">Memuat apresiasi anggota...</div>
       </div>
 
     </section>
@@ -449,6 +456,62 @@
     const publicMessage = document.getElementById("publicCertificateMessage");
     const publicResult = document.getElementById("publicCertificateResult");
 
+    async function loadPublicAppreciations() {
+      const container = document.getElementById("publicAppreciations");
+      if (!container) return;
+      try {
+        const { data, error } = await publicSupabase
+          .from("member_appreciations")
+          .select("id,participant_name,ambalan,achievement,issued_at")
+          .eq("is_published", true)
+          .order("issued_at", { ascending: false })
+          .limit(8);
+        if (error) throw error;
+        container.replaceChildren();
+        if (!data || data.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "appreciation-empty";
+          empty.textContent = "Belum ada sertifikat yang diterbitkan. Apresiasi anggota akan tampil otomatis di sini.";
+          container.append(empty);
+          return;
+        }
+        data.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "appreciation-card";
+          const ribbon = document.createElement("span");
+          ribbon.className = "appreciation-ribbon";
+          ribbon.textContent = "SELAMAT & APRESIASI";
+          const name = document.createElement("h3");
+          name.textContent = item.participant_name || "Anggota Pramuka";
+          const achievement = document.createElement("p");
+          achievement.className = "appreciation-achievement";
+          achievement.textContent = item.achievement || "Sertifikat Kepramukaan";
+          const detail = document.createElement("p");
+          detail.className = "appreciation-detail";
+          detail.textContent = item.ambalan ? "Ambalan " + item.ambalan : "Anggota Gerakan Pramuka";
+          const date = document.createElement("time");
+          date.className = "appreciation-date";
+          if (item.issued_at && !Number.isNaN(new Date(item.issued_at).getTime())) {
+            date.dateTime = new Date(item.issued_at).toISOString();
+            date.textContent = "Diterbitkan " + new Date(item.issued_at).toLocaleDateString("id-ID", {
+              day: "2-digit", month: "long", year: "numeric"
+            });
+          } else {
+            date.textContent = "Pencapaian tercatat di SI PRAM";
+          }
+          card.append(ribbon, name, achievement, detail, date);
+          container.append(card);
+        });
+      } catch (error) {
+        container.replaceChildren();
+        const message = document.createElement("div");
+        message.className = "appreciation-empty";
+        message.textContent = "Informasi apresiasi belum dapat dimuat. Silakan kunjungi kembali beberapa saat lagi.";
+        container.append(message);
+        console.warn("Apresiasi anggota tidak dapat dimuat:", error);
+      }
+    }
+
     async function loadPublicAnnouncements() {
       const container = document.getElementById("publicAnnouncements");
       if (!container) return;
@@ -511,6 +574,7 @@
     }
 
     loadPublicAnnouncements();
+    loadPublicAppreciations();
 
     publicForm.addEventListener("submit", async (event) => {
       event.preventDefault();
