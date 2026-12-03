@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17243A">
+  <meta name="description" content="Baca informasi dan pengumuman terbaru SI PRAM SMAN 1 Rancah.">
+  <meta name="robots" content="index,follow">
+  <title>Kabar Terbaru | SI PRAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    .news-page{min-height:65vh;padding:54px 20px 76px;background:#f6f5f0}
+    .news-wrap{max-width:850px;margin:0 auto}
+    .news-back{display:inline-flex;margin-bottom:22px;color:#28513a;font-weight:800;text-decoration:none}
+    .news-article{background:#fff;border:1px solid #e2dfd5;border-radius:16px;padding:clamp(22px,5vw,48px);box-shadow:0 8px 28px rgba(23,36,58,.06)}
+    .news-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#68758a;font-size:13px;margin-bottom:18px}
+    .news-category{padding:6px 11px;border-radius:20px;background:#edf3e9;color:#28513a;font-weight:800}
+    .news-article h2{margin:0 0 24px;color:#17243a;font-family:"Playfair Display",Georgia,serif;font-size:clamp(27px,5vw,42px);line-height:1.2}
+    .news-content{color:#39465a;font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+    .news-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px;padding-top:22px;border-top:1px solid #e8e5dc}
+    .news-actions button,.news-actions a{border:0;border-radius:8px;padding:11px 16px;background:#17243a;color:#fff;text-decoration:none;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+    .news-actions .secondary{background:#edf0f4;color:#24344d}
+    .news-state{padding:26px;border-radius:12px;background:#fff;color:#526078;text-align:center;line-height:1.7}
+    @media(max-width:560px){.news-page{padding:32px 14px 52px}.news-article{border-radius:12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div>
+      <div class="logo-ambalan">
+        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra Sanca Rangga Nurgaha">
+        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri Cempaka Larang">
+      </div>
+    </div>
+  </header>
+  <main class="news-page">
+    <div class="news-wrap">
+      <a class="news-back" href="index.html#kabar">← Kembali ke Kabar Terbaru</a>
+      <div id="newsState" class="news-state" role="status" aria-live="polite">Memuat informasi...</div>
+      <article id="newsArticle" class="news-article" hidden>
+        <div class="news-meta"><span id="newsCategory" class="news-category">Informasi</span><time id="newsDate"></time></div>
+        <h2 id="newsTitle"></h2>
+        <div id="newsContent" class="news-content"></div>
+        <div class="news-actions">
+          <button id="shareNews" type="button">Bagikan informasi</button>
+          <a class="secondary" href="index.html#kabar">Kabar lainnya</a>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer><div class="footer-inner"><div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka SMAN 1 Rancah.</p></div></div></footer>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const supabase = createClient(
+      "https://bunviawngtztqzokumhw.supabase.co",
+      "sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb"
+    );
+    const state = document.getElementById("newsState");
+    const article = document.getElementById("newsArticle");
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+    let shareTitle = "Kabar Terbaru SI PRAM";
+
+    function showState(message) {
+      state.hidden = false;
+      state.textContent = message;
+      article.hidden = true;
+    }
+
+    async function loadNews() {
+      if (!id) {
+        showState("Tautan informasi tidak lengkap. Silakan kembali ke halaman utama SI PRAM.");
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from("announcements")
+          .select("id,title,content,category,published_at,created_at")
+          .eq("id", id)
+          .eq("is_published", true)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          showState("Informasi tidak ditemukan atau sudah tidak dipublikasikan.");
+          return;
+        }
+        shareTitle = data.title || shareTitle;
+        document.title = shareTitle + " | SI PRAM";
+        document.getElementById("newsCategory").textContent = data.category || "Informasi";
+        document.getElementById("newsTitle").textContent = data.title || "Kabar Terbaru";
+        document.getElementById("newsContent").textContent = data.content || "";
+        const date = data.published_at || data.created_at;
+        const time = document.getElementById("newsDate");
+        if (date && !Number.isNaN(new Date(date).getTime())) {
+          time.dateTime = new Date(date).toISOString();
+          time.textContent = new Date(date).toLocaleDateString("id-ID", {day:"2-digit",month:"long",year:"numeric"});
+        } else {
+          time.textContent = "Tanggal tidak tersedia";
+        }
+        state.hidden = true;
+        article.hidden = false;
+      } catch (error) {
+        showState("Informasi belum dapat dimuat. Silakan coba kembali beberapa saat lagi.");
+        console.warn("Detail kabar tidak dapat dimuat:", error);
+      }
+    }
+
+    document.getElementById("shareNews").addEventListener("click", async () => {
+      const shareData = {title: shareTitle, text: "Baca informasi dari SI PRAM", url: location.href};
+      const button = document.getElementById("shareNews");
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(location.href);
+          button.textContent = "Tautan berhasil disalin";
+        } else {
+          button.textContent = "Salin tautan dari bilah alamat";
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") button.textContent = "Tautan siap dibagikan dari bilah alamat";
+      }
+    });
+
+    loadNews();
+  </script>
+</body>
+</html>
