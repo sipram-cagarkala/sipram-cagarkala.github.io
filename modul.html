@@ -955,6 +955,7 @@ async function loadManualAppreciations(){
   const title=document.createElement("h4");title.textContent=item.title;title.style.margin="9px 0 5px";
   const meta=document.createElement("p");meta.className="sub";meta.textContent=(item.participant_name||"Anggota")+" · "+(item.ambalan||"Ambalan tidak dicantumkan")+" · "+new Date(item.achieved_at+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const desc=document.createElement("p");desc.textContent=item.description||"";desc.style.whiteSpace="pre-line";
+  const image=item.image_url?document.createElement("img"):null;if(image){image.src=item.image_url;image.alt="Gambar "+item.title;image.loading="lazy";image.style.cssText="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin:12px 0";}
   const actions=document.createElement("div");actions.className="toolbar";
   const edit=document.createElement("button");edit.type="button";edit.className="btn light";edit.textContent="Sunting";
   edit.addEventListener("click",()=>{appreciationEditId=item.id;$("appreciationName").value=item.participant_name||"";$("appreciationTitle").value=item.title||"";$("appreciationAmbalan").value=item.ambalan||"";$("appreciationDate").value=item.achieved_at||"";$("appreciationDescription").value=item.description||"";$("appreciationPublished").checked=!!item.is_published;$("appreciationFormTitle").textContent="Sunting Apresiasi";save.textContent="Simpan Perubahan";cancel.hidden=false;message.textContent="Mode penyuntingan aktif.";form.scrollIntoView({behavior:"smooth",block:"start"});});
@@ -981,31 +982,33 @@ async function loadAnnouncements(){
   '<label>Judul informasi<input id="announcementTitle" maxlength="180" required minlength="5" placeholder="Contoh: Pengumuman Latihan Rutin"></label>'+
   '<label>Kategori<select id="announcementCategory"><option>Informasi</option><option>Kegiatan</option><option>Pengumuman</option><option>Prestasi</option></select></label>'+
   '</div><label style="display:block;margin:12px 0">Isi informasi<textarea id="announcementContent" rows="6" maxlength="10000" minlength="10" required placeholder="Tuliskan informasi yang akan dibaca anggota dan pengunjung..."></textarea></label>'+
+  '<div class="panel" style="padding:14px;margin:12px 0;background:#f8fafc"><label for="announcementImage"><strong>Gambar pendukung (opsional)</strong></label><input id="announcementImage" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;margin:8px 0"><small>Format JPG, PNG, atau WebP. Ukuran maksimal 1 MB. Gambar tidak wajib diunggah. Gunakan gambar yang sudah diperkecil agar halaman tetap cepat dibuka.</small><div id="announcementImagePreview" style="margin-top:10px"></div><label id="announcementRemoveImageWrap" style="display:none;gap:8px;align-items:center;margin-top:10px"><input id="announcementRemoveImage" type="checkbox"> Hapus gambar yang sudah terpasang</label></div>'+
   '<label style="display:flex;gap:9px;align-items:center;margin:12px 0"><input id="announcementPublished" type="checkbox"> Publikasikan di Beranda sekarang</label>'+
   '<div class="toolbar"><button class="btn" id="announcementSave" type="submit">Simpan Informasi</button><button class="btn light" id="announcementCancel" type="button" hidden>Batalkan Edit</button></div>'+
   '<div id="announcementFormMessage" class="notice" role="status" aria-live="polite"></div></form></section>'+
   '<section class="panel"><h3>Daftar Kabar Terbaru</h3><p class="sub">Maksimal 100 informasi terbaru ditampilkan di sini. Status Draf tidak terlihat oleh pengunjung.</p><div id="announcementList"></div></section>';
  const form=$("announcementForm"),save=$("announcementSave"),cancel=$("announcementCancel"),message=$("announcementFormMessage");
- const resetForm=()=>{announcementEditId=null;form.reset();$("announcementFormTitle").textContent="Tulis Kabar Terbaru";save.textContent="Simpan Informasi";cancel.hidden=true;message.textContent="";};
+ let currentAnnouncementImage=null;
+ const imageInput=$("announcementImage"),imagePreview=$("announcementImagePreview"),removeImageWrap=$("announcementRemoveImageWrap");
+ const renderAnnouncementImage=(url)=>{imagePreview.replaceChildren();if(url){const img=document.createElement("img");img.src=url;img.alt="Pratinjau gambar pengumuman";img.loading="lazy";img.style.cssText="display:block;max-width:100%;max-height:220px;border-radius:10px;object-fit:contain";imagePreview.append(img);removeImageWrap.style.display="flex";}else removeImageWrap.style.display="none";};
+ imageInput.addEventListener("change",()=>{const file=imageInput.files[0];if(!file){renderAnnouncementImage(currentAnnouncementImage);return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){imageInput.value="";message.className="notice error";message.textContent="Format gambar harus JPG, PNG, atau WebP.";return;}if(file.size>1024*1024){imageInput.value="";message.className="notice error";message.textContent="Ukuran gambar melebihi 1 MB. Perkecil gambar terlebih dahulu.";return;}renderAnnouncementImage(URL.createObjectURL(file));});
+ const resetForm=()=>{announcementEditId=null;currentAnnouncementImage=null;form.reset();renderAnnouncementImage(null);$("announcementFormTitle").textContent="Tulis Kabar Terbaru";save.textContent="Simpan Informasi";cancel.hidden=true;message.textContent="";};
  cancel.addEventListener("click",resetForm);
  form.addEventListener("submit",async event=>{
   event.preventDefault();
   save.disabled=true;save.textContent="Menyimpan...";
   message.className="notice";message.textContent="Menyimpan informasi...";
   const published=$("announcementPublished").checked;
-  const payload={
-   title:$("announcementTitle").value.trim(),
-   category:$("announcementCategory").value,
-   content:$("announcementContent").value.trim(),
-   is_published:published,
-   published_at:published?(data.find(x=>x.id===announcementEditId)?.published_at||new Date().toISOString()):null
-  };
+  const payload={title:$("announcementTitle").value.trim(),category:$("announcementCategory").value,content:$("announcementContent").value.trim(),is_published:published,published_at:published?(data.find(x=>x.id===announcementEditId)?.published_at||new Date().toISOString()):null};
+  const previousImage=data.find(x=>x.id===announcementEditId)?.image_url||null;
   if(!announcementEditId)payload.created_by=activeProfile.userId;
   try{
-   const result=announcementEditId
-    ?await supabase.from("announcements").update(payload).eq("id",announcementEditId)
-    :await supabase.from("announcements").insert(payload);
+   const selectedImage=imageInput.files[0];
+   if(selectedImage){if(selectedImage.size>1024*1024)throw new Error("Ukuran gambar maksimal 1 MB.");const extension=selectedImage.type==="image/png"?"png":selectedImage.type==="image/webp"?"webp":"jpg";const path=activeProfile.userId+"/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;const upload=await supabase.storage.from("pengumuman").upload(path,selectedImage,{contentType:selectedImage.type,upsert:false,cacheControl:"31536000"});if(upload.error)throw upload.error;payload.image_url=supabase.storage.from("pengumuman").getPublicUrl(path).data.publicUrl;}
+   else if($("announcementRemoveImage").checked)payload.image_url=null;else if(previousImage)payload.image_url=previousImage;
+   const result=announcementEditId?await supabase.from("announcements").update(payload).eq("id",announcementEditId):await supabase.from("announcements").insert(payload);
    if(result.error)throw result.error;
+   if(previousImage&&(selectedImage||$("announcementRemoveImage").checked)){const marker="/storage/v1/object/public/pengumuman/";const oldPath=previousImage.includes(marker)?decodeURIComponent(previousImage.split(marker)[1].split("?")[0]):null;if(oldPath)await supabase.storage.from("pengumuman").remove([oldPath]);}
    message.className="notice";message.textContent=published?"Informasi berhasil disimpan dan dipublikasikan.":"Informasi berhasil disimpan sebagai draf.";
    announcementEditId=null;
    await loadAnnouncements();
@@ -1029,6 +1032,7 @@ async function loadAnnouncements(){
    $("announcementCategory").value=item.category||"Informasi";
    $("announcementContent").value=item.content;
    $("announcementPublished").checked=!!item.is_published;
+   currentAnnouncementImage=item.image_url||null;imageInput.value="";$("announcementRemoveImage").checked=false;renderAnnouncementImage(currentAnnouncementImage);
    $("announcementFormTitle").textContent="Sunting Kabar Terbaru";
    save.textContent="Simpan Perubahan";cancel.hidden=false;
    message.textContent="Mode penyuntingan aktif.";
@@ -1050,7 +1054,7 @@ async function loadAnnouncements(){
    if(result.error){$("pesan").className="notice error";$("pesan").textContent="Penghapusan gagal: "+result.error.message;remove.disabled=false;return;}
    await loadAnnouncements();
   });
-  actions.append(edit,toggle,remove);article.append(status,title,meta,content,actions);list.append(article);
+  actions.append(edit,toggle,remove);article.append(status,title,meta);if(image)article.append(image);article.append(content,actions);list.append(article);
  });
  $("pesan").textContent="Pengelolaan kabar terbaru siap. "+data.length+" informasi ditemukan.";
 }
