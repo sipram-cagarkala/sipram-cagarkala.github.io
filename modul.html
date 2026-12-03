@@ -835,7 +835,7 @@ async function loadCertificates(){
  if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
  if(ir.error)throw new Error("Butir penilaian SKU: "+ir.error.message);
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
- participantOptions=pr.data||[];
+ participantArchiveLookup=pr.data||[];\n participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
  certificateRows=cr.data||[];
  certificateData={assessments:ar.data||[],items:ir.data||[],skk:sr.data||[]};
  const eligibleSku=participantOptions.filter(p=>
@@ -877,7 +877,7 @@ function renderCertificateList(){
  table.innerHTML='<thead><tr><th>No.</th><th>Nomor Sertifikat</th><th>Jenis</th><th>Peserta</th><th>Tanggal Terbit</th><th>Status</th><th>Rincian</th></tr></thead><tbody></tbody>';
  const body=table.querySelector("tbody");
  filtered.forEach((cert,i)=>{
-  const p=participantOptions.find(x=>x.id===cert.participant_id)||{};
+  const p=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
   const type=cert.type==="sku_bantara"?"SKU Bantara":cert.type==="sku_laksana"?"SKU Laksana":"SKK";
   const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"—";
   const tr=document.createElement("tr");
