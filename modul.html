@@ -167,6 +167,130 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .level-pill.madya{background:#f7efd8;color:#78591d}
 .level-pill.utama{background:#e8e6f5;color:#51447d}
 @media(max-width:600px){.metric strong{font-size:21px}.sku-grid{grid-template-columns:1fr}.sku-grade{min-width:110px}}
+
+/* PENATAAN FINAL SERTIFIKAT F4 — DUA HALAMAN */
+.certificate-sheet{
+ box-sizing:border-box;
+ width:min(100%,21.5cm);
+ max-width:21.5cm;
+ height:auto;
+ min-height:33cm;
+ aspect-ratio:21.5/33;
+ margin:24px auto;
+ padding:1.25cm 1.45cm;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+}
+.certificate-logos{
+ display:flex;
+ width:100%;
+ height:1.8cm;
+ margin:0 auto 3px;
+ justify-content:center;
+ align-items:center;
+}
+.certificate-logos img.logo-kitri{
+ display:block;
+ width:1.65cm;
+ height:1.65cm;
+ max-width:100%;
+ object-fit:contain;
+}
+.certificate-org{font-size:21px;line-height:1.2;margin:2px 0 0}
+.certificate-motto{font-size:11px;line-height:1.35;margin:4px 0 13px}
+.certificate-heading{font-size:38px;line-height:1.1;margin:10px 0 0}
+.certificate-stars{font-size:21px;line-height:1.2}
+.certificate-number{font-size:13px;line-height:1.4}
+.certificate-given{margin-top:38px;font-size:15px}
+.certificate-name{font-size:29px;line-height:1.2;margin:8px 0 5px;overflow-wrap:anywhere}
+.certificate-name-rule{margin-bottom:17px}
+.certificate-person-meta{font-size:13px;line-height:1.45;margin:0 5%}
+.certificate-person-meta>div{grid-template-columns:165px 12px minmax(0,1fr);gap:3px}
+.certificate-description{font-size:14px;line-height:1.45;margin:35px 3% 0}
+.certificate-bottom{margin:36px 5% 0;justify-content:center}
+.certificate-sign{width:54%;font-size:12px;line-height:1.45}
+.certificate-signline{margin-top:34px}
+.certificate-qr{margin-top:12px;font-size:10px;line-height:1.35}
+.certificate-qr img{width:1.65cm;height:1.65cm}
+.certificate-footer{font-size:10px;margin:16px 0 0;line-height:1.35}
+.certificate-bottomline{flex:none}
+.certificate-sheet-back{padding-top:1.25cm}
+.certificate-recap-title{font-size:25px;line-height:1.2;margin:12px 0 5px}
+.certificate-recap-sub{font-size:12px;line-height:1.4;margin:0 0 16px}
+.certificate-section-title{font-size:12px;line-height:1.3;padding:8px 11px;margin:12px 0 6px}
+.certificate-table{font-size:9px;line-height:1.22;table-layout:fixed}
+.certificate-table th,.certificate-table td{padding:4px 5px;overflow-wrap:anywhere;word-break:normal}
+.certificate-recap-sign{margin:14px auto 0;font-size:11px;line-height:1.35}
+.certificate-recap-sign .certificate-signline{margin-top:28px}
+@media screen and (max-width:700px){
+ .certificate-sheet{aspect-ratio:auto;min-height:0;height:auto;padding:34px 23px}
+ .certificate-person-meta>div{grid-template-columns:120px 10px minmax(0,1fr)}
+ .certificate-description{margin-top:28px}
+ .certificate-bottom{margin-top:28px}
+}
+@media print{
+ @page{size:21.5cm 33cm;margin:0}
+ html,body{width:21.5cm!important;margin:0!important;padding:0!important}
+ body *{visibility:hidden!important}
+ #certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}
+ #certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:21.5cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ #certificateDetailPanel .no-print,#certificateDetailPanel .cert-detail-head{display:none!important}
+ #certificateDetailPanel .certificate-sheet{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+  width:21.5cm!important;
+  height:33cm!important;
+  min-height:33cm!important;
+  max-width:none!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  padding:1.15cm 1.35cm!important;
+  border:7px double #72502a!important;
+  outline:1.5px solid #b18a3d!important;
+  outline-offset:-13px!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+  page-break-after:always!important;
+  break-after:page!important;
+ }
+ #certificateDetailPanel .certificate-sheet:last-child{page-break-after:auto!important;break-after:auto!important}
+ #certificateDetailPanel .certificate-sheet:before{inset:15px!important}
+ #certificateDetailPanel .certificate-logos{height:1.65cm!important;margin-bottom:2px!important}
+ #certificateDetailPanel .certificate-logos img.logo-kitri{width:1.5cm!important;height:1.5cm!important}
+ #certificateDetailPanel .certificate-org{font-size:18pt!important}
+ #certificateDetailPanel .certificate-motto{font-size:8.5pt!important;margin:3px 0 9px!important}
+ #certificateDetailPanel .certificate-heading{font-size:29pt!important;margin-top:7px!important}
+ #certificateDetailPanel .certificate-stars{font-size:16pt!important}
+ #certificateDetailPanel .certificate-number{font-size:10pt!important}
+ #certificateDetailPanel .certificate-given{margin-top:25px!important;font-size:11pt!important}
+ #certificateDetailPanel .certificate-name{font-size:23pt!important;margin:6px 0 4px!important}
+ #certificateDetailPanel .certificate-name-rule{margin-bottom:12px!important}
+ #certificateDetailPanel .certificate-person-meta{font-size:9.5pt!important;line-height:1.35!important}
+ #certificateDetailPanel .certificate-person-meta>div{grid-template-columns:4.2cm 0.3cm minmax(0,1fr)!important}
+ #certificateDetailPanel .certificate-description{font-size:10pt!important;line-height:1.35!important;margin:25px 3% 0!important}
+ #certificateDetailPanel .certificate-bottom{margin:25px 4% 0!important}
+ #certificateDetailPanel .certificate-sign{font-size:9pt!important}
+ #certificateDetailPanel .certificate-signline{margin-top:25px!important}
+ #certificateDetailPanel .certificate-qr{margin-top:9px!important;font-size:7.5pt!important}
+ #certificateDetailPanel .certificate-qr img{width:1.35cm!important;height:1.35cm!important}
+ #certificateDetailPanel .certificate-footer{font-size:8pt!important;margin-top:11px!important}
+ #certificateDetailPanel .certificate-sheet-back{padding-top:1.1cm!important}
+ #certificateDetailPanel .certificate-recap-title{font-size:19pt!important;margin:8px 0 4px!important}
+ #certificateDetailPanel .certificate-recap-sub{font-size:9pt!important;margin-bottom:10px!important}
+ #certificateDetailPanel .certificate-section-title{font-size:8.5pt!important;padding:5px 8px!important;margin:8px 0 4px!important}
+ #certificateDetailPanel .certificate-table{font-size:7.2pt!important;line-height:1.12!important;table-layout:fixed!important}
+ #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{padding:2.5px 3.5px!important;overflow-wrap:anywhere!important}
+ #certificateDetailPanel .certificate-sheet-back>div[style*="font-size:13px"]{font-size:8pt!important;line-height:1.3!important;margin:8px 0 12px!important}
+ #certificateDetailPanel .certificate-recap-sign{font-size:8.5pt!important;margin-top:10px!important;line-height:1.25!important}
+ #certificateDetailPanel .certificate-recap-sign .certificate-signline{margin-top:20px!important}
+ #certificateDetailPanel .certificate-watermark{opacity:.035!important}
+ #certificateDetailPanel .certificate-stamp{width:2.5cm!important;height:2.5cm!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+
 </style>
 </head>
 <body>
@@ -816,7 +940,7 @@ function showCertificateDetail(certificateId){
  const watermark='<img class="certificate-watermark" src="'+logo+'" alt="">';
  let page1='<article class="certificate-sheet">'+watermark+
   '<div class="certificate-topline"></div>'+
-  '<div class="certificate-logos"><img class="logo-wosm" src="data:image/png;base64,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" alt="Logo WOSM"><img class="logo-kitri" src="https://upload.wikimedia.org/wikipedia/commons/0/03/Pramuka%2C_Tunas_Kelapa.svg" alt="Logo KITRI / Tunas Kelapa"></div>'+
+  '<div class="certificate-logos"><img class="logo-kitri" src="https://upload.wikimedia.org/wikipedia/commons/0/03/Pramuka%2C_Tunas_Kelapa.svg" alt="Logo Tunas Kelapa"></div>'+
   '<div class="certificate-org">GERAKAN PRAMUKA</div>'+
   '<div class="certificate-motto">SATYAKU KUDARMAKAN, DARMAKU KUBAKTIKAN</div>'+
   '<div class="certificate-heading">SERTIFIKAT</div><div class="certificate-stars">✦ • ✦ • ✦ • ✦</div>'+
@@ -865,7 +989,6 @@ function showCertificateDetail(certificateId){
  const sheets=content.querySelectorAll(".certificate-sheet");
  sheets.forEach(sheet=>{
   makeLogoBackgroundTransparent(sheet.querySelector(".certificate-watermark"),"dark");
-  makeLogoBackgroundTransparent(sheet.querySelector(".logo-wosm"),"light");
  });
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
