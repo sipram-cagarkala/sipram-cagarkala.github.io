@@ -613,8 +613,9 @@
       await loadDashboardStats();
 
       if (profile.role !== "admin_utama") {
-        document.getElementById("accountMenu").style.display = "none";
-        document.getElementById("settingsMenu").style.display = "none";
+        document.querySelectorAll(".admin-only-card").forEach((card) => {
+          card.style.display = "none";
+        });
       }
 
       const logout = document.createElement("button");
