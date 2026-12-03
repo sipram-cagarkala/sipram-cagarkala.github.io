@@ -1614,3 +1614,24 @@ footer p {
     padding: 27px 21px;
   }
 }
+
+/* KEGIATAN AMBALAN */
+.activity-section .judul-bagian p{max-width:790px;line-height:1.85}
+.activity-grid{align-items:stretch}
+.activity-card{display:flex;flex-direction:column;min-height:100%;padding:25px 24px 22px}
+.activity-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.activity-card .ikon{margin:0;width:52px;height:52px;font-size:25px}
+.activity-number{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#b18a3d}
+.activity-kicker{display:block;color:#92702a;font-size:10px;font-weight:800;letter-spacing:1.25px;text-transform:uppercase;margin-bottom:8px}
+.activity-card h3{font-size:19px;margin:0 0 10px}
+.activity-card p{font-size:13px;line-height:1.85;margin:0 0 20px}
+.activity-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:13px;border-top:1px solid #eee7d8;color:var(--hijau);font-size:12px;font-weight:800;text-decoration:none}
+.activity-link span{font-size:17px;transition:transform .2s}
+.activity-link:hover{text-decoration:none;color:#92702a}
+.activity-link:hover span{transform:translateX(4px)}
+.activity-note{display:flex;align-items:flex-start;gap:13px;margin-top:22px;padding:17px 19px;background:#f7f2e5;border:1px solid #e5dcc8;border-left:4px solid var(--emas);border-radius:9px}
+.activity-note-icon{color:#92702a;font-size:20px;line-height:1.2}
+.activity-note p{margin:0;color:var(--abu);font-size:13px;line-height:1.75}
+.activity-note strong{color:var(--hijau)}
+@media(max-width:850px){.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-card:last-child{grid-column:1/-1}}
+@media(max-width:560px){.activity-grid{grid-template-columns:1fr}.activity-card:last-child{grid-column:auto}.activity-card{padding:21px}.activity-note{padding:14px}}
