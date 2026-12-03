@@ -104,6 +104,20 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 .progress-track{height:7px;background:#e9e4d8;border-radius:99px;overflow:hidden;margin-top:6px}
 .progress-fill{height:100%;background:#3d7950;border-radius:99px}
 .report-intro{margin:18px 0 8px;padding:18px;border-left:4px solid var(--emas);background:#fbf8ef;border-radius:7px}
+.guide-lead{padding:22px;background:#f7f2e5;border:1px solid #e5dcc8;border-radius:10px;margin:18px 0}
+.guide-kicker{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#92702a}
+.guide-lead h3{font-size:22px;margin:7px 0}
+.guide-lead p,.guide-step p,.guide-access p{color:var(--abu);font-size:13px;line-height:1.7;margin:0}
+.guide-flow{display:grid;gap:12px;margin:18px 0}
+.guide-step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:15px;padding:19px;background:#fff;border:1px solid #e5dcc8;border-radius:10px}
+.guide-number{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#173c2b;color:#fff;font-size:14px;font-weight:800}
+.guide-step h3,.guide-access h3{margin:2px 0 7px;font-size:17px}
+.guide-step ul{margin:10px 0 0;padding-left:19px;color:var(--teks);font-size:13px;line-height:1.8}
+.guide-access{padding:19px;border-left:4px solid var(--emas);background:#fbf8ef;border-radius:8px;margin-top:18px}
+.guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.guide-actions a{text-decoration:none;display:inline-block}
+@media(max-width:500px){.guide-step{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:14px}.guide-number{width:34px;height:34px;font-size:12px}.guide-lead{padding:17px}}
+
 .report-intro h3{margin:0 0 5px}
 .report-intro p{margin:0}
 #isi .dataset{padding:16px;background:#fff;border:1px solid #e5dcc8;border-radius:10px}
@@ -906,8 +920,24 @@ async function load(){
   $("pesan").textContent="Informasi sistem.";return;
  }
  if(kind==="panduan"){
-  $("isi").innerHTML='<div class="panel"><h3>1. Masuk ke aplikasi</h3><p class="sub">Gunakan NTA dan kata sandi akun yang dibuat Admin Utama.</p></div><div class="panel"><h3>2. Data Peserta</h3><p class="sub">Tambahkan, cari, dan perbarui identitas anggota Pramuka. Penghapusan hanya tersedia bagi Admin Utama.</p></div><div class="panel"><h3>3. Penilaian SKU dan SKK/TKK</h3><p class="sub">Gunakan modul penilaian untuk memantau pencapaian kecakapan anggota.</p></div><div class="panel"><h3>4. Sertifikat dan Laporan</h3><p class="sub">Periksa catatan sertifikat dan rekap data yang telah tersimpan.</p></div><div class="notice">Jaga kerahasiaan kata sandi. Keluar dari aplikasi setelah selesai menggunakan perangkat bersama.</div>';
-  $("pesan").textContent="Panduan penggunaan SI PRAM.";return;
+  $("toolbar")?.setAttribute("hidden","");
+  document.querySelector(".toolbar").hidden=true;
+  $("metrik").hidden=true;
+  $("catatan").hidden=true;
+  $("isi").innerHTML=
+   '<div class="guide-lead"><span class="guide-kicker">PANDUAN OPERASIONAL</span><h3>Alur Penggunaan SI PRAM</h3><p>Gunakan panduan ini secara berurutan. Mulailah dari pendataan anggota, lanjutkan penilaian kecakapan, lalu terbitkan sertifikat setelah persyaratan terpenuhi.</p></div>'+
+   '<div class="guide-flow">'+
+    '<article class="guide-step"><span class="guide-number">01</span><div><h3>Masuk dan periksa akun</h3><p>Masuk menggunakan NTA dan kata sandi yang diberikan Admin Utama. Pastikan nama serta hak akses yang tampil sudah benar.</p><ul><li>Jangan membagikan kata sandi.</li><li>Gunakan akun masing-masing petugas.</li><li>Keluar setelah selesai, terutama pada perangkat bersama.</li></ul></div></article>'+
+    '<article class="guide-step"><span class="guide-number">02</span><div><h3>Kelola Data Peserta</h3><p>Buka menu <b>Data Peserta</b> untuk menambahkan anggota sebelum melakukan penilaian.</p><ul><li>Isi identitas dan NTA dengan teliti.</li><li>Periksa kembali nama, tanggal lahir, gugus depan, dan ambalan.</li><li>Gunakan pencarian untuk menemukan atau memperbarui data.</li></ul></div></article>'+
+    '<article class="guide-step"><span class="guide-number">03</span><div><h3>Lakukan Penilaian SKU</h3><p>Pilih <b>Penilaian SKU</b>, tentukan peserta serta jenis SKU Bantara atau Laksana, kemudian isi predikat setiap butir sesuai hasil penilaian.</p><ul><li>Penilaian dapat dicatat bertahap.</li><li>Template Excel dapat diunduh dari formulir untuk membantu pengisian.</li><li>Periksa pratinjau data sebelum menyimpan.</li></ul></div></article>'+
+    '<article class="guide-step"><span class="guide-number">04</span><div><h3>Catat SKK / TKK</h3><p>Pilih <b>Penilaian SKK/TKK</b>, tentukan peserta, nama TKK, dan tingkat Purwa, Madya, atau Utama.</p><ul><li>Satu catatan mewakili satu pencapaian TKK.</li><li>Catatan tambahan dapat digunakan untuk keterangan penilaian.</li><li>Untuk banyak data, unduh template Excel, isi sesuai petunjuk, lalu impor data yang valid.</li></ul></div></article>'+
+    '<article class="guide-step"><span class="guide-number">05</span><div><h3>Periksa dan terbitkan sertifikat</h3><p>Buka menu <b>Penerbitan Sertifikat</b>, pilih peserta dan jenis sertifikat. Sistem akan memeriksa kelayakan sebelum permintaan penerbitan diproses.</p><ul><li>Pastikan identitas peserta dan jenis sertifikat benar.</li><li>Konfirmasi penerbitan hanya jika data sudah diperiksa.</li><li>Setelah berhasil, buka rincian untuk melihat pratinjau, QR verifikasi, dan mencetak atau menyimpan PDF.</li></ul></div></article>'+
+    '<article class="guide-step"><span class="guide-number">06</span><div><h3>Pantau Laporan</h3><p>Gunakan menu <b>Laporan</b> untuk melihat ringkasan peserta, penilaian SKU, pencapaian TKK, dan sertifikat yang tercatat.</p><ul><li>Gunakan kolom pencarian untuk menyaring rincian tabel.</li><li>Angka laporan dihitung dari baris data yang dapat dibaca sistem.</li><li>Perhatikan keterangan batas pembacaan pada halaman laporan.</li></ul></div></article>'+
+   '</div>'+
+   '<section class="guide-access"><h3>Hak Akses dan Keamanan</h3><p>Menu administrasi akun dan pengaturan sistem hanya tersedia bagi Admin Utama. Petugas menggunakan fitur sesuai kewenangan akun masing-masing. Jika data tidak muncul atau akses ditolak, hubungi Admin Utama dan jangan mencoba mengubah konfigurasi basis data.</p></section>'+
+   '<div class="guide-actions"><a class="btn" href="peserta.html">Mulai dari Data Peserta →</a><a class="btn light" href="dashboard.html">Kembali ke Dashboard</a></div>';
+  $("pesan").textContent="Panduan penggunaan SI PRAM. Ikuti urutan tahapan 01–06.";
+  return;
  }
  if(kind==="laporan"){
   const reportTables=[
