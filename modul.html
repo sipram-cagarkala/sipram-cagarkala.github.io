@@ -873,7 +873,8 @@ async function loadCertificates(){
  if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
  if(ir.error)throw new Error("Butir penilaian SKU: "+ir.error.message);
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
- participantArchiveLookup=pr.data||[];\n participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
+ participantArchiveLookup=pr.data||[];
+ participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
  certificateRows=cr.data||[];
  certificateData={assessments:ar.data||[],items:ir.data||[],skk:sr.data||[]};
  const eligibleSku=participantOptions.filter(p=>
