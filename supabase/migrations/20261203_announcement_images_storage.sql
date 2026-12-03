@@ -21,7 +21,6 @@ create policy "Admins can upload announcement images"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'pengumuman'
-  and (storage.foldername(name))[1] = auth.uid()::text
   and exists (
     select 1 from public.profiles p
     where p.id = auth.uid()
