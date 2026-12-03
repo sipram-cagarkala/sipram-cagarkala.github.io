@@ -488,7 +488,7 @@
       try {
         const { data, error } = await publicSupabase
           .from("announcements")
-          .select("id,title,content,category,published_at,created_at")
+          .select("id,title,content,category,image_url,published_at,created_at")
           .eq("is_published", true)
           .order("published_at", { ascending: false })
           .limit(6);
@@ -522,6 +522,8 @@
           meta.append(category, date);
           const title = document.createElement("h3");
           title.textContent = item.title || "Informasi";
+          const image = item.image_url ? document.createElement("img") : null;
+          if(image){image.src=item.image_url;image.alt="Gambar "+(item.title||"pengumuman");image.loading="lazy";image.decoding="async";image.style.cssText="display:block;width:100%;max-height:230px;object-fit:cover;border-radius:10px;margin:12px 0";}
           const content = document.createElement("p");
           const fullContent = item.content || "";
           content.className = "announcement-excerpt";
@@ -530,7 +532,7 @@
           readMore.className = "announcement-readmore";
           readMore.href = "kabar.html?id=" + encodeURIComponent(item.id);
           readMore.textContent = "Baca selengkapnya";
-          article.append(meta, title, content, readMore);
+          article.append(meta,title);if(image)article.append(image);article.append(content,readMore);
           container.append(article);
         });
       } catch (error) {
