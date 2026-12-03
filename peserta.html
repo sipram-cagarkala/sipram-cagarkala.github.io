@@ -31,8 +31,12 @@
     th,td{padding:12px 10px;border-bottom:1px solid #e5dcc8;text-align:left;vertical-align:top}
     th{background:var(--hijau);color:white;white-space:nowrap}
     tbody tr:hover{background:#faf7ef}
-    .status{padding:5px 10px;border-radius:20px;background:#e9efdf;color:var(--hijau);font-size:11px;font-weight:bold}
+    .status{display:inline-block;padding:5px 10px;border-radius:20px;background:#e9efdf;color:var(--hijau);font-size:11px;font-weight:bold;white-space:nowrap}
+    .status.nonaktif{background:#fbe9e7;color:#8a2920}
     .kosong{text-align:center;padding:25px;color:var(--abu)}
+    .table-hint{display:none;color:var(--abu);font-size:12px;margin:8px 0 0}
+    .toolbar select:focus,.toolbar input:focus{outline:2px solid var(--emas);border-color:var(--emas)}
+    @media(max-width:700px){.table-hint{display:block}}
     .kembali{display:inline-block;margin-top:18px;color:var(--hijau);font-weight:bold}
     .intro-peserta{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
     .alur-peserta{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
@@ -89,12 +93,13 @@
       <button class="btn" id="tambahBaru" type="button">＋ Tambah Peserta</button>
     </div>
     <p id="statusDaftar" class="info-kecil">Memeriksa sesi dan memuat data...</p>
-    <div class="table-wrap" style="margin-top:14px">
+    <div class="table-wrap" style="margin-top:14px" role="region" aria-label="Tabel data peserta" tabindex="0">
       <table>
         <thead><tr><th>No.</th><th>NTA</th><th>Nama Lengkap</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Ambalan</th><th>Gudep</th><th>Angkatan</th><th>Kelas</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody id="daftar"><tr><td colspan="11" class="kosong">Memuat data peserta...</td></tr></tbody>
       </table>
     </div>
+    <p class="table-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p>
     <p class="info-kecil" style="margin-top:13px">Penghapusan data hanya tersedia bagi Admin Utama sesuai aturan keamanan basis data.</p>
   </section>
 
@@ -147,6 +152,11 @@ function showForm(row=null){
 }
 function hideForm(){$("formPanel").hidden=true;editingId=null;$("formPeserta").reset();}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function formatTanggal(value){
+ if(!value)return "-";
+ const date=new Date(value+"T00:00:00");
+ return Number.isNaN(date.getTime())?escapeHtml(value):new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(date);
+}
 function draw(){
  const q=$("cari").value.trim().toLowerCase();
  const ambalanFilter=$("filterAmbalan").value;
@@ -165,15 +175,28 @@ function draw(){
  $("jumlahAmbalan").textContent=`${putra} / ${putri}`;
  $("daftar").innerHTML=rows.length?rows.map((r,i)=>`<tr>
  <td>${i+1}</td><td>${escapeHtml(r.nta)}</td><td><strong>${escapeHtml(r.full_name)}</strong></td>
- <td>${escapeHtml(r.birthplace||"-")}</td><td>${escapeHtml(r.birth_date||"-")}</td><td>${escapeHtml(r.ambalan||"-")}</td><td>${escapeHtml(r.gudep||"-")}</td><td>${escapeHtml(r.cohort_year||"-")}</td><td>${escapeHtml(r.class_no||"-")}</td><td>${escapeHtml(r.status||"-")}</td>
+ <td>${escapeHtml(r.birthplace||"-")}</td><td>${formatTanggal(r.birth_date)}</td><td>${escapeHtml(r.ambalan||"-")}</td><td>${escapeHtml(r.gudep||"-")}</td><td>${escapeHtml(r.cohort_year||"-")}</td><td>${escapeHtml(r.class_no||"-")}</td><td><span class="status ${r.status==="aktif"?"":"nonaktif"}">${r.status==="aktif"?"Aktif":r.status==="tidak_aktif"?"Tidak Aktif":escapeHtml(r.status||"-")}</span></td>
  <td><div class="aksi"><button class="btn secondary edit" data-id="${escapeHtml(r.id)}" type="button">Edit</button>${currentRole==="admin_utama"?`<button class="btn danger hapus" data-id="${escapeHtml(r.id)}" type="button">Hapus</button>`:""}</div></td></tr>`).join(""):'<tr><td colspan="11" class="kosong">Belum ada data peserta yang cocok.</td></tr>';
  $("statusDaftar").textContent=`${rows.length} peserta ditampilkan dari ${records.length} data.`;
 }
 async function load(){
+ const reloadButton=$("muatUlang");
+ reloadButton.disabled=true;
+ reloadButton.textContent="Memuat...";
  $("statusDaftar").textContent="Memuat data peserta...";
- const {data,error}=await supabase.from("participants").select("*").order("created_at",{ascending:false});
- if(error){$("statusDaftar").textContent="Data peserta gagal dimuat.";message("Gagal mengambil data peserta: "+error.message);return;}
- records=data||[];draw();
+ try{
+  const {data,error}=await supabase.from("participants").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  records=data||[];
+  clearMessage();
+  draw();
+ }catch(error){
+  $("statusDaftar").textContent="Data peserta gagal dimuat.";
+  message("Gagal mengambil data peserta: "+(error.message||"Periksa koneksi lalu coba lagi."));
+ }finally{
+  reloadButton.disabled=false;
+  reloadButton.textContent="Muat Ulang";
+ }
 }
 async function init(){
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
