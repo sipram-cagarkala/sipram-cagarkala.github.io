@@ -56,7 +56,7 @@ begin
   from public.profiles
   where id = auth.uid() and is_active = true;
 
-  if v_role not in ('admin', 'admin_utama') then
+  if coalesce(v_role, '') not in ('admin', 'admin_utama') then
     raise exception 'Hanya Admin dan Admin Utama yang dapat memulihkan angkatan.';
   end if;
 
