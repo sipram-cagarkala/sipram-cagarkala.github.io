@@ -284,6 +284,7 @@
             kedisiplinan, tanggung jawab, kerja sama, serta semangat
             untuk terus meningkatkan kemampuan diri.
           </p>
+          <div class="activity-news-list" id="activityLatihanRutin"><p class="activity-news-empty">Memuat dokumentasi latihan rutin...</p></div>
           <a class="activity-link" href="#kabar">Lihat kabar kegiatan <span aria-hidden="true">→</span></a>
         </article>
 
@@ -300,6 +301,7 @@
             beradaptasi, mengambil keputusan, menjaga keselamatan, dan
             menerapkan nilai-nilai kepramukaan dalam kehidupan nyata.
           </p>
+          <div class="activity-news-list" id="activityKegiatanLapangan"><p class="activity-news-empty">Memuat dokumentasi kegiatan lapangan...</p></div>
           <a class="activity-link" href="#kabar">Jelajahi informasi kegiatan <span aria-hidden="true">→</span></a>
         </article>
 
@@ -513,23 +515,34 @@
     async function loadPublicAnnouncements() {
       const container = document.getElementById("publicAnnouncements");
       if (!container) return;
+      const sectionTargets = {
+        latihan_rutin: document.getElementById("activityLatihanRutin"),
+        kegiatan_lapangan: document.getElementById("activityKegiatanLapangan")
+      };
       try {
         const { data, error } = await publicSupabase
           .from("announcements")
-          .select("id,title,content,category,image_url,published_at,created_at")
+          .select("id,title,content,category,homepage_section,image_url,published_at,created_at")
           .eq("is_published", true)
           .order("published_at", { ascending: false })
-          .limit(6);
+          .limit(30);
         if (error) throw error;
         container.replaceChildren();
+        Object.values(sectionTargets).forEach(target => {
+          if (target) target.replaceChildren();
+        });
         if (!data || data.length === 0) {
           const empty = document.createElement("div");
           empty.className = "announcement-empty";
           empty.textContent = "Belum ada kabar atau pengumuman yang dipublikasikan.";
           container.append(empty);
+          Object.values(sectionTargets).forEach(target => {
+            if (target) target.textContent = "Belum ada dokumentasi yang dipublikasikan.";
+          });
           return;
         }
-        data.forEach(item => {
+
+        const createNewsCard = item => {
           const article = document.createElement("article");
           article.className = "announcement-card";
           const meta = document.createElement("div");
@@ -544,24 +557,53 @@
             date.textContent = new Date(dateValue).toLocaleDateString("id-ID", {
               day: "2-digit", month: "long", year: "numeric"
             });
-          } else {
-            date.textContent = "Tanggal tidak tersedia";
-          }
+          } else date.textContent = "Tanggal tidak tersedia";
           meta.append(category, date);
           const title = document.createElement("h3");
           title.textContent = item.title || "Informasi";
           const image = item.image_url ? document.createElement("img") : null;
-          if(image){image.src=item.image_url;image.alt="Gambar "+(item.title||"pengumuman");image.loading="lazy";image.decoding="async";image.style.cssText="display:block;width:100%;max-height:230px;object-fit:cover;border-radius:10px;margin:12px 0";}
+          if (image) {
+            image.src = item.image_url;
+            image.alt = "Gambar " + (item.title || "kegiatan");
+            image.loading = "lazy";
+            image.decoding = "async";
+            image.style.cssText = "display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:10px 0";
+          }
           const content = document.createElement("p");
           const fullContent = item.content || "";
           content.className = "announcement-excerpt";
-          content.textContent = fullContent.length > 220 ? fullContent.slice(0, 220).trimEnd() + "…" : fullContent;
+          content.textContent = fullContent.length > 150 ? fullContent.slice(0, 150).trimEnd() + "…" : fullContent;
           const readMore = document.createElement("a");
           readMore.className = "announcement-readmore";
           readMore.href = "kabar.html?id=" + encodeURIComponent(item.id);
           readMore.textContent = "Baca selengkapnya";
-          article.append(meta,title);if(image)article.append(image);article.append(content,readMore);
-          container.append(article);
+          article.append(meta, title);
+          if (image) article.append(image);
+          article.append(content, readMore);
+          return article;
+        };
+
+        const generalNews = data.filter(item => !["latihan_rutin", "kegiatan_lapangan"].includes(item.homepage_section));
+        if (!generalNews.length) {
+          const empty = document.createElement("div");
+          empty.className = "announcement-empty";
+          empty.textContent = "Belum ada kabar umum yang dipublikasikan.";
+          container.append(empty);
+        } else {
+          generalNews.slice(0, 6).forEach(item => container.append(createNewsCard(item)));
+        }
+
+        Object.entries(sectionTargets).forEach(([section, target]) => {
+          if (!target) return;
+          const items = data.filter(item => item.homepage_section === section).slice(0, 3);
+          if (!items.length) {
+            const empty = document.createElement("p");
+            empty.className = "activity-news-empty";
+            empty.textContent = "Belum ada dokumentasi yang dipublikasikan.";
+            target.append(empty);
+            return;
+          }
+          items.forEach(item => target.append(createNewsCard(item)));
         });
       } catch (error) {
         container.replaceChildren();
@@ -569,6 +611,9 @@
         message.className = "announcement-empty";
         message.textContent = "Kabar terbaru belum dapat dimuat. Silakan kunjungi kembali beberapa saat lagi.";
         container.append(message);
+        Object.values(sectionTargets).forEach(target => {
+          if (target) target.textContent = "Dokumentasi kegiatan belum dapat dimuat.";
+        });
         console.warn("Pengumuman publik tidak dapat dimuat:", error);
       }
     }
