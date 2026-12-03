@@ -380,6 +380,34 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <script>
 const mt=document.getElementById("menuToggle"),nl=document.getElementById("navLinks");mt.addEventListener("click",()=>{const o=nl.classList.toggle("aktif");mt.setAttribute("aria-expanded",o);mt.textContent=o?"✕":"☰";});
 </script>
+<script>
+(function(){
+ const show=function(label,detail){
+  const el=document.getElementById("pesan");
+  if(!el)return;
+  el.className="notice error";
+  el.textContent=label+(detail?": "+detail:"");
+ };
+ window.addEventListener("error",function(event){
+  const target=event.target;
+  if(target&&target.tagName==="SCRIPT"){
+   show("Gagal memuat pustaka JavaScript",target.src||"skrip modul tidak dapat dimuat");
+  }else if(event.message){
+   show("Terjadi kesalahan JavaScript",event.message);
+  }
+ },true);
+ window.addEventListener("unhandledrejection",function(event){
+  const reason=event.reason;
+  show("Proses modul gagal",reason&&reason.message?reason.message:String(reason||"Kesalahan tidak diketahui"));
+ });
+ window.setTimeout(function(){
+  const el=document.getElementById("pesan");
+  if(el&&el.textContent.trim()==="Menghubungkan ke basis data..."){
+   show("Modul belum mulai berjalan","Periksa koneksi internet atau pemuatan pustaka Supabase, lalu muat ulang halaman");
+  }
+ },12000);
+})();
+</script>
 <script type="module">
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
@@ -1327,11 +1355,13 @@ $("cari").addEventListener("input",()=>{
  document.querySelectorAll("#isi tbody tr").forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");
 });
 async function init(){
+ $("pesan").className="notice";$("pesan").textContent="Skrip aktif. Memeriksa sesi pengguna...";
  const {data:{session},error:se}=await supabase.auth.getSession();
  if(se||!session){location.replace("login.html");return;}
  const {data:profile,error}=await supabase.from("profiles").select("role,is_active").eq("id",session.user.id).single();
  if(error||!profile||!profile.is_active){await supabase.auth.signOut();location.replace("login.html");return;}
  activeProfile={userId:session.user.id,role:profile.role};
+ $("pesan").className="notice";$("pesan").textContent="Sesi terverifikasi. Memuat data menu...";
  if(kind==="sku")initSkuForm();
  if(kind==="skk")initSkkForm();
  if(kind==="sertifikat")initCertificateForm();
