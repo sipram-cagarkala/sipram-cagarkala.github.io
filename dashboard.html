@@ -454,7 +454,9 @@
           <p>Pengelolaan akun Admin dan Admin Utama.</p>
         </a>
 
-        <a href="arsip.html" class="dashboard-card archive-admin-card" id="archiveMenu"><div class="card-icon">🗃️</div><h3>Arsip Angkatan</h3><p>Arsipkan atau pulihkan angkatan tanpa menghapus riwayat anggota.</p></a>\n\n        <a href="modul.html?jenis=pengaturan" class="dashboard-card admin-only-card" id="settingsMenu">
+        <a href="arsip.html" class="dashboard-card archive-admin-card" id="archiveMenu"><div class="card-icon">🗃️</div><h3>Arsip Angkatan</h3><p>Arsipkan atau pulihkan angkatan tanpa menghapus riwayat anggota.</p></a>
+
+        <a href="modul.html?jenis=pengaturan" class="dashboard-card admin-only-card" id="settingsMenu">
           <div class="card-icon">⚙️</div>
           <h3>Pengaturan Sistem</h3>
           <p>Informasi dan konfigurasi dasar SIPRAM.</p>
@@ -612,7 +614,11 @@
 
       await loadDashboardStats();
 
-      if (!["admin", "admin_utama"].includes(profile.role)) {\n        document.querySelectorAll(".archive-admin-card").forEach((card) => { card.style.display = "none"; });\n      }\n\n      if (profile.role !== "admin_utama") {
+      if (!["admin", "admin_utama"].includes(profile.role)) {
+        document.querySelectorAll(".archive-admin-card").forEach((card) => { card.style.display = "none"; });
+      }
+
+      if (profile.role !== "admin_utama") {
         document.querySelectorAll(".admin-only-card").forEach((card) => {
           card.style.display = "none";
         });
