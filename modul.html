@@ -315,6 +315,26 @@ th{background:var(--hijau);color:white;white-space:nowrap}
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
+
+/* PENYESUAIAN VISUAL MENGIKUTI TEMPLATE PPTX YANG DISETUJUI */
+.certificate-sheet{background:#f8f1df!important;color:#302719!important}
+.certificate-sheet:before{border:1px solid #b18a3d!important;inset:15px!important}
+.certificate-topline,.certificate-bottomline{height:2px!important;background:#a9873b!important}
+.certificate-watermark{top:48%!important;width:60%!important;opacity:.15!important}
+.certificate-recap-title{color:#193d59!important}
+.certificate-section-title{background:#285b48!important;border-radius:4px!important}
+.certificate-table th,.certificate-table td{border-color:#8e8878!important}
+.certificate-table th{background:#eee4c9!important;color:#302719!important}
+.certificate-sheet-back .certificate-recap-sign{width:60%!important}
+@media print{
+ #certificateDetailPanel .certificate-watermark{top:48%!important;opacity:.15!important;width:60%!important}
+ #certificateDetailPanel .certificate-recap-title{color:#193d59!important}
+ #certificateDetailPanel .certificate-section-title{background:#285b48!important;border-radius:4px!important}
+ #certificateDetailPanel .certificate-table th,#certificateDetailPanel .certificate-table td{border-color:#8e8878!important}
+ #certificateDetailPanel .certificate-sheet:before{inset:15px!important}
+ #certificateDetailPanel .certificate-topline,#certificateDetailPanel .certificate-bottomline{height:2px!important;background:#a9873b!important}
+}
+
 </style>
 </head>
 <body>
