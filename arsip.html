@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173c2b"><title>Arsip Angkatan | SI PRAM</title>
+<link rel="stylesheet" href="style.css?v=4">
+<style>
+main{background:var(--krem);min-height:65vh;padding:32px 5%}.wrap{max-width:1150px;margin:auto}
+.panel{background:#fff;border:1px solid #e5dcc8;border-radius:12px;padding:24px;margin-bottom:20px}
+h2,h3{color:var(--hijau)}.sub{color:var(--abu);font-size:14px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.metric{padding:16px;border:1px solid #e5dcc8;border-radius:9px;background:#fbfaf6}.metric strong{display:block;color:var(--hijau);font-size:25px}.metric span{font-size:12px;color:var(--abu)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:220px;padding:11px;border:1px solid #d8d1c1;border-radius:6px;font:inherit}
+.btn{border:1px solid var(--hijau);background:var(--hijau);color:#fff;padding:10px 15px;border-radius:6px;font-weight:bold;cursor:pointer}.btn.light{background:#fff;color:var(--hijau)}.btn.warn{background:#fff;color:#8a2920;border-color:#b65a50}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{padding:12px 14px;border-radius:7px;background:#f4f1e8;color:#514a38;margin:12px 0}.notice.error{background:#fbe9e7;color:#8a2920}.notice.success{background:#e6f3e8;color:#205b2c}
+.table-wrap{overflow-x:auto;border:1px solid #e5dcc8;border-radius:8px}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{padding:12px 10px;border-bottom:1px solid #e5dcc8;text-align:left}th{background:var(--hijau);color:#fff}td:last-child{white-space:nowrap}.empty{text-align:center;padding:24px;color:var(--abu)}
+.kembali{display:inline-block;margin-top:14px;color:var(--hijau);font-weight:bold}
+@media(max-width:650px){main{padding:20px 4%}.panel{padding:18px}.cards{grid-template-columns:1fr 1fr}.toolbar input{min-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div><div class="logo-ambalan"><img src="ambalan_putra.jpg" alt="Logo Ambalan Putra"><img src="ambalan_putri.jpg" alt="Logo Ambalan Putri"></div></div></header>
+<nav><div class="nav-inner"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="dashboard.html">Dashboard</a><a href="peserta.html">Data Peserta</a><a href="index.html">Beranda Publik</a></div></div></nav>
+<main><div class="wrap">
+<section class="panel">
+<h2>Arsip Angkatan</h2>
+<p class="sub">Data diambil langsung dari tabel Peserta. Arsip tidak menghapus peserta maupun riwayat SKU, SKK/TKK, dan sertifikat. Angkatan dapat dipulihkan kapan saja.</p>
+<div class="cards"><div class="metric"><strong id="activeCount">—</strong><span>Peserta aktif di daftar</span></div><div class="metric"><strong id="archivedCount">—</strong><span>Peserta dalam arsip</span></div><div class="metric"><strong id="cohortCount">—</strong><span>Angkatan terdata</span></div></div>
+<div id="message" class="notice">Memeriksa sesi dan memuat data...</div>
+<div class="toolbar"><input id="search" type="search" placeholder="Cari tahun angkatan..." aria-label="Cari tahun angkatan"><button class="btn light" id="reload" type="button">Muat Ulang</button></div>
+<div class="table-wrap"><table><thead><tr><th>Angkatan</th><th>Peserta</th><th>Putra</th><th>Putri</th><th>Status Arsip</th><th>Aksi</th></tr></thead><tbody id="cohorts"><tr><td colspan="6" class="empty">Memuat data...</td></tr></tbody></table></div>
+<p class="sub" id="unassigned" style="margin-top:12px"></p>
+<a class="kembali" href="dashboard.html">← Kembali ke Dashboard</a>
+</section>
+</div></main>
+<footer><div class="footer-inner"><div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk pengelolaan data dan pencapaian anggota Pramuka.</p></div><div><h3>Identitas Ambalan</h3><p>Putra: Sanca Rangga Nurgaha</p><p>Putri: Cempaka Larang</p></div></div><div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div></footer>
+<script>
+const toggle=document.getElementById("menuToggle"),nav=document.getElementById("navLinks");toggle.addEventListener("click",()=>{const open=nav.classList.toggle("aktif");toggle.setAttribute("aria-expanded",open);toggle.textContent=open?"✕":"☰";});
+</script>
+<script type="module">
+import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
+const $=id=>document.getElementById(id);let rows=[],busy=false;
+function say(text,type=""){const el=$("message");el.className="notice"+(type?" "+type:"");el.textContent=text;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const cohorts=[...new Set(rows.map(r=>r.cohort_year).filter(v=>v!==null&&v!==undefined&&v!==""))].sort((a,b)=>Number(b)-Number(a));
+ const filtered=cohorts.filter(year=>String(year).toLowerCase().includes(q));
+ $("activeCount").textContent=rows.filter(r=>!r.is_archived).length.toLocaleString("id-ID");
+ $("archivedCount").textContent=rows.filter(r=>r.is_archived).length.toLocaleString("id-ID");
+ $("cohortCount").textContent=cohorts.length.toLocaleString("id-ID");
+ $("cohorts").innerHTML=filtered.length?filtered.map(year=>{
+  const group=rows.filter(r=>String(r.cohort_year)===String(year)),archived=group.every(r=>r.is_archived);
+  const putra=group.filter(r=>String(r.ambalan||"").toLowerCase()==="putra").length;
+  const putri=group.filter(r=>String(r.ambalan||"").toLowerCase()==="putri").length;
+  const action=archived
+   ?'<button class="btn light restore" data-year="'+esc(year)+'" type="button">Pulihkan Angkatan</button>'
+   :'<button class="btn warn archive" data-year="'+esc(year)+'" type="button">Arsipkan Angkatan</button>';
+  return '<tr><td><strong>'+esc(year)+'</strong></td><td>'+group.length+'</td><td>'+putra+'</td><td>'+putri+'</td><td>'+(archived?"Diarsipkan":group.some(r=>r.is_archived)?"Sebagian diarsipkan":"Aktif")+'</td><td>'+action+'</td></tr>';
+ }).join(""):'<tr><td colspan="6" class="empty">Tidak ada angkatan yang cocok.</td></tr>';
+ const noYear=rows.filter(r=>r.cohort_year===null||r.cohort_year===undefined||r.cohort_year==="").length;
+ $("unassigned").textContent=noYear?noYear+" peserta belum memiliki tahun angkatan. Lengkapi kolom Tahun Angkatan di Data Peserta agar dapat diarsipkan per angkatan.":"Semua peserta sudah memiliki tahun angkatan.";
+}
+async function load(){
+ $("reload").disabled=true;$("reload").textContent="Memuat...";
+ try{const {data,error}=await supabase.from("participants").select("id,cohort_year,ambalan,is_archived").order("cohort_year",{ascending:false});if(error)throw error;rows=data||[];render();say("Data arsip berhasil dimuat langsung dari basis data.","success");}
+ catch(e){say("Gagal memuat data arsip: "+e.message,"error");}
+ finally{$("reload").disabled=false;$("reload").textContent="Muat Ulang";}
+}
+async function runAction(year,restore){
+ if(busy)return;const verb=restore?"memulihkan":"mengarsipkan";
+ const count=rows.filter(r=>String(r.cohort_year)===String(year)&&Boolean(r.is_archived)!==restore).length;
+ if(!count){say("Tidak ada peserta yang perlu "+verb+" pada angkatan "+year+".");return;}
+ if(!confirm("Anda akan "+verb+" "+count+" peserta angkatan "+year+". Riwayat penilaian dan sertifikat tidak dihapus. Lanjutkan?"))return;
+ busy=true;const buttons=document.querySelectorAll(".archive,.restore");buttons.forEach(b=>b.disabled=true);
+ const {data,error}=await supabase.rpc(restore?"restore_participant_cohort":"archive_participant_cohort",{p_cohort_year:Number(year)});
+ busy=false;
+ if(error){say("Proses gagal: "+error.message,"error");buttons.forEach(b=>b.disabled=false);return;}
+ say((restore?"Pemulihan":"Pengarsipan")+" selesai. "+Number(data||0)+" peserta diproses.","success");await load();
+}
+$("cohorts").addEventListener("click",e=>{const a=e.target.closest(".archive"),r=e.target.closest(".restore");if(a)runAction(a.dataset.year,false);if(r)runAction(r.dataset.year,true);});
+$("search").addEventListener("input",render);$("reload").addEventListener("click",load);
+async function init(){
+ const {data:{session},error:se}=await supabase.auth.getSession();if(se||!session){location.replace("login.html");return;}
+ const {data:profile,error}=await supabase.from("profiles").select("role,is_active").eq("id",session.user.id).single();
+ if(error||!profile||!profile.is_active){await supabase.auth.signOut();location.replace("login.html");return;}
+ if(!["admin","admin_utama"].includes(profile.role)){say("Menu Arsip Angkatan hanya dapat diakses Admin dan Admin Utama.","error");setTimeout(()=>location.replace("dashboard.html"),1800);return;}
+ await load();
+}
+init();
+</script>
+</body></html>
