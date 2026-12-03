@@ -1198,7 +1198,8 @@ async function init(){
  if(kind==="sku")initSkuForm();
  if(kind==="skk")initSkkForm();
  if(kind==="sertifikat")initCertificateForm();
- if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Pengaturan Sistem hanya dapat diakses oleh Admin Utama.");location.replace("dashboard.html");return;}\n if(["pengumuman","apresiasi"].includes(kind)&&!["admin","admin_utama"].includes(profile.role)){alert("Akses hanya untuk Admin dan Admin Utama.");location.replace("dashboard.html");return;}
+ if(kind==="pengaturan"&&profile.role!=="admin_utama"){alert("Pengaturan Sistem hanya dapat diakses oleh Admin Utama.");location.replace("dashboard.html");return;}
+ if(["pengumuman","apresiasi"].includes(kind)&&!["admin","admin_utama"].includes(profile.role)){alert("Akses hanya untuk Admin dan Admin Utama.");location.replace("dashboard.html");return;}
  await load();
 }
 await init();
