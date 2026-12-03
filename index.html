@@ -39,7 +39,7 @@
 .announcement-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:#68758a;font-size:12px}
 .announcement-category{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf3e9;color:#28513a;font-weight:800}
 .announcement-card h3{margin:0 0 10px;color:#17243a;font-size:18px;line-height:1.4}
-.announcement-card p{margin:0;color:#526078;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.announcement-card p{margin:0;color:#526078;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}.announcement-card .announcement-excerpt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.announcement-readmore{display:inline-flex;margin-top:16px;padding:9px 13px;border-radius:8px;background:#17243a;color:#fff;text-decoration:none;font-size:13px;font-weight:800}.announcement-readmore:hover{background:#28513a}
 .announcement-empty{grid-column:1/-1;text-align:center;padding:24px;background:#f5f6f8;border-radius:10px;color:#5e6a7d}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:11px 16px;border-radius:8px;background:#fff;color:#17243a;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.18)}
 .skip-link:focus{top:12px;outline:3px solid #b18a3d;outline-offset:3px}
@@ -490,8 +490,14 @@
           const title = document.createElement("h3");
           title.textContent = item.title || "Informasi";
           const content = document.createElement("p");
-          content.textContent = item.content || "";
-          article.append(meta, title, content);
+          const fullContent = item.content || "";
+          content.className = "announcement-excerpt";
+          content.textContent = fullContent.length > 220 ? fullContent.slice(0, 220).trimEnd() + "…" : fullContent;
+          const readMore = document.createElement("a");
+          readMore.className = "announcement-readmore";
+          readMore.href = "kabar.html?id=" + encodeURIComponent(item.id);
+          readMore.textContent = "Baca selengkapnya";
+          article.append(meta, title, content, readMore);
           container.append(article);
         });
       } catch (error) {
