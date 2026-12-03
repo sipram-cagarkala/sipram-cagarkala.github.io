@@ -912,7 +912,7 @@ async function issueCertificate(event){
 
 let announcementEditId=null;
 async function loadAnnouncements(){
- $("toolbar").hidden=true;
+ $("cari").closest(".toolbar").hidden=true;
  $("metrik").hidden=true;
  $("catatan").hidden=true;
  const {data,error}=await supabase.from("announcements").select("*").order("created_at",{ascending:false}).limit(100);
