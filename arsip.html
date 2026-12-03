@@ -70,7 +70,7 @@ async function load(){
 }
 async function runAction(year,restore){
  if(busy)return;const verb=restore?"memulihkan":"mengarsipkan";
- const count=rows.filter(r=>String(r.cohort_year)===String(year)&&Boolean(r.is_archived)!==restore).length;
+ const count=rows.filter(r=>String(r.cohort_year)===String(year)&&(restore?Boolean(r.is_archived):!r.is_archived)).length;
  if(!count){say("Tidak ada peserta yang perlu "+verb+" pada angkatan "+year+".");return;}
  if(!confirm("Anda akan "+verb+" "+count+" peserta angkatan "+year+". Riwayat penilaian dan sertifikat tidak dihapus. Lanjutkan?"))return;
  busy=true;const buttons=document.querySelectorAll(".archive,.restore");buttons.forEach(b=>b.disabled=true);
