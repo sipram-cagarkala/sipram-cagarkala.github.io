@@ -1091,63 +1091,53 @@ function showCertificateDetail(certificateId){
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
  const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
  const ambalanName=isPutri?"CEMPAKA LARANG":"SANCA RANGGA NURGAHA";
+ const frontImage=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
+ const backImage=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
  const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type==="laksana");
  const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
  const gradeMap=new Map(items.map(x=>[Number(x.requirement_no),x.grade]));
- const officialRequirements=Array.isArray(skuRequirements.laksana)?skuRequirements.laksana:[];
- const rows=officialRequirements.map((text,i)=>{
+ const requirements=Array.isArray(skuRequirements.laksana)?skuRequirements.laksana:[];
+ const rows=requirements.map((requirement,i)=>{
   const grade=gradeMap.get(i+1);
-  const gradeLabel=grade==="baik"?"Baik":grade==="istimewa"?"Istimewa":(grade||"Belum dinilai");
-  return '<div class="tpl-row"><span class="tpl-no">'+(i+1)+'</span><span class="tpl-requirement">'+esc(text)+'</span><span class="tpl-grade">'+esc(gradeLabel)+'</span></div>';
+  const gradeLabel=grade==="baik"?"Baik":grade==="istimewa"?"Istimewa":grade==="belum_dinilai"?"Belum dinilai":(grade||"—");
+  return '<tr><td class="tpl-no">'+(i+1)+'</td><td class="tpl-requirement">'+esc(requirement)+'</td><td class="tpl-grade">'+esc(gradeLabel)+'</td></tr>';
  }).join("");
- const style='<style>'+
- '#certificateDetailContent .template-page{position:relative;width:19.05cm;height:25.4cm;max-width:100%;aspect-ratio:1414/2000;margin:0 auto 18px;overflow:hidden;box-sizing:border-box;color:#3c2815;font-family:Georgia,"Times New Roman",serif;page-break-after:always;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:#fff7e5}'+
+ const css='<style>'+
+ '#certificateDetailContent .template-page{position:relative;box-sizing:border-box;width:min(100%,19.05cm);aspect-ratio:1414/2000;height:auto;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page;background:#f7f1df;color:#2d281f;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '#certificateDetailContent .tpl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}'+
- '#certificateDetailContent .tpl-watermark{position:absolute;z-index:1;top:48%;left:-8%;width:116%;text-align:center;font-family:Georgia,serif;font-size:21pt;font-weight:bold;letter-spacing:4px;color:#9b742e;opacity:.12;transform:rotate(-22deg);pointer-events:none;white-space:nowrap}'+
- '#certificateDetailContent .tpl-brand{position:absolute;z-index:2;top:10.1%;left:15%;width:70%;text-align:center;font-family:Arial,sans-serif;font-size:9pt;font-weight:800;letter-spacing:2px;color:#56330f}'+
- '#certificateDetailContent .tpl-front-title{position:absolute;z-index:2;top:18.2%;left:8%;width:84%;text-align:center;font-size:27pt;font-weight:bold;letter-spacing:2px;color:#4a2d0c;text-shadow:0 1px #f5d98b}'+
- '#certificateDetailContent .tpl-front-subtitle{position:absolute;z-index:2;top:23.2%;left:8%;width:84%;text-align:center;font-size:16pt;font-weight:bold;letter-spacing:2px;color:#70470e}'+
- '#certificateDetailContent .tpl-number{position:absolute;z-index:2;top:29.2%;left:13%;width:74%;text-align:center;font-size:10pt;font-weight:bold}'+
- '#certificateDetailContent .tpl-recipient-label{position:absolute;z-index:2;top:38%;left:10%;width:80%;text-align:center;font-size:16pt;font-weight:bold}'+
- '#certificateDetailContent .tpl-name{position:absolute;z-index:2;top:44%;left:10%;width:80%;min-height:3.2%;display:flex;align-items:center;justify-content:center;border-bottom:2px dotted #5c3a14;text-align:center;font-size:19pt;font-weight:bold;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px 7px;box-sizing:border-box}'+
- '#certificateDetailContent .tpl-award-copy{position:absolute;z-index:2;top:53%;left:13%;width:74%;text-align:center;font-size:13pt;line-height:1.5;font-weight:600}'+
- '#certificateDetailContent .tpl-signature{position:absolute;z-index:2;top:70%;left:30%;width:40%;text-align:center;font-size:11pt;line-height:1.5}'+
- '#certificateDetailContent .tpl-signature-line{display:block;margin:42px auto 0;width:78%;border-bottom:1px dotted #5c3a14;height:1px}'+
- '#certificateDetailContent .tpl-back-brand{position:absolute;z-index:2;top:8.3%;left:12%;width:76%;text-align:center;font-family:Arial,sans-serif;font-size:8pt;font-weight:800;letter-spacing:2px;color:#56330f}'+
- '#certificateDetailContent .tpl-back-title{position:absolute;z-index:2;top:11.6%;left:7%;width:86%;text-align:center;font-size:18pt;font-weight:bold;color:#4a2d0c;letter-spacing:.5px}'+
- '#certificateDetailContent .tpl-back-subtitle{position:absolute;z-index:2;top:14.1%;left:7%;width:86%;text-align:center;font-size:12pt;font-weight:bold;color:#70470e}'+
- '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:16%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:7pt;color:#3d2a16}'+
- '#certificateDetailContent .tpl-table{position:absolute;z-index:2;left:7.4%;top:18%;width:85.2%;height:47.5%;display:grid;grid-template-rows:1.15fr repeat(27,1fr);border:1px solid #8b611d;box-sizing:border-box;background:rgba(255,249,232,.97);font-family:Arial,sans-serif}'+
- '#certificateDetailContent .tpl-table-head,#certificateDetailContent .tpl-row{display:grid;grid-template-columns:7% 77% 16%;min-height:0}'+
- '#certificateDetailContent .tpl-table-head{background:linear-gradient(#f7d36d,#d9a63a);font-size:7pt;font-weight:bold;color:#3e290d;border-bottom:1px solid #8b611d}'+
- '#certificateDetailContent .tpl-table-head span,#certificateDetailContent .tpl-row span{display:flex;align-items:center;min-width:0;padding:1px 4px;box-sizing:border-box;border-right:1px solid rgba(111,78,31,.65)}'+
- '#certificateDetailContent .tpl-table-head span:last-child,#certificateDetailContent .tpl-row span:last-child{border-right:0}'+
- '#certificateDetailContent .tpl-table-head span{justify-content:center;text-align:center}'+
- '#certificateDetailContent .tpl-row{border-bottom:1px solid rgba(111,78,31,.55);font-size:6.25pt;line-height:1.12;color:#2f2418}'+
- '#certificateDetailContent .tpl-row:last-child{border-bottom:0}'+
- '#certificateDetailContent .tpl-no,#certificateDetailContent .tpl-grade{justify-content:center;text-align:center}'+
- '#certificateDetailContent .tpl-requirement{overflow:hidden;display:block;padding-top:2px!important;padding-bottom:2px!important;align-content:center;overflow-wrap:anywhere}'+
- '#certificateDetailContent .tpl-back-sign{position:absolute;z-index:2;top:67.5%;left:55%;width:35%;text-align:center;font-size:9pt;line-height:1.4}'+
- '#certificateDetailContent .tpl-back-signline{display:block;margin:34px auto 0;width:82%;border-bottom:1px dotted #5c3a14}'+
- '#certificateDetailContent .certificate-screen-actions{max-width:19.05cm;margin:0 auto 12px}'+
- '@media screen and (max-width:700px){#certificateDetailContent .template-page{width:100%;height:auto;aspect-ratio:1414/2000}#certificateDetailContent .tpl-brand,#certificateDetailContent .tpl-back-brand{font-size:clamp(4px,1.05vw,8pt)}#certificateDetailContent .tpl-front-title{font-size:clamp(10px,3.6vw,27pt)}#certificateDetailContent .tpl-front-subtitle{font-size:clamp(7px,2.2vw,16pt)}#certificateDetailContent .tpl-number{font-size:clamp(5px,1.25vw,10pt)}#certificateDetailContent .tpl-recipient-label{font-size:clamp(7px,2.1vw,16pt)}#certificateDetailContent .tpl-name{font-size:clamp(8px,2.6vw,19pt)}#certificateDetailContent .tpl-award-copy{font-size:clamp(6px,1.7vw,13pt)}#certificateDetailContent .tpl-signature{font-size:clamp(5px,1.4vw,11pt)}#certificateDetailContent .tpl-back-title{font-size:clamp(7px,2.4vw,18pt)}#certificateDetailContent .tpl-back-subtitle{font-size:clamp(5px,1.6vw,12pt)}#certificateDetailContent .tpl-meta{font-size:clamp(3.5px,.9vw,7pt)}#certificateDetailContent .tpl-table-head{font-size:clamp(3.5px,.9vw,7pt)}#certificateDetailContent .tpl-row{font-size:clamp(3.2px,.8vw,6.25pt)}#certificateDetailContent .tpl-back-sign{font-size:clamp(4px,1.1vw,9pt)}}'+
- '@page{size:19.05cm 25.4cm;margin:0}'+
- '@media print{body *{visibility:hidden!important}#certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}#certificateDetailPanel{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}#certificateDetailContent .certificate-screen-actions{display:none!important}#certificateDetailContent .template-page{width:19.05cm!important;height:25.4cm!important;max-width:none!important;margin:0!important;box-shadow:none!important}#certificateDetailContent .template-page:last-child{page-break-after:auto;break-after:auto}}'+
+ '#certificateDetailContent .tpl-front-label{position:absolute;z-index:2;top:27.5%;left:12%;width:76%;text-align:center;font-size:clamp(12px,1.35vw,18pt);font-weight:600;color:#2d281f}'+
+ '#certificateDetailContent .tpl-front-name{position:absolute;z-index:2;top:32.5%;left:10%;width:80%;min-height:4.3%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(16px,2.1vw,27pt);font-weight:800;letter-spacing:.3px;text-transform:uppercase;overflow-wrap:anywhere;color:#242017;text-shadow:0 1px 1px rgba(255,250,232,.85);padding:0 10px;box-sizing:border-box}'+
+ '#certificateDetailContent .tpl-front-number{position:absolute;z-index:2;top:38.3%;left:15%;width:70%;text-align:center;font-family:Arial,sans-serif;font-size:clamp(8px,.85vw,11pt);font-weight:600;color:#493a22}'+
+ '#certificateDetailContent .tpl-front-copy{position:absolute;z-index:2;top:43%;left:14%;width:72%;text-align:center;font-size:clamp(9px,1vw,13pt);line-height:1.5;color:#3d3426;text-shadow:0 1px 1px rgba(255,250,232,.8)}'+
+ '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:33.5%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:clamp(6px,.7vw,9pt);font-weight:600;color:#273e34}'+
+ '#certificateDetailContent .tpl-table-wrap{position:absolute;z-index:2;left:6.3%;top:37%;width:87.4%;height:51%;overflow:hidden}'+
+ '#certificateDetailContent .tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.88);font-family:Arial,sans-serif;font-size:clamp(5.5px,.58vw,7.4pt);line-height:1.18;color:#28251f}'+
+ '#certificateDetailContent .tpl-table th,#certificateDetailContent .tpl-table td{border:1px solid rgba(92,75,43,.72);padding:2px 5px;vertical-align:middle}'+
+ '#certificateDetailContent .tpl-table thead th{height:25px;background:#245b45;color:#fff;text-align:center;font-size:clamp(6px,.65vw,8pt);font-weight:700}'+
+ '#certificateDetailContent .tpl-table tbody tr{height:3.55%}'+
+ '#certificateDetailContent .tpl-table th:first-child,#certificateDetailContent .tpl-table td:first-child{width:6%;text-align:center}'+
+ '#certificateDetailContent .tpl-table th:nth-child(2),#certificateDetailContent .tpl-table td:nth-child(2){width:78%;text-align:left}'+
+ '#certificateDetailContent .tpl-table th:last-child,#certificateDetailContent .tpl-table td:last-child{width:16%;text-align:center}'+
+ '#certificateDetailContent .tpl-table td.tpl-requirement{overflow-wrap:anywhere}'+
+ '#certificateDetailContent .tpl-table td.tpl-grade{font-weight:700}'+
+ '#certificateDetailContent .certificate-screen-actions{max-width:19.05cm;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}'+
+ '#certificateDetailContent .certificate-screen-actions .sub{font-size:13px}'+
+ '@media(max-width:700px){#certificateDetailContent .template-page{width:100%;margin-bottom:12px}#certificateDetailContent .tpl-table{font-size:clamp(4px,1.05vw,6.5pt)}#certificateDetailContent .tpl-table th,#certificateDetailContent .tpl-table td{padding:1px 2px}#certificateDetailContent .tpl-table thead th{height:auto}#certificateDetailContent .tpl-meta{font-size:clamp(4px,.9vw,7pt)}}'+
+ '@page{size:19.05cm 26.94cm;margin:0}'+
+ '@media print{body *{visibility:hidden!important}#certificateDetailPanel,#certificateDetailPanel *{visibility:visible!important}#certificateDetailPanel{display:block!important;position:absolute!important;left:0!important;top:0!important;width:19.05cm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}#certificateDetailContent .certificate-screen-actions{display:none!important}#certificateDetailContent .template-page{width:19.05cm!important;height:26.94cm!important;aspect-ratio:auto!important;margin:0!important;page-break-after:always!important;break-after:page!important}#certificateDetailContent .template-page:last-child{page-break-after:auto!important;break-after:auto!important}}'+
  '</style>';
- const watermark='<div class="tpl-watermark">'+ambalanName+'</div>';
- const page1='<article class="template-page template-front"><img class="tpl-bg" src="assets/sertifikat/template-laksana-depan.svg" alt="">'+watermark+
-  '<div class="tpl-brand">GERAKAN PRAMUKA</div><div class="tpl-front-title">SERTIFIKAT</div><div class="tpl-front-subtitle">SKU LAKSANA</div>'+
-  '<div class="tpl-number">Nomor: '+esc(cert.certificate_number||"—")+'</div><div class="tpl-recipient-label">Diberikan kepada</div>'+
-  '<div class="tpl-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+
-  '<div class="tpl-award-copy">atas keberhasilannya dalam memenuhi<br> Syarat Kecakapan Umum (SKU) Laksana<br> Gerakan Pramuka.</div>'+
-  '<div class="tpl-signature">Pembina<span class="tpl-signature-line"></span></div></article>';
- const page2='<article class="template-page template-back"><img class="tpl-bg" src="assets/sertifikat/template-laksana-belakang.svg" alt="">'+watermark+
-  '<div class="tpl-back-brand">GERAKAN PRAMUKA — SMAN 1 RANCAH</div><div class="tpl-back-title">REKAPITULASI PENILAIAN</div><div class="tpl-back-subtitle">SKU LAKSANA</div>'+
+ const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"";
+ const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
+  (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
+  '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+
+  '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
+  '<div class="tpl-front-copy">Atas keberhasilannya memenuhi Syarat Kecakapan Umum (SKU) Laksana<br>Gerakan Pramuka · '+esc(date)+'</div></article>';
+ const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
-  '<div class="tpl-table"><div class="tpl-table-head"><span>No.</span><span>Butir Syarat Kecakapan Umum</span><span>Predikat</span></div>'+rows+'</div>'+
-  '<div class="tpl-back-sign">Pembina<span class="tpl-back-signline"></span></div></article>';
- content.innerHTML=style+'<div class="certificate-screen-actions no-print"><span class="sub">Sertifikat SKU Laksana · Template baru · 27 butir resmi dari daftar penilaian SI PRAM · Ukuran cetak 19,05 × 25,4 cm.</span></div>'+page1+page2;
- panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div></article>';
+ content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat SKU Laksana · '+esc(ambalanName)+' · 27 butir penilaian</span><button class="btn light" type="button" onclick="window.print()">Cetak / Simpan PDF</button></div>'+page1+page2;
+ panel.hidden=false;
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function issueCertificate(event){
  event.preventDefault();
