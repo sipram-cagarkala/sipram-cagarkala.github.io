@@ -1086,6 +1086,7 @@ function showCertificateDetailLegacy(certificateId){
 function showCertificateDetail(certificateId){
  const cert=certificateRows.find(x=>x.id===certificateId);if(!cert)return;
  if(cert.type!=="sku_laksana"){showCertificateDetailLegacy(certificateId);return;}
+ const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
  const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
