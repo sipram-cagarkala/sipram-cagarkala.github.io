@@ -1104,9 +1104,9 @@ function showCertificateDetail(certificateId){
  const isSkk=cert.type==="skk";
  const certificateLabel=isSkk?"SKK":isBantara?"SKU Bantara":"SKU Laksana";
  const requirementHeading=isSkk?"SYARAT KECAKAPAN KHUSUS":("SYARAT KECAKAPAN UMUM "+(isBantara?"BANTARA":"LAKSANA"));
- const frontAwardText=isSkk
-  ?"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan Syarat Kecakapan Khusus serta aktif dalam kegiatan kepramukaan."
-  :"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum "+certificateLabel+" serta aktif dalam kegiatan kepramukaan.";
+ const frontAwardHtml=isSkk
+  ?"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan <strong>Syarat Kecakapan Khusus</strong> serta aktif dalam kegiatan kepramukaan."
+  :"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh <strong>Syarat Kecakapan Umum "+(isBantara?"Bantara":"Laksana")+"</strong> serta aktif dalam kegiatan kepramukaan.";
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
@@ -1194,7 +1194,7 @@ function showCertificateDetail(certificateId){
  const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
-  '<div class="tpl-front-note">'+esc(frontAwardText)+'</div>'+
+  '<div class="tpl-front-note">'+frontAwardHtml+'</div>'+
   '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>'+
   (token?'<div class="tpl-front-qr"><img src="'+qrUrl+'" alt="QR Code verifikasi sertifikat"></div>':'')+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
