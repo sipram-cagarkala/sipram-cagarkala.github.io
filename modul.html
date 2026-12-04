@@ -1120,6 +1120,10 @@ function showCertificateDetail(certificateId){
  '#certificateDetailContent .tpl-table th:last-child,#certificateDetailContent .tpl-table td:last-child{width:16%;text-align:center}'+
  '#certificateDetailContent .tpl-table td.tpl-requirement{overflow-wrap:anywhere}'+
  '#certificateDetailContent .tpl-table td.tpl-grade{font-weight:700}'+
+  '#certificateDetailContent .tpl-signature{position:absolute;z-index:2;top:84.2%;right:8%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:clamp(7px,.78vw,10pt);line-height:1.35;color:#302b22}'+
+  '#certificateDetailContent .tpl-signature .sign-role{margin-top:2px;font-weight:600}'+
+  '#certificateDetailContent .tpl-signature .sign-space{height:34px}'+
+  '#certificateDetailContent .tpl-signature .sign-line{white-space:nowrap;letter-spacing:.2px}'+
  '#certificateDetailContent .certificate-screen-actions{max-width:19.05cm;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}'+
  '#certificateDetailContent .certificate-screen-actions .sub{font-size:13px}'+
  '@media(max-width:700px){#certificateDetailContent .template-page{width:100%;margin-bottom:12px}#certificateDetailContent .tpl-table{font-size:clamp(4px,1.05vw,6.5pt)}#certificateDetailContent .tpl-table th,#certificateDetailContent .tpl-table td{padding:1px 2px}#certificateDetailContent .tpl-table thead th{height:auto}#certificateDetailContent .tpl-meta{font-size:clamp(4px,.9vw,7pt)}}'+
@@ -1134,7 +1138,7 @@ function showCertificateDetail(certificateId){
   '<div class="tpl-front-copy">Atas keberhasilannya memenuhi Syarat Kecakapan Umum (SKU) Laksana<br>Gerakan Pramuka · '+esc(date)+'</div></article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
-  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div></article>';
+  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+\n  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div>NTA. ................................</div></div></article>';
  content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat SKU Laksana · '+esc(ambalanName)+' · 27 butir penilaian</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
