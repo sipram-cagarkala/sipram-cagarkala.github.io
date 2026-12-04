@@ -1126,8 +1126,9 @@ function showCertificateDetail(certificateId){
  '#certificateDetailContent .tpl-front-note{position:absolute;z-index:2;top:56%;left:12%;width:76%;font-family:Georgia,"Times New Roman",serif;font-size:15pt;font-weight:400;line-height:1.5;text-align:center;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}'+
  '#certificateDetailContent .tpl-front-signature{position:absolute;z-index:2;top:70%;left:29%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:15pt;line-height:1.42;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}'+
  '#certificateDetailContent .tpl-front-signature .sign-role{font-weight:700;margin-top:2px}'+
- '#certificateDetailContent .tpl-front-signature .sign-space{height:30px}'+
+ '#certificateDetailContent .tpl-front-signature .sign-space{height:40px}'+
  '#certificateDetailContent .tpl-front-signature .sign-line{white-space:nowrap;letter-spacing:.2px}'+
+ '#certificateDetailContent .tpl-front-signature .sign-nta{font-size:13pt}'+
  '#certificateDetailContent .tpl-front-qr{position:absolute;z-index:2;top:86%;left:0;width:100%;display:flex;justify-content:center;align-items:center}'+
  '#certificateDetailContent .tpl-front-qr img{width:2cm;height:2cm;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box}'+
  '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:clamp(7px,.82vw,10pt);font-weight:700;color:#273e34}'+
@@ -1156,7 +1157,7 @@ function showCertificateDetail(certificateId){
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
   '<div class="tpl-front-note">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum Laksana serta aktif dalam kegiatan kepramukaan.</div>'+
-  '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div>NTA. ................................</div></div>'+
+  '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>'+
   (token?'<div class="tpl-front-qr"><img src="'+qrUrl+'" alt="QR Code verifikasi sertifikat"></div>':'')+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '</article>';
