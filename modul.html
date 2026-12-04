@@ -1085,7 +1085,9 @@ function showCertificateDetailLegacy(certificateId){
 }
 function showCertificateDetail(certificateId){
  const cert=certificateRows.find(x=>x.id===certificateId);if(!cert)return;
- if(cert.type!=="sku_laksana"){showCertificateDetailLegacy(certificateId);return;}
+ if(!["sku_laksana","sku_bantara"].includes(cert.type)){showCertificateDetailLegacy(certificateId);return;}
+ const isBantara=cert.type==="sku_bantara";
+ const certificateLabel=isBantara?"SKU Bantara":"SKU Laksana";
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
@@ -1104,10 +1106,11 @@ function showCertificateDetail(certificateId){
   '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalanDisplay)+'</span></div></div>';
  const frontImage=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
  const backImage=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
- const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type==="laksana");
+ const watermarkImage=isPutri?"ambalan_putri.jpg":"ambalan_putra.jpg";
+ const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type===(isBantara?"bantara":"laksana"));
  const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
  const gradeMap=new Map(items.map(x=>[Number(x.requirement_no),x.grade]));
- const requirements=Array.isArray(skuRequirements.laksana)?skuRequirements.laksana:[];
+ const requirements=Array.isArray(skuRequirements[isBantara?"bantara":"laksana"])?skuRequirements[isBantara?"bantara":"laksana"]:[];
  const rows=requirements.map((requirement,i)=>{
   const grade=gradeMap.get(i+1);
   const gradeLabel=grade==="baik"?"Baik":grade==="istimewa"?"Istimewa":grade==="belum_dinilai"?"Belum dinilai":(grade||"—");
@@ -1116,6 +1119,7 @@ function showCertificateDetail(certificateId){
  const css='<style>'+
  '#certificateDetailContent .template-page{position:relative;box-sizing:border-box;width:min(100%,19.05cm);aspect-ratio:1414/2000;height:auto;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page;background:#f7f1df;color:#2d281f;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '#certificateDetailContent .tpl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}'+
+ '#certificateDetailContent .tpl-watermark{position:absolute;z-index:1;left:50%;top:50%;width:42%;height:auto;max-height:42%;object-fit:contain;transform:translate(-50%,-50%);opacity:.075;pointer-events:none}'+
  '#certificateDetailContent .tpl-front-label{position:absolute;z-index:2;top:27.5%;left:12%;width:76%;text-align:center;font-size:clamp(12px,1.35vw,18pt);font-weight:600;color:#2d281f}'+
  '#certificateDetailContent .tpl-front-name{position:absolute;z-index:2;top:34%;left:10%;width:80%;min-height:4.3%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(20px,3vw,34pt);font-weight:800;letter-spacing:.3px;text-transform:uppercase;overflow-wrap:anywhere;color:#242017;text-shadow:0 1px 1px rgba(255,250,232,.85);padding:0 10px;box-sizing:border-box}'+
   '#certificateDetailContent .tpl-front-name:after{content:"";position:absolute;left:27%;right:27%;bottom:5px;height:2px;background:linear-gradient(90deg,transparent,#b18a3d 18%,#b18a3d 82%,transparent)}'+
@@ -1155,18 +1159,20 @@ function showCertificateDetail(certificateId){
  '</style>';
  const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"";
  const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
+  (isBantara?'<img class="tpl-watermark" src="'+watermarkImage+'" alt="">':'')+
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
-  '<div class="tpl-front-note">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum Laksana serta aktif dalam kegiatan kepramukaan.</div>'+
+  '<div class="tpl-front-note">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum '+certificateLabel+' serta aktif dalam kegiatan kepramukaan.</div>'+
   '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>'+
   (token?'<div class="tpl-front-qr"><img src="'+qrUrl+'" alt="QR Code verifikasi sertifikat"></div>':'')+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '</article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
+  (isBantara?'<img class="tpl-watermark" src="'+watermarkImage+'" alt="">':'')+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
   '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div></article>';
- content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat SKU Laksana · '+esc(ambalanName)+' · 27 butir penilaian</span></div>'+page1+page2;
+ content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat '+certificateLabel+' · '+esc(ambalanName)+' · '+requirements.length+' butir penilaian</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
