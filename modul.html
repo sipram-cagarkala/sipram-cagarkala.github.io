@@ -1016,9 +1016,6 @@ function showCertificateDetailLegacy(certificateId){
  const birth=participant.birthplace||participant.birth_date
   ?[participant.birthplace,participant.birth_date?new Date(participant.birth_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):""].filter(Boolean).join(", "):"—";
  const gudep=participant.gudep||cert.gudep||"—";
- const token=cert.qr_token||cert.verification_token||cert.token||cert.public_token||"";
- const verifyUrl=token?"https://sipram-cagarkala.github.io/verifikasi.html?token="+encodeURIComponent(token):"";
- const qrUrl=verifyUrl?"https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(verifyUrl):"";
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
  const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
  const ambalan=isPutri?"Cempaka Larang":ambalanValue.includes("putra")||ambalanValue.includes("sanca")?"Sanca Rangga Nurgaha":(participant.ambalan||cert.ambalan_code||"—");
@@ -1097,6 +1094,9 @@ function showCertificateDetail(certificateId){
  const ambalanDisplay=isPutri?"Cempaka Larang":"Sanca Rangga Nurgaha";
  const birth=participant.birthplace||participant.birth_date?[participant.birthplace,participant.birth_date?new Date(participant.birth_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):""].filter(Boolean).join(", "):"—";
  const gudep=participant.gudep||cert.gudep||"—";
+ const token=cert.qr_token||cert.verification_token||cert.token||cert.public_token||"";
+ const verifyUrl=token?"https://sipram-cagarkala.github.io/verifikasi.html?token="+encodeURIComponent(token):"";
+ const qrUrl=verifyUrl?"https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data="+encodeURIComponent(verifyUrl):"";
  const frontMeta='<div class="tpl-front-meta">'+
   '<div><span>Tempat / Tanggal Lahir</span><b>:</b><span>'+esc(birth)+'</span></div>'+
   '<div><span>Pangkalan / Gugus Depan</span><b>:</b><span>SMAN 1 Rancah / '+esc(gudep)+'</span></div>'+
