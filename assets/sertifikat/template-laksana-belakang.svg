@@ -1,35 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1414 2000" width="1414" height="2000">
+<svg xmlns="http://www.w3.org/2000/svg" width="1414" height="2000" viewBox="0 0 1414 2000">
 <defs>
- <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset=".52" stop-color="#fff4d9"/><stop offset="1" stop-color="#fff9e9"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#d49a24"/><stop offset=".7" stop-color="#f8d66d"/><stop offset="1" stop-color="#9c6714"/></linearGradient>
- <pattern id="grain" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 14L14 0M14 28L28 14" stroke="#c99c48" stroke-opacity=".07" stroke-width="1"/></pattern>
- <g id="corner" fill="none" stroke="url(#gold)" stroke-width="8"><path d="M0 210V35Q0 0 35 0H210"/><path d="M18 170V48Q18 18 48 18H170"/><path d="M30 125Q90 115 125 30M45 90Q88 82 90 45"/></g>
- <g id="leaf" fill="#d6aa4c" fill-opacity=".14"><ellipse rx="15" ry="35" transform="rotate(-38) translate(0 -25)"/><ellipse rx="15" ry="35" transform="rotate(38) translate(0 -25)"/></g>
- <g id="wreath" fill="none" stroke="#d7ae55" stroke-opacity=".16" stroke-width="4">
-  <path d="M707 1420C510 1410 330 1190 310 900C295 650 450 475 650 430M707 1420C904 1410 1084 1190 1104 900C1119 650 964 475 764 430" />
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset=".5" stop-color="#fff2d1"/><stop offset="1" stop-color="#fff9e8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a2"/><stop offset=".22" stop-color="#d69d2e"/><stop offset=".5" stop-color="#ffe28a"/><stop offset=".78" stop-color="#b77a1b"/><stop offset="1" stop-color="#f9d76d"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#18395f"/><stop offset=".5" stop-color="#071c37"/><stop offset="1" stop-color="#18395f"/></linearGradient>
+ <pattern id="texture" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 18Q9 0 18 18T36 18M18 0Q0 9 18 18T18 36" fill="none" stroke="#c69a45" stroke-opacity=".08" stroke-width="1.4"/></pattern>
+ <g id="corner" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 250V48Q8 8 48 8H250"/><path d="M28 185V62Q28 28 62 28H185"/><path d="M42 135Q104 130 135 42"/><path d="M48 95Q83 91 95 48"/><path d="M8 220Q78 202 102 145"/>
+  <path d="M45 45Q80 12 105 54Q80 80 45 45Z" fill="#d7a63d" fill-opacity=".35"/><path d="M85 85Q120 50 145 92Q120 120 85 85Z" fill="#d7a63d" fill-opacity=".25"/>
  </g>
+ <g id="laurel" fill="none" stroke="#c99c43" stroke-opacity=".16" stroke-width="5">
+  <path d="M707 1370C500 1350 330 1170 330 920C330 700 455 540 640 485"/>
+  <path d="M707 1370C914 1350 1084 1170 1084 920C1084 700 959 540 774 485"/>
+  <path d="M400 1120q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M425 1064q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M450 1008q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M475 952q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M500 896q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M525 840q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M550 784q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M575 728q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M600 672q-75 -6 -68 -70q62 -5 68 70Z"/><path d="M625 616q-75 -6 -68 -70q62 -5 68 70Z"/>
+  <path d="M1014 1120q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M989 1064q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M964 1008q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M939 952q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M914 896q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M889 840q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M864 784q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M839 728q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M814 672q75 -6 68 -70q-62 -5 -68 70Z"/><path d="M789 616q75 -6 68 -70q-62 -5 -68 70Z"/>
+ </g>
+ <g id="sprout" fill="#57350f">
+  <path d="M0 -72C-25 -38 -14 -7 0 17C14 -7 25 -38 0 -72Z"/>
+  <path d="M-5 15C-76 -28 -105 19 -66 53C-39 77 -10 49 5 27C28 59 62 76 83 42C106 6 57 -29 5 15Z"/>
+  <path d="M-4 24C-14 52 -21 79 -17 108H-1C-3 78 2 49 10 26Z"/>
+ </g>
+ <g id="flourish" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"><path d="M0 0q55 18 85 -35q-8 54 45 62q-54 18 -42 70q-35 -46 -88 -18q35 -37 0 -79Z"/><path d="M20 10q25 10 42 -14q-3 28 24 34"/></g>
 </defs>
-<rect width="1414" height="2000" fill="url(#paper)"/><rect width="1414" height="2000" fill="url(#grain)"/>
-<rect x="22" y="22" width="1370" height="1956" rx="8" fill="none" stroke="url(#gold)" stroke-width="17"/>
-<rect x="42" y="42" width="1330" height="1916" rx="6" fill="none" stroke="#9d6b19" stroke-width="3"/>
-<rect x="54" y="54" width="1306" height="1892" rx="4" fill="none" stroke="#e9c56a" stroke-width="2"/>
-<use href="#corner" x="40" y="40"/><use href="#corner" transform="translate(1374 40) scale(-1 1)"/><use href="#corner" transform="translate(40 1960) scale(1 -1)"/><use href="#corner" transform="translate(1374 1960) scale(-1 -1)"/>
-<g transform="translate(707 165)" fill="#5a3510">
- <path d="M0 -85C-18 -52 -11 -20 0 4C12 -22 18 -54 0 -85Z"/>
- <path d="M-4 7C-65 -26 -93 13 -61 46C-39 69 -8 48 5 23C24 54 55 69 76 42C99 10 57 -24 5 8Z"/>
- <path d="M-2 14C-13 38 -19 64 -16 88L-2 88C-3 61 2 38 8 17Z"/>
-</g>
-<g opacity=".95">
- <path d="M0 1690Q350 1850 707 1690Q1064 1850 1414 1690V2000H0Z" fill="#102b4c"/>
- <path d="M0 1666Q350 1826 707 1666Q1064 1826 1414 1666" fill="none" stroke="url(#gold)" stroke-width="24"/>
- <path d="M0 1800Q350 1960 707 1800Q1064 1960 1414 1800" fill="none" stroke="url(#gold)" stroke-width="18"/>
- <path d="M0 1840Q350 2000 707 1840Q1064 2000 1414 1840" fill="none" stroke="#f6e4b2" stroke-width="9"/>
-</g>
-<circle cx="707" cy="1845" r="83" fill="#0e2949" stroke="url(#gold)" stroke-width="14"/>
-<circle cx="707" cy="1845" r="67" fill="none" stroke="#f5d36d" stroke-width="3"/>
-<path d="M707 1788C686 1818 694 1836 707 1848C720 1836 728 1818 707 1788ZM707 1845C672 1829 659 1853 682 1872C693 1880 702 1871 707 1862C712 1871 721 1880 732 1872C755 1853 742 1829 707 1845ZM702 1855L700 1900H714L712 1855Z" fill="#e6bd55"/>
-<use href="#wreath"/>
-<g fill="#d7ad55" fill-opacity=".17">
- <ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(0)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(30)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(60)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(90)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(120)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(150)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(180)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(210)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(240)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(270)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(300)"/><ellipse cx="0" cy="-28" rx="17" ry="36" transform="translate(707 1000) rotate(330)"/>
-</g>
+<rect width="1414" height="2000" fill="url(#paper)"/><rect width="1414" height="2000" fill="url(#texture)"/>
+<!-- deep navy frame and gold double keyline -->
+<rect x="13" y="13" width="1388" height="1974" rx="8" fill="none" stroke="url(#navy)" stroke-width="25"/>
+<rect x="28" y="28" width="1358" height="1944" rx="5" fill="none" stroke="url(#gold)" stroke-width="13"/>
+<rect x="49" y="49" width="1316" height="1902" rx="3" fill="none" stroke="#805719" stroke-width="2.5"/>
+<rect x="59" y="59" width="1296" height="1882" fill="none" stroke="#f2d78b" stroke-width="2"/>
+<use href="#corner" x="43" y="43"/><use href="#corner" transform="translate(1371 43) scale(-1 1)"/><use href="#corner" transform="translate(43 1957) scale(1 -1)"/><use href="#corner" transform="translate(1371 1957) scale(-1 -1)"/>
+<!-- fine ornamental side curls -->
+<g opacity=".45"><use href="#flourish" transform="translate(82 690) scale(.55)"/><use href="#flourish" transform="translate(1332 690) scale(-.55 .55)"/><use href="#flourish" transform="translate(82 1260) scale(.55)"/><use href="#flourish" transform="translate(1332 1260) scale(-.55 .55)"/></g>
+<!-- subtle center watermark -->
+<use href="#laurel"/>
+<g transform="translate(707 990)" opacity=".075" fill="#bd8b2d"><use href="#sprout" transform="scale(3.1)"/></g>
+<!-- top logo medallion surround -->
+<circle cx="707" cy="155" r="82" fill="#fff6df" stroke="url(#gold)" stroke-width="10"/>
+<circle cx="707" cy="155" r="70" fill="none" stroke="#a77a28" stroke-width="2"/>
+<use href="#sprout" transform="translate(707 142) scale(.67)"/>
+<!-- navy gold lower ribbons -->
+<path d="M13 1665Q350 1810 707 1665Q1064 1810 1401 1665V1987H13Z" fill="url(#navy)"/>
+<path d="M13 1652Q350 1797 707 1652Q1064 1797 1401 1652" fill="none" stroke="url(#gold)" stroke-width="24"/>
+<path d="M13 1802Q350 1947 707 1802Q1064 1947 1401 1802" fill="none" stroke="url(#gold)" stroke-width="17"/>
+<path d="M13 1840Q350 1985 707 1840Q1064 1985 1401 1840" fill="none" stroke="#fff0b6" stroke-width="5"/>
+<!-- lower central fleur medallion -->
+<circle cx="707" cy="1852" r="82" fill="url(#navy)" stroke="url(#gold)" stroke-width="14"/>
+<circle cx="707" cy="1852" r="67" fill="none" stroke="#f7d77a" stroke-width="3"/>
+<path d="M707 1795C682 1827 694 1842 707 1854C720 1842 732 1827 707 1795ZM707 1850C670 1833 657 1860 683 1879C695 1887 702 1876 707 1868C712 1876 719 1887 731 1879C757 1860 744 1833 707 1850ZM702 1860L699 1908H715L712 1860Z" fill="#f0c75e"/>
 </svg>
