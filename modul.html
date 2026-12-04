@@ -906,10 +906,13 @@ function updateCertificateEligibility(){
  const participantId=$("certParticipant").value,type=$("certType").value;
  const result=certificateEligibility(participantId,type);
  const box=$("certEligibility"),submit=$("certSubmit");
- box.className="notice"+(result.eligible?"":" error");
+ const alreadyIssued=result.problems.length===1&&result.problems[0]==="Peserta sudah memiliki sertifikat valid untuk jenis ini.";
+ box.className="notice"+(result.eligible||alreadyIssued?"":" error");
  box.textContent=result.eligible
   ?"Pemeriksaan awal lolos. Peserta memenuhi syarat untuk mengajukan penerbitan. Validasi akhir tetap dilakukan oleh server."
-  :"Belum dapat diterbitkan: "+result.problems.join(" ");
+  :alreadyIssued
+   ?"Sertifikat "+(type==="sku_bantara"?"SKU Bantara":type==="sku_laksana"?"SKU Laksana":"SKK")+" untuk peserta ini sudah berhasil diterbitkan. Pilih jenis sertifikat atau peserta lain jika ingin menerbitkan sertifikat berikutnya."
+   :"Belum dapat diterbitkan: "+result.problems.join(" ");
  submit.disabled=!result.eligible;
 }
 async function loadCertificates(){
