@@ -1106,7 +1106,6 @@ function showCertificateDetail(certificateId){
   '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalanDisplay)+'</span></div></div>';
  const frontImage=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
  const backImage=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
- const watermarkImage=isPutri?"ambalan_putri.jpg":"ambalan_putra.jpg";
  const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type===(isBantara?"bantara":"laksana"));
  const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
  const gradeMap=new Map(items.map(x=>[Number(x.requirement_no),x.grade]));
@@ -1159,7 +1158,6 @@ function showCertificateDetail(certificateId){
  '</style>';
  const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"";
  const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
-  (isBantara?'<img class="tpl-watermark" src="'+watermarkImage+'" alt="">':'')+
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
   '<div class="tpl-front-note">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum '+certificateLabel+' serta aktif dalam kegiatan kepramukaan.</div>'+
@@ -1168,7 +1166,6 @@ function showCertificateDetail(certificateId){
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '</article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
-  (isBantara?'<img class="tpl-watermark" src="'+watermarkImage+'" alt="">':'')+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
   '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div></article>';
