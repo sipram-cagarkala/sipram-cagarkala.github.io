@@ -932,10 +932,21 @@ async function loadCertificates(){
  participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
  certificateRows=cr.data||[];
  certificateData={assessments:ar.data||[],items:ir.data||[],skk:sr.data||[]};
- const eligibleSku=participantOptions.filter(p=>
-  ["sku_bantara","sku_laksana"].some(type=>certificateEligibility(p.id,type).eligible)
- ).length;
- const eligibleSkk=participantOptions.filter(p=>certificateEligibility(p.id,"skk").eligible).length;
+ // Metrik rekap tidak boleh bergantung pada validasi duplikat sertifikat.
+ // Peserta tetap dihitung memenuhi SKU meskipun sertifikatnya sudah diterbitkan.
+ const eligibleSku=participantOptions.filter(p=>{
+  if(p.status!=="aktif")return false;
+  return ["bantara","laksana"].some(assessmentType=>{
+   const assessment=certificateData.assessments.find(x=>x.participant_id===p.id&&x.type===assessmentType);
+   if(!assessment||!["memenuhi_syarat","sudah_diterbitkan"].includes(assessment.status))return false;
+   const required=assessmentType==="bantara"?28:27;
+   const items=certificateData.items.filter(x=>x.assessment_id===assessment.id);
+   const numbered=new Set(items.map(x=>Number(x.requirement_no)).filter(no=>Number.isInteger(no)&&no>=1&&no<=required));
+   return numbered.size===required&&items.every(x=>["baik","istimewa"].includes(x.grade));
+  });
+ }).length;
+ // Indikator pencatatan SKK menghitung peserta unik yang memiliki data SKK.
+ const eligibleSkk=new Set(certificateData.skk.map(x=>x.participant_id).filter(id=>participantOptions.some(p=>p.id===id))).size;
  $("metrik").innerHTML=
   '<div class="metric"><strong>'+certificateRows.length+'</strong><span>Sertifikat tercatat</span></div>'+
   '<div class="metric"><strong>'+eligibleSku+'</strong><span>Peserta memenuhi syarat SKU</span></div>'+
