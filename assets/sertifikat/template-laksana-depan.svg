@@ -34,9 +34,9 @@
 <use href="#laurel"/>
 <g transform="translate(707 990)" opacity=".075" fill="#bd8b2d"><use href="#sprout" transform="scale(3.1)"/></g>
 <!-- top logo medallion surround -->
-<circle cx="707" cy="155" r="82" fill="#fff6df" stroke="url(#gold)" stroke-width="10"/>
-<circle cx="707" cy="155" r="70" fill="none" stroke="#a77a28" stroke-width="2"/>
-<use href="#sprout" transform="translate(707 142) scale(.67)"/>
+<circle cx="707" cy="100" r="57" fill="#fff6df" stroke="url(#gold)" stroke-width="10"/>
+<circle cx="707" cy="100" r="47" fill="none" stroke="#a77a28" stroke-width="2"/>
+<use href="#sprout" transform="translate(707 91) scale(.47)"/>
 <!-- navy gold lower ribbons -->
 <path d="M13 1665Q350 1810 707 1665Q1064 1810 1401 1665V1987H13Z" fill="url(#navy)"/>
 <path d="M13 1652Q350 1797 707 1652Q1064 1797 1401 1652" fill="none" stroke="url(#gold)" stroke-width="24"/>
