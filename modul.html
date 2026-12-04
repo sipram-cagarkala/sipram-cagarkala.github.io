@@ -1091,6 +1091,14 @@ function showCertificateDetail(certificateId){
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
  const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
  const ambalanName=isPutri?"CEMPAKA LARANG":"SANCA RANGGA NURGAHA";
+ const ambalanDisplay=isPutri?"Cempaka Larang":"Sanca Rangga Nurgaha";
+ const birth=participant.birthplace||participant.birth_date?[participant.birthplace,participant.birth_date?new Date(participant.birth_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):""].filter(Boolean).join(", "):"—";
+ const gudep=participant.gudep||cert.gudep||"—";
+ const frontMeta='<div class="tpl-front-meta">'+
+  '<div><span>Tempat / Tanggal Lahir</span><b>:</b><span>'+esc(birth)+'</span></div>'+
+  '<div><span>Pangkalan / Gugus Depan</span><b>:</b><span>SMAN 1 Rancah / '+esc(gudep)+'</span></div>'+
+  '<div><span>Golongan</span><b>:</b><span>Penegak</span></div>'+
+  '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalanDisplay)+'</span></div></div>';
  const frontImage=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
  const backImage=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
  const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type==="laksana");
@@ -1108,8 +1116,11 @@ function showCertificateDetail(certificateId){
  '#certificateDetailContent .tpl-front-label{position:absolute;z-index:2;top:27.5%;left:12%;width:76%;text-align:center;font-size:clamp(12px,1.35vw,18pt);font-weight:600;color:#2d281f}'+
  '#certificateDetailContent .tpl-front-name{position:absolute;z-index:2;top:32.5%;left:10%;width:80%;min-height:4.3%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(16px,2.1vw,27pt);font-weight:800;letter-spacing:.3px;text-transform:uppercase;overflow-wrap:anywhere;color:#242017;text-shadow:0 1px 1px rgba(255,250,232,.85);padding:0 10px;box-sizing:border-box}'+
   '#certificateDetailContent .tpl-front-name:after{content:"";position:absolute;left:27%;right:27%;bottom:12px;height:2px;background:linear-gradient(90deg,transparent,#b18a3d 18%,#b18a3d 82%,transparent)}'+
+ '#certificateDetailContent .tpl-front-meta{position:absolute;z-index:2;top:37.3%;left:12%;width:76%;display:grid;gap:5px;font-family:Arial,sans-serif;font-size:clamp(7.5px,1.15vw,9pt);line-height:1.25;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}'+
+ '#certificateDetailContent .tpl-front-meta>div{display:grid;grid-template-columns:32% 3% minmax(0,1fr);align-items:start;column-gap:3px;text-align:left}'+
+ '#certificateDetailContent .tpl-front-meta>div span:first-child{font-weight:600}'+
  '#certificateDetailContent .tpl-front-number{position:absolute;z-index:2;top:24%;left:12%;width:76%;text-align:center;font-family:Arial,sans-serif;font-size:clamp(8px,.85vw,11pt);font-weight:700;letter-spacing:.25px;color:#493a22}'+
- '#certificateDetailContent .tpl-front-copy{position:absolute;z-index:2;top:43%;left:14%;width:72%;text-align:center;font-size:clamp(9px,1vw,13pt);line-height:1.5;color:#3d3426;text-shadow:0 1px 1px rgba(255,250,232,.8)}'+
+ '#certificateDetailContent .tpl-front-copy{position:absolute;z-index:2;top:48%;left:14%;width:72%;text-align:center;font-size:clamp(9px,1vw,13pt);line-height:1.5;color:#3d3426;text-shadow:0 1px 1px rgba(255,250,232,.8)}'+
  '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:clamp(7px,.82vw,10pt);font-weight:700;color:#273e34}'+
  '#certificateDetailContent .tpl-table-wrap{position:absolute;z-index:2;left:6.3%;top:24.2%;width:87.4%;height:59%;overflow:hidden}'+
  '#certificateDetailContent .tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.18);font-family:Arial,sans-serif;font-size:clamp(5.5px,.58vw,7.4pt);line-height:1.18;color:#28251f}'+
@@ -1134,7 +1145,7 @@ function showCertificateDetail(certificateId){
  const date=cert.issued_at?new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"";
  const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
-  '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+
+  '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '<div class="tpl-front-copy">Atas keberhasilannya memenuhi Syarat Kecakapan Umum (SKU) Laksana<br>Gerakan Pramuka · '+esc(date)+'</div></article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
