@@ -1099,9 +1099,14 @@ function showCertificateDetailLegacy(certificateId){
 }
 function showCertificateDetail(certificateId){
  const cert=certificateRows.find(x=>x.id===certificateId);if(!cert)return;
- if(!["sku_laksana","sku_bantara"].includes(cert.type)){showCertificateDetailLegacy(certificateId);return;}
+ if(!["sku_laksana","sku_bantara","skk"].includes(cert.type)){showCertificateDetailLegacy(certificateId);return;}
  const isBantara=cert.type==="sku_bantara";
- const certificateLabel=isBantara?"SKU Bantara":"SKU Laksana";
+ const isSkk=cert.type==="skk";
+ const certificateLabel=isSkk?"SKK":isBantara?"SKU Bantara":"SKU Laksana";
+ const requirementHeading=isSkk?"SYARAT KECAKAPAN KHUSUS":("SYARAT KECAKAPAN UMUM "+(isBantara?"BANTARA":"LAKSANA"));
+ const frontAwardText=isSkk
+  ?"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan Syarat Kecakapan Khusus serta aktif dalam kegiatan kepramukaan."
+  :"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum "+certificateLabel+" serta aktif dalam kegiatan kepramukaan.";
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
@@ -1120,15 +1125,27 @@ function showCertificateDetail(certificateId){
   '<div><span>Ambalan</span><b>:</b><span>'+esc(ambalanDisplay)+'</span></div></div>';
  const frontImage=isPutri?"cempaka_larang_depan.png":"sanca_rangga_nurgaha_depan.png";
  const backImage=isPutri?"cempaka_larang_belakang.png":"sanca_rangga_nurgaha_belakang.png";
- const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type===(isBantara?"bantara":"laksana"));
- const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
- const gradeMap=new Map(items.map(x=>[Number(x.requirement_no),x.grade]));
- const requirements=Array.isArray(skuRequirements[isBantara?"bantara":"laksana"])?skuRequirements[isBantara?"bantara":"laksana"]:[];
- const rows=requirements.map((requirement,i)=>{
-  const grade=gradeMap.get(i+1);
-  const gradeLabel=grade==="baik"?"Baik":grade==="istimewa"?"Istimewa":grade==="belum_dinilai"?"Belum dinilai":(grade||"—");
-  return '<tr><td class="tpl-no">'+(i+1)+'</td><td class="tpl-requirement">'+esc(requirement)+'</td><td class="tpl-grade">'+esc(gradeLabel)+'</td></tr>';
- }).join("");
+ let rows="",rowCount=0;
+ if(isSkk){
+  const achieved=certificateData.skk.filter(x=>x.participant_id===cert.participant_id);
+  rowCount=achieved.length;
+  rows=achieved.map((item,i)=>{
+   const level=(item.level||"").charAt(0).toUpperCase()+(item.level||"").slice(1);
+   return '<tr><td class="tpl-no">'+(i+1)+'</td><td class="tpl-requirement">'+esc(item.tkk_name||"—")+'</td><td class="tpl-grade">'+esc(level||"—")+'</td></tr>';
+  }).join("");
+ }else{
+  const assessment=certificateData.assessments.find(x=>x.participant_id===cert.participant_id&&x.type===(isBantara?"bantara":"laksana"));
+  const items=assessment?certificateData.items.filter(x=>x.assessment_id===assessment.id).sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)):[];
+  const gradeMap=new Map(items.map(x=>[Number(x.requirement_no),x.grade]));
+  const requirements=Array.isArray(skuRequirements[isBantara?"bantara":"laksana"])?skuRequirements[isBantara?"bantara":"laksana"]:[];
+  rowCount=requirements.length;
+  rows=requirements.map((requirement,i)=>{
+   const grade=gradeMap.get(i+1);
+   const gradeLabel=grade==="baik"?"Baik":grade==="istimewa"?"Istimewa":grade==="belum_dinilai"?"Belum dinilai":(grade||"—");
+   return '<tr><td class="tpl-no">'+(i+1)+'</td><td class="tpl-requirement">'+esc(requirement)+'</td><td class="tpl-grade">'+esc(gradeLabel)+'</td></tr>';
+  }).join("");
+ }
+ if(!rows)rows='<tr><td colspan="3" style="text-align:center">Rincian kecakapan belum tersedia.</td></tr>';
  const css='<style>'+
  '#certificateDetailContent .template-page{position:relative;box-sizing:border-box;width:min(100%,19.05cm);aspect-ratio:1414/2000;height:auto;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page;background:#f7f1df;color:#2d281f;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '#certificateDetailContent .tpl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}'+
@@ -1148,6 +1165,9 @@ function showCertificateDetail(certificateId){
  '#certificateDetailContent .tpl-front-signature .sign-nta{font-size:13pt}'+
  '#certificateDetailContent .tpl-front-qr{position:absolute;z-index:2;top:86%;left:0;width:100%;display:flex;justify-content:center;align-items:center}'+
  '#certificateDetailContent .tpl-front-qr img{width:2cm;height:2cm;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box}'+
+ '#certificateDetailContent .tpl-back-subtitle{position:absolute;z-index:2;top:12.4%;left:8%;width:84%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:15pt;font-weight:700;letter-spacing:.5px;color:#173b5d}'+
+ '#certificateDetailContent .tpl-back-org{position:absolute;z-index:2;top:15.2%;left:8%;width:84%;text-align:center;font-family:Arial,sans-serif;font-size:9pt;font-weight:700;letter-spacing:.5px;color:#173b5d}'+
+ '#certificateDetailContent .tpl-back-green-title{position:absolute;z-index:2;top:21.35%;left:7%;width:86%;height:2.35%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;font-size:11pt;font-weight:700;letter-spacing:.45px;color:#fff}'+
  '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:10pt;font-weight:700;color:#273e34}'+
  '#certificateDetailContent .tpl-table-wrap{position:absolute;z-index:2;left:6.3%;top:24.2%;width:87.4%;height:59%;overflow:hidden}'+
  '#certificateDetailContent .tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.18);font-family:Arial,sans-serif;font-size:8pt;line-height:1.18;color:#28251f}'+
@@ -1174,16 +1194,19 @@ function showCertificateDetail(certificateId){
  const page1='<article class="template-page template-front"><img class="tpl-bg" src="'+frontImage+'" alt="Template depan sertifikat '+esc(ambalanName)+'">'+
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
-  '<div class="tpl-front-note">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh Syarat Kecakapan Umum '+certificateLabel+' serta aktif dalam kegiatan kepramukaan.</div>'+
+  '<div class="tpl-front-note">'+esc(frontAwardText)+'</div>'+
   '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>'+
   (token?'<div class="tpl-front-qr"><img src="'+qrUrl+'" alt="QR Code verifikasi sertifikat"></div>':'')+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '</article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
+  '<div class="tpl-back-subtitle">'+esc(certificateLabel.toUpperCase())+'</div>'+
+  '<div class="tpl-back-org">GERAKAN PRAMUKA SMA NEGERI 1 RANCAH</div>'+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
-  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="tpl-back-green-title">'+esc(requirementHeading)+'</div>'+
+  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>'+(isSkk?"Nama TKK":"Butir Kecakapan")+'</th><th>'+(isSkk?"Tingkat":"Predikat")+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div></article>';
- content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat '+certificateLabel+' · '+esc(ambalanName)+' · '+requirements.length+' butir penilaian</span></div>'+page1+page2;
+ content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat '+certificateLabel+' · '+esc(ambalanName)+' · '+rowCount+' butir kecakapan</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
