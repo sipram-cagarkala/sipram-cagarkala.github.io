@@ -1131,21 +1131,22 @@ function showCertificateDetail(certificateId){
  '#certificateDetailContent .tpl-front-signature .sign-nta{font-size:13pt}'+
  '#certificateDetailContent .tpl-front-qr{position:absolute;z-index:2;top:86%;left:0;width:100%;display:flex;justify-content:center;align-items:center}'+
  '#certificateDetailContent .tpl-front-qr img{width:2cm;height:2cm;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box}'+
- '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:13pt;font-weight:700;color:#273e34}'+
+ '#certificateDetailContent .tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:12pt;font-weight:700;color:#273e34}'+
  '#certificateDetailContent .tpl-table-wrap{position:absolute;z-index:2;left:6.3%;top:24.2%;width:87.4%;height:59%;overflow:hidden}'+
- '#certificateDetailContent .tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.18);font-family:Arial,sans-serif;font-size:11pt;line-height:1.18;color:#28251f}'+
+ '#certificateDetailContent .tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.18);font-family:Arial,sans-serif;font-size:10pt;line-height:1.18;color:#28251f}'+
  '#certificateDetailContent .tpl-table th,#certificateDetailContent .tpl-table td{border:1px solid rgba(92,75,43,.72);padding:2px 5px;vertical-align:middle}'+
- '#certificateDetailContent .tpl-table thead th{height:25px;background:#245b45;color:#fff;text-align:center;font-size:12pt;font-weight:700}'+
+ '#certificateDetailContent .tpl-table thead th{height:25px;background:#245b45;color:#fff;text-align:center;font-size:11pt;font-weight:700}'+
  '#certificateDetailContent .tpl-table tbody tr{height:3.05%}'+
  '#certificateDetailContent .tpl-table th:first-child,#certificateDetailContent .tpl-table td:first-child{width:6%;text-align:center}'+
  '#certificateDetailContent .tpl-table th:nth-child(2),#certificateDetailContent .tpl-table td:nth-child(2){width:78%;text-align:left}'+
  '#certificateDetailContent .tpl-table th:last-child,#certificateDetailContent .tpl-table td:last-child{width:16%;text-align:center}'+
  '#certificateDetailContent .tpl-table td.tpl-requirement{overflow-wrap:anywhere}'+
  '#certificateDetailContent .tpl-table td.tpl-grade{font-weight:700}'+
-  '#certificateDetailContent .tpl-signature{position:absolute;z-index:2;top:84.2%;right:8%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:11pt;line-height:1.35;color:#302b22}'+
+  '#certificateDetailContent .tpl-signature{position:absolute;z-index:2;top:84.2%;right:8%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:10pt;line-height:1.35;color:#302b22}'+
   '#certificateDetailContent .tpl-signature .sign-role{margin-top:2px;font-weight:600}'+
   '#certificateDetailContent .tpl-signature .sign-space{height:34px}'+
   '#certificateDetailContent .tpl-signature .sign-line{white-space:nowrap;letter-spacing:.2px}'+
+ '#certificateDetailContent .tpl-signature .sign-line,#certificateDetailContent .tpl-signature .sign-nta{font-size:11pt}'+
  '#certificateDetailContent .certificate-screen-actions{max-width:19.05cm;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}'+
  '#certificateDetailContent .certificate-screen-actions .sub{font-size:13px}'+
  '@media(max-width:700px){#certificateDetailContent .template-page{width:100%;margin-bottom:12px}#certificateDetailContent .tpl-table{font-size:clamp(4px,1.05vw,6.5pt)}#certificateDetailContent .tpl-table th,#certificateDetailContent .tpl-table td{padding:1px 2px}#certificateDetailContent .tpl-table thead th{height:auto}#certificateDetailContent .tpl-meta{font-size:clamp(4px,.9vw,7pt)}}'+
@@ -1164,7 +1165,7 @@ function showCertificateDetail(certificateId){
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
   '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div>NTA. ................................</div></div></article>';
+  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div></article>';
  content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat SKU Laksana · '+esc(ambalanName)+' · 27 butir penilaian</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
