@@ -159,6 +159,55 @@
 @media(max-width:600px){.public-certificate-sheet{min-height:900px;padding:38px 28px}.public-certificate-meta{margin:0 2%;font-size:12px}.public-certificate-meta>div{grid-template-columns:130px 12px minmax(0,1fr)}.public-certificate-name{font-size:24px}.public-certificate-heading{font-size:34px}.public-certificate-preview{padding:8px}}
 
 
+/* Template sertifikat publik disamakan dengan Dashboard SI PRAM */
+#publicCertificateResult .public-template-page{position:relative;box-sizing:border-box;width:min(100%,19.05cm);aspect-ratio:1414/2000;height:auto;margin:0 auto 18px;overflow:hidden;page-break-after:always;break-after:page;background:#f7f1df;color:#2d281f;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#publicCertificateResult .public-tpl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}
+#publicCertificateResult .public-tpl-front-label{position:absolute;z-index:2;top:27.5%;left:12%;width:76%;text-align:center;font-size:clamp(12px,1.35vw,18pt);font-weight:600;color:#2d281f}
+#publicCertificateResult .public-tpl-front-name{position:absolute;z-index:2;top:34%;left:10%;width:80%;min-height:4.3%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:25pt;font-weight:800;letter-spacing:.3px;text-transform:uppercase;overflow-wrap:anywhere;color:#242017;text-shadow:0 1px 1px rgba(255,250,232,.85);padding:0 10px;box-sizing:border-box}
+#publicCertificateResult .public-tpl-front-name:after{content:"";position:absolute;left:27%;right:27%;bottom:5px;height:2px;background:linear-gradient(90deg,transparent,#b18a3d 18%,#b18a3d 82%,transparent)}
+#publicCertificateResult .public-tpl-front-meta{position:absolute;z-index:2;top:40.7%;left:8%;width:84%;display:grid;gap:5px;font-family:Arial,sans-serif;font-size:15pt;font-weight:700;line-height:1.32;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}
+#publicCertificateResult .public-tpl-front-meta>div{display:grid;grid-template-columns:46% 3% minmax(0,1fr);align-items:start;column-gap:3px;text-align:left}
+#publicCertificateResult .public-tpl-front-meta>div span:first-child{font-weight:600}
+#publicCertificateResult .public-tpl-front-number{position:absolute;z-index:2;top:24%;left:12%;width:76%;text-align:center;font-family:Arial,sans-serif;font-size:12pt;font-weight:700;letter-spacing:.25px;color:#493a22}
+#publicCertificateResult .public-tpl-front-note{position:absolute;z-index:2;top:56%;left:12%;width:76%;font-family:Georgia,"Times New Roman",serif;font-size:15pt;font-weight:400;line-height:1.5;text-align:center;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}
+#publicCertificateResult .public-tpl-front-signature{position:absolute;z-index:2;top:70%;left:29%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:15pt;line-height:1.42;color:#302b22;text-shadow:0 1px 1px rgba(255,250,232,.75)}
+#publicCertificateResult .public-tpl-front-signature .sign-role{font-weight:700;margin-top:2px}
+#publicCertificateResult .public-tpl-front-signature .sign-space{height:40px}
+#publicCertificateResult .public-tpl-front-signature .sign-line{white-space:nowrap;letter-spacing:.2px}
+#publicCertificateResult .public-tpl-front-signature .sign-nta{font-size:13pt}
+#publicCertificateResult .public-tpl-front-qr{position:absolute;z-index:2;top:86%;left:0;width:100%;display:flex;justify-content:center;align-items:center}
+#publicCertificateResult .public-tpl-front-qr img{width:2cm;height:2cm;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box}
+#publicCertificateResult .public-tpl-back-subtitle{position:absolute;z-index:2;top:12.4%;left:8%;width:84%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:15pt;font-weight:700;letter-spacing:.5px;color:#173b5d}
+#publicCertificateResult .public-tpl-back-org{position:absolute;z-index:2;top:15.2%;left:8%;width:84%;text-align:center;font-family:Arial,sans-serif;font-size:9pt;font-weight:700;letter-spacing:.5px;color:#173b5d}
+#publicCertificateResult .public-tpl-back-green-title{position:absolute;z-index:2;top:21.35%;left:7%;width:86%;height:2.35%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;font-size:11pt;font-weight:700;letter-spacing:.45px;color:#fff}
+#publicCertificateResult .public-tpl-meta{position:absolute;z-index:2;top:17.8%;left:8%;width:84%;display:flex;justify-content:space-between;gap:8px;font-family:Arial,sans-serif;font-size:10pt;font-weight:700;color:#273e34}
+#publicCertificateResult .public-tpl-table-wrap{position:absolute;z-index:2;left:6.3%;top:24.2%;width:87.4%;height:59%;overflow:hidden}
+#publicCertificateResult .public-tpl-table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;background:rgba(255,252,241,.18);font-family:Arial,sans-serif;font-size:8pt;line-height:1.18;color:#28251f}
+#publicCertificateResult .public-tpl-table th,#publicCertificateResult .public-tpl-table td{border:1px solid rgba(92,75,43,.72);padding:2px 5px;vertical-align:middle}
+#publicCertificateResult .public-tpl-table thead th{height:25px;background:#245b45;color:#fff;text-align:center;font-size:9pt;font-weight:700}
+#publicCertificateResult .public-tpl-table tbody tr{height:3.05%}
+#publicCertificateResult .public-tpl-table th:first-child,#publicCertificateResult .public-tpl-table td:first-child{width:6%;text-align:center}
+#publicCertificateResult .public-tpl-table th:nth-child(2),#publicCertificateResult .public-tpl-table td:nth-child(2){width:78%;text-align:left}
+#publicCertificateResult .public-tpl-table th:last-child,#publicCertificateResult .public-tpl-table td:last-child{width:16%;text-align:center}
+#publicCertificateResult .public-tpl-table td.public-tpl-requirement{overflow-wrap:anywhere}
+#publicCertificateResult .public-tpl-table td.public-tpl-grade{font-weight:700}
+#publicCertificateResult .public-tpl-signature{position:absolute;z-index:2;top:84.2%;right:8%;width:42%;text-align:center;font-family:Arial,sans-serif;font-size:8pt;line-height:1.35;color:#302b22}
+#publicCertificateResult .public-tpl-signature .sign-role{margin-top:2px;font-weight:600}
+#publicCertificateResult .public-tpl-signature .sign-space{height:34px}
+#publicCertificateResult .public-tpl-signature .sign-line{white-space:nowrap;letter-spacing:.2px;font-size:10pt}
+#publicCertificateResult .public-tpl-signature .sign-nta{font-size:10pt}
+@media(max-width:700px){#publicCertificateResult .public-template-page{width:100%;margin-bottom:12px}#publicCertificateResult .public-tpl-table{font-size:clamp(4px,1.05vw,6.5pt)}#publicCertificateResult .public-tpl-table th,#publicCertificateResult .public-tpl-table td{padding:1px 2px}#publicCertificateResult .public-tpl-table thead th{height:auto}#publicCertificateResult .public-tpl-meta{font-size:clamp(4px,.9vw,7pt)}}
+@page{size:19.05cm 26.94cm;margin:0}
+@media print{
+ body *{visibility:hidden!important}
+ #publicCertificateResult .public-certificate-preview:not([hidden]),#publicCertificateResult .public-certificate-preview:not([hidden]) *{visibility:visible!important}
+ #publicCertificateResult .public-certificate-preview:not([hidden]){display:block!important;position:absolute!important;left:0!important;top:0!important;width:19.05cm!important;margin:0!important;padding:0!important;background:#fff!important}
+ #publicCertificateResult .public-template-page{width:19.05cm!important;height:26.94cm!important;aspect-ratio:auto!important;margin:0!important;page-break-after:always!important;break-after:page!important}
+ #publicCertificateResult .public-template-page:last-child{page-break-after:auto!important;break-after:auto!important}
+ #publicCertificateResult .public-certificate-result{display:none!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+
 </style>
 </head>
 
@@ -692,48 +741,61 @@
           preview.hidden = true;
           const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
           const issuedDate = cert.issued_at ? new Date(cert.issued_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}) : "—";
-          const birthDate = participant.birth_date ? new Date(participant.birth_date + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}) : "";
+          const birthDate = participant.birth_date ? new Date(participant.birth_date + "T00:00:00").toLocaleDateString("id-ID", {day:"2-digit",month:"long",year:"numeric"}) : "";
           const birth = [participant.birthplace,birthDate].filter(Boolean).join(", ") || "—";
           const ambalanRaw = String(participant.ambalan || cert.ambalan_code || "");
           const isPutri = /putri|cempaka/i.test(ambalanRaw);
           const ambalanName = isPutri ? "Cempaka Larang" : (/putra|sanca/i.test(ambalanRaw) ? "Sanca Rangga Nurgaha" : (ambalanRaw || "—"));
-          const certificateType = cert.type_label || (cert.type === "sku_bantara" ? "SKU Bantara" : cert.type === "sku_laksana" ? "SKU Laksana" : "SKK");
-          const qrToken = cert.qr_token || cert.token || cert.public_token || "";
+          const isBantara = cert.type === "sku_bantara";
+          const isSkk = cert.type === "skk";
+          const certificateLabel = isSkk ? "SKK" : isBantara ? "SKU Bantara" : "SKU Laksana";
+          const requirementHeading = isSkk ? "SYARAT KECAKAPAN KHUSUS" : ("SYARAT KECAKAPAN UMUM " + (isBantara ? "BANTARA" : "LAKSANA"));
+          const qrToken = cert.qr_token || cert.verification_token || cert.token || cert.public_token || "";
           const qrData = qrToken ? "https://sipram-cagarkala.github.io/verifikasi.html?token=" + encodeURIComponent(qrToken) : "";
           const qrImage = qrData ? "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=2&data=" + encodeURIComponent(qrData) : "";
-          const logo = isPutri ? "ambalan_putri.jpg" : "ambalan_putra.jpg";
+          const frontImage = isPutri ? "cempaka_larang_depan.png" : "sanca_rangga_nurgaha_depan.png";
+          const backImage = isPutri ? "cempaka_larang_belakang.png" : "sanca_rangga_nurgaha_belakang.png";
+          const frontMeta = '<div class="public-tpl-front-meta">' +
+            '<div><span>Tempat / Tanggal Lahir</span><b>:</b><span>' + esc(birth) + '</span></div>' +
+            '<div><span>Pangkalan / Gugus Depan</span><b>:</b><span>SMAN 1 Rancah / ' + esc(participant.gudep || cert.gudep || "—") + '</span></div>' +
+            '<div><span>Golongan</span><b>:</b><span>Penegak</span></div>' +
+            '<div><span>Ambalan</span><b>:</b><span>' + esc(ambalanName) + '</span></div></div>';
+          const frontAward = isSkk
+            ? 'Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan <strong>Syarat Kecakapan Khusus</strong> serta aktif dalam kegiatan kepramukaan.'
+            : 'Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh <strong>Syarat Kecakapan Umum ' + (isBantara ? 'Bantara' : 'Laksana') + '</strong> serta aktif dalam kegiatan kepramukaan.';
           const front = document.createElement("div");
-          front.className = "public-certificate-sheet";
-          const watermark = document.createElement("img");
-          watermark.className = "public-certificate-watermark";
-          watermark.src = logo;
-          watermark.alt = "";
-          front.innerHTML = '<div class="public-certificate-topline"></div><div class="public-certificate-logos"><img class="logo-wosm" src="data:image/png;base64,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" alt="Logo WOSM"><img class="logo-kitri" src="https://upload.wikimedia.org/wikipedia/commons/0/03/Pramuka%2C_Tunas_Kelapa.svg" alt="Logo KITRI / Tunas Kelapa"></div><div class="public-certificate-org">GERAKAN PRAMUKA</div><div class="public-certificate-motto">SATYAKU KUDARMAKAN, DARMAKU KUBAKTIKAN</div><div class="public-certificate-heading">SERTIFIKAT</div><div class="public-certificate-stars">✦ • ✦ • ✦ • ✦</div><div class="public-certificate-number">Nomor: '+esc(cert.certificate_number || "—")+'</div><div class="public-certificate-given">Diberikan kepada:</div><div class="public-certificate-name">'+esc(participant.full_name || "NAMA PESERTA")+'</div><div class="public-certificate-name-rule"></div><div class="public-certificate-meta"><div><span>Tempat / Tanggal Lahir</span><b>:</b><span>'+esc(birth)+'</span></div><div><span>Pangkalan / Gugus Depan</span><b>:</b><span>SMAN 1 Rancah / '+esc(participant.gudep || cert.gudep || "—")+'</span></div><div><span>Golongan</span><b>:</b><span>Penegak</span></div><div><span>Ambalan</span><b>:</b><span>'+esc(ambalanName)+'</span></div></div><div class="public-certificate-description">Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam<br>'+esc(cert.type === "skk" ? "memenuhi persyaratan kecakapan khusus serta aktif dalam kegiatan kepramukaan." : "menyelesaikan seluruh Syarat Kecakapan Umum "+certificateType+" serta aktif dalam kegiatan kepramukaan.")+'</div><div class="public-certificate-sign">'+esc("Rancah, "+issuedDate)+'<br><br>Mabigus Gugus Depan<div class="public-certificate-signline">(________________________)</div><div class="public-certificate-nta">NTA. '+esc(participant.nta || "—")+'</div></div>'+(qrImage ? '<div class="public-certificate-qr"><img src="'+qrImage+'" alt="QR verifikasi"><span>Scan untuk kode verifikasi<br>'+esc(cert.certificate_number || "")+'</span></div>' : '<div class="public-certificate-qr"><span>QR verifikasi belum tersedia</span></div>')+'<div class="public-certificate-footer">✦ SATYAKU KUDARMAKAN • DARMAKU KUBAKTIKAN ✦</div><div class="public-certificate-bottomline"></div>';
-          front.prepend(watermark);
+          front.className = "public-template-page public-template-front";
+          front.innerHTML = '<img class="public-tpl-bg" src="' + frontImage + '" alt="Latar depan sertifikat">' +
+            (isPutri ? '<div class="public-tpl-front-label">Diberikan kepada:</div>' : '') +
+            '<div class="public-tpl-front-name">' + esc(participant.full_name || "NAMA PESERTA") + '</div>' + frontMeta +
+            '<div class="public-tpl-front-note">' + frontAward + '</div>' +
+            '<div class="public-tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>' +
+            (qrImage ? '<div class="public-tpl-front-qr"><img src="' + qrImage + '" alt="QR Code verifikasi sertifikat"></div>' : '') +
+            '<div class="public-tpl-front-number">Nomor: ' + esc(cert.certificate_number || "—") + '</div>';
           const back = document.createElement("div");
-          back.className = "public-certificate-sheet public-certificate-sheet-back";
-          back.innerHTML = '<div class="public-certificate-topline"></div><div style="text-align:center;color:#b18a3d;font-size:30px;margin:24px 0;position:relative;z-index:1">✦</div><h2 class="public-certificate-recap-title">REKAPITULASI NILAI</h2><div class="public-certificate-recap-sub">'+esc(certificateType.toUpperCase())+'<br>GERAKAN PRAMUKA — SMAN 1 RANCAH</div>';
-          const backMark = document.createElement("img");
-          backMark.className = "public-certificate-watermark";
-          backMark.src = logo;
-          backMark.alt = "";
-          back.prepend(backMark);
-          const items = Array.isArray(cert.assessment_items) ? cert.assessment_items : [];
-          const skkItems = Array.isArray(cert.skk_items) ? cert.skk_items : [];
-          back.innerHTML += '<div class="public-certificate-identity" style="margin:14px 0 22px;font-size:13px;line-height:1.5;position:relative;z-index:1"><strong>Nama:</strong> '+esc(participant.full_name || "—")+' &nbsp; <strong>NTA:</strong> '+esc(participant.nta || "—")+'<br><strong>Nomor Sertifikat:</strong> '+esc(cert.certificate_number || "—")+'</div>';
-          const tableSection = (title, headers, rows, emptyText, colSpan) => {
-            let html = '<div class="public-certificate-section-title">'+esc(title)+'</div>';
-            if (!rows.length) return html + '<div class="public-certificate-empty">'+esc(emptyText)+'</div>';
-            html += '<table class="public-certificate-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>';
-            html += rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell || "—")+'</td>').join("")+'</tr>').join("");
-            return html+'</tbody></table>';
-          };
-          if (cert.type === "skk") {
-            back.innerHTML += tableSection("A. SYARAT KECAKAPAN KHUSUS (SKK)",["No.","Nama TKK","Tingkat","Catatan"],skkItems.map((item,i)=>[i+1,item.tkk_name,item.level,item.notes]),"Belum ada rincian TKK.",4);
+          back.className = "public-template-page public-template-back";
+          const publicItems = Array.isArray(cert.assessment_items) ? cert.assessment_items.slice().sort((a,b)=>(a.requirement_no||0)-(b.requirement_no||0)) : [];
+          const publicSkkItems = Array.isArray(cert.skk_items) ? cert.skk_items : [];
+          let tableRows = "";
+          if (isSkk) {
+            tableRows = publicSkkItems.map((item,i) => {
+              const level = String(item.level || "");
+              return '<tr><td class="public-tpl-no">' + (i+1) + '</td><td class="public-tpl-requirement">' + esc(item.tkk_name || "—") + '</td><td class="public-tpl-grade">' + esc(level ? level.charAt(0).toUpperCase()+level.slice(1) : "—") + '</td></tr>';
+            }).join("");
           } else {
-            back.innerHTML += tableSection("A. SYARAT KECAKAPAN UMUM (SKU) — "+certificateType.toUpperCase(),["No.","Tingkat SKU / Butir Kecakapan","Predikat"],items.map((item,i)=>[item.requirement_no || i+1,item.requirement_text,item.grade === "baik" ? "Baik" : item.grade === "istimewa" ? "Istimewa" : item.grade]),"Rincian penilaian belum tersedia.",3);
+            tableRows = publicItems.map((item,i) => {
+              const grade = item.grade === "baik" ? "Baik" : item.grade === "istimewa" ? "Istimewa" : item.grade === "belum_dinilai" ? "Belum dinilai" : (item.grade || "—");
+              return '<tr><td class="public-tpl-no">' + (item.requirement_no || i+1) + '</td><td class="public-tpl-requirement">' + esc(item.requirement_text || "—") + '</td><td class="public-tpl-grade">' + esc(grade) + '</td></tr>';
+            }).join("");
           }
-          back.innerHTML += '<div class="public-certificate-recap-sign">'+esc("Rancah, "+issuedDate)+'<br><br>Pembina Gugus Depan<div class="public-certificate-signline">(______________________________)</div><div class="public-certificate-nta">NTA. __________________________</div></div><div class="public-certificate-bottomline" style="margin:9px 0 0"></div>';
+          if (!tableRows) tableRows = '<tr><td colspan="3" style="text-align:center">Rincian kecakapan belum tersedia.</td></tr>';
+          back.innerHTML = '<img class="public-tpl-bg" src="' + backImage + '" alt="Latar belakang sertifikat">' +
+            '<div class="public-tpl-back-subtitle">' + esc(certificateLabel.toUpperCase()) + '</div>' +
+            '<div class="public-tpl-back-org">GERAKAN PRAMUKA SMA NEGERI 1 RANCAH</div>' +
+            '<div class="public-tpl-meta"><span>Nama: ' + esc(participant.full_name || "—") + '</span><span>NTA: ' + esc(participant.nta || nta || "—") + '</span></div>' +
+            '<div class="public-tpl-back-green-title">' + esc(requirementHeading) + '</div>' +
+            '<div class="public-tpl-table-wrap"><table class="public-tpl-table"><thead><tr><th>No.</th><th>' + (isSkk ? "Nama TKK" : "Butir Kecakapan") + '</th><th>' + (isSkk ? "Tingkat" : "Predikat") + '</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
+            '<div class="public-tpl-signature"><div>Rancah, ' + esc(issuedDate) + '</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>';
           preview.append(front, back);
           // Samakan watermark Beranda dengan Dashboard: hapus piksel latar hitam
           // yang tersambung ke tepi gambar, tanpa menghilangkan detail lambang.
