@@ -1138,7 +1138,8 @@ function showCertificateDetail(certificateId){
   '<div class="tpl-front-copy">Atas keberhasilannya memenuhi Syarat Kecakapan Umum (SKU) Laksana<br>Gerakan Pramuka · '+esc(date)+'</div></article>';
  const page2='<article class="template-page template-back"><img class="tpl-bg" src="'+backImage+'" alt="Template belakang sertifikat '+esc(ambalanName)+'">'+
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
-  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+\n  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div>NTA. ................................</div></div></article>';
+  '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>Butir Kecakapan</th><th>Predikat</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div>NTA. ................................</div></div></article>';
  content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat SKU Laksana · '+esc(ambalanName)+' · 27 butir penilaian</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
