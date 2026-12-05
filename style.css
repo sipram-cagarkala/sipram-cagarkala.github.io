@@ -1635,3 +1635,20 @@ footer p {
 .activity-note strong{color:var(--hijau)}
 @media(max-width:850px){.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-card:last-child{grid-column:1/-1}}
 @media(max-width:560px){.activity-grid{grid-template-columns:1fr}.activity-card:last-child{grid-column:auto}.activity-card{padding:21px}.activity-note{padding:14px}}
+
+/* WATERMARK CAGARKALA — HALAMAN LOGIN */
+.login-container {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.login-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/cagarkala.png") center center / 270px auto no-repeat;
+  opacity: 0.075;
+  pointer-events: none;
+}
