@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/cagarkala.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173c2b">
+<meta name="description" content="Penerbitan dan riwayat sertifikat umum SI PRAM">
+<title>Sertifikat Umum | SI PRAM</title>
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+.page-wrap{max-width:1250px;margin:auto;padding:34px 5%;min-height:65vh}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h2{color:var(--hijau);margin:0 0 6px}.sub{color:var(--abu);font-size:14px;line-height:1.6;margin:0}
+.panel{background:var(--putih);border:1px solid #e5dcc8;border-radius:12px;padding:22px;margin:18px 0}
+.panel h3{color:var(--hijau);margin:0 0 7px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr);gap:18px;align-items:start}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-group{display:grid;gap:7px}.form-group.full{grid-column:1/-1}
+.form-group label{font-weight:700;color:var(--hijau);font-size:13px}
+.form-group input,.form-group select,.form-group textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8d1c1;border-radius:6px;font:inherit;color:var(--teks);background:#fff}
+.form-group textarea{min-height:150px;resize:vertical;line-height:1.6}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:2px solid var(--emas);border-color:var(--emas)}
+.hint{font-size:12px;color:var(--abu);line-height:1.5}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.btn{border:1px solid var(--hijau);background:var(--hijau);color:white;padding:10px 15px;border-radius:6px;cursor:pointer;font-weight:700;font:inherit}
+.btn.light{background:white;color:var(--hijau)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{padding:13px 15px;border-radius:7px;background:#f7f2e5;color:#554a32;font-size:13px;line-height:1.6;margin:14px 0}
+.notice.error{background:#fbe9e7;color:#8a2920}.notice.success{background:#e8f3e8;color:#205b2c}
+.preview-card{position:sticky;top:15px}
+.preview-paper{min-height:520px;padding:34px 28px;background:#fffdf6;border:7px double #9b7838;outline:1px solid #c6a45c;outline-offset:-14px;text-align:center;color:#392819;font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.preview-kicker{font:700 11px Arial,sans-serif;letter-spacing:1.5px;color:#28513a}
+.preview-paper h3{font-size:32px;letter-spacing:2px;color:#8b682d;margin:22px 0 6px}
+.preview-type{font-size:17px;font-weight:bold;margin:0 0 25px}
+.preview-paper p{font-size:15px;line-height:1.8;white-space:pre-wrap;max-width:520px}
+.preview-name{font-size:25px;font-weight:bold;text-transform:uppercase;margin:10px 0;color:#173c2b;overflow-wrap:anywhere}
+.preview-number{font:12px Arial,sans-serif;margin-top:20px;color:#554a32}
+.preview-sign{margin-top:38px;font-size:13px;line-height:1.6}
+.preview-sign strong{display:block;text-decoration:underline;margin-top:34px}
+.preview-note{font:11px Arial,sans-serif;color:#777;margin-top:25px}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{border-collapse:collapse;width:100%;min-width:850px;font-size:13px}
+th,td{padding:11px 10px;border-bottom:1px solid #e5dcc8;text-align:left;vertical-align:middle}
+th{background:var(--hijau);color:white;white-space:nowrap}
+tbody tr:hover{background:#faf7ef}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.status-valid{background:#e2f2e5;color:#205b2c}.status-other{background:#fbe9e7;color:#8a2920}
+.back-link{display:inline-block;margin-top:12px;color:var(--hijau);font-weight:700;text-decoration:none}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.preview-card{position:static}}
+@media(max-width:600px){.page-wrap{padding:24px 4%}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.preview-paper{padding:28px 20px;min-height:470px}.preview-paper h3{font-size:27px}}
+@media print{body *{visibility:hidden!important}#previewPanel,#previewPanel *{visibility:visible!important}#previewPanel{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none}#previewPanel .panel-head,#previewPanel .no-print{display:none!important}.preview-paper{min-height:25cm;border:8px double #9b7838;outline-offset:-15px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+ <div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div>
+ <div class="logo-ambalan"><img src="ambalan_putra.jpg" alt="Logo Ambalan Putra Sanca Rangga Nurgaha"><img src="ambalan_putri.jpg" alt="Logo Ambalan Putri Cempaka Larang"></div>
+</div></header>
+<nav><div class="nav-inner">
+ <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+ <div class="nav-links" id="navLinks"><a href="dashboard.html">Dashboard</a><a href="index.html">Beranda Publik</a></div>
+</div></nav>
+<main class="page-wrap">
+ <div class="page-head">
+  <div><h2>Penerbitan Sertifikat Umum</h2><p class="sub">Terbitkan sertifikat kegiatan, kepanitiaan, narasumber, pelatihan, dan penghargaan tahunan anggota.</p></div>
+  <div class="sub" id="userInfo">Memeriksa sesi...</div>
+ </div>
+ <div class="notice">Sertifikat umum merupakan fitur terpisah dari sertifikat SKU Bantara, SKU Laksana, dan SKK. Periksa seluruh data dan redaksi sebelum menekan tombol penerbitan.</div>
+ <div class="workspace">
+  <section class="panel" aria-labelledby="formTitle">
+   <h3 id="formTitle">Data Sertifikat</h3>
+   <p class="sub">Peserta yang ditampilkan adalah anggota aktif yang memiliki NTA.</p>
+   <form id="issueForm">
+    <div class="form-grid" style="margin-top:18px">
+     <div class="form-group full"><label for="participant">Peserta *</label><select id="participant" required><option value="">Memuat peserta...</option></select></div>
+     <div class="form-group full"><label for="type">Jenis Sertifikat *</label><select id="type" required><option value="">Memuat jenis sertifikat...</option></select></div>
+     <div class="form-group full" id="customTypeWrap" hidden>
+      <div class="form-grid">
+       <div class="form-group"><label for="customName">Nama jenis sertifikat *</label><input id="customName" maxlength="120" placeholder="Contoh: Sertifikat Pengabdian"></div>
+       <div class="form-group"><label for="customCode">Kode sertifikat *</label><input id="customCode" maxlength="12" pattern="[A-Za-z0-9]+" placeholder="Contoh: SPg"></div>
+      </div>
+      <p class="hint">Kode hanya boleh berisi huruf dan angka, misalnya SPg. Kode harus unik.</p>
+     </div>
+     <div class="form-group" id="eventNameWrap" hidden><label for="eventName">Nama kegiatan *</label><input id="eventName" maxlength="180" placeholder="Nama kegiatan atau acara"></div>
+     <div class="form-group" id="eventDateWrap" hidden><label for="eventDate">Tanggal kegiatan *</label><input id="eventDate" type="date"></div>
+     <div class="form-group" id="awardYearWrap" hidden><label for="awardYear">Tahun penghargaan *</label><input id="awardYear" type="number" min="2000" max="2100" placeholder="Contoh: 2026"></div>
+     <div class="form-group full"><label for="signer">Penanda tangan *</label><select id="signer" required><option value="">Memuat penanda tangan...</option></select><span class="hint" id="signerHint">Pilih penanda tangan aktif yang telah didaftarkan oleh Admin Utama.</span></div>
+     <div class="form-group full"><label for="additionalDetails">Keterangan tambahan (opsional)</label><input id="additionalDetails" maxlength="500" placeholder="Keterangan tambahan yang perlu dicantumkan"></div>
+     <div class="form-group full"><label for="wording">Redaksi sertifikat *</label><textarea id="wording" required placeholder="Redaksi sertifikat akan disusun otomatis setelah data dipilih."></textarea><span class="hint">Redaksi dapat disunting. Teks yang tersimpan adalah redaksi final saat sertifikat diterbitkan.</span></div>
+    </div>
+    <div id="formMessage" class="notice" role="status" aria-live="polite" hidden></div>
+    <div class="toolbar">
+     <button class="btn light" type="button" id="refreshData">Muat Ulang Data</button>
+     <button class="btn" type="button" id="previewButton">Perbarui Pratinjau</button>
+     <button class="btn" type="submit" id="issueButton">Terbitkan Sertifikat</button>
+    </div>
+   </form>
+  </section>
+  <section class="panel preview-card" id="previewPanel" aria-labelledby="previewTitle">
+   <div class="page-head panel-head" style="margin-bottom:12px"><div><h3 id="previewTitle">Pratinjau Sertifikat</h3><p class="sub">Tampilan awal untuk memeriksa identitas dan redaksi.</p></div></div>
+   <div class="preview-paper" id="previewPaper">
+    <div class="preview-kicker">GERAKAN PRAMUKA · GUGUS DEPAN 18.137–18.138</div>
+    <h3>SERTIFIKAT</h3><div class="preview-type" id="previewType">Jenis Sertifikat</div>
+    <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
+    <p id="previewMeta">NTA: —</p><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
+    <div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div>
+    <div class="preview-sign"><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
+    <div class="preview-note">SI PRAM · Sistem Informasi Pramuka</div>
+   </div>
+   <div class="toolbar no-print"><button type="button" class="btn light" id="printPreview">Cetak Pratinjau</button></div>
+  </section>
+ </div>
+ <section class="panel" aria-labelledby="historyTitle">
+  <div class="page-head" style="margin-bottom:0"><div><h3 id="historyTitle">Riwayat Sertifikat Umum</h3><p class="sub">Daftar sertifikat umum yang telah tercatat pada SI PRAM.</p></div><button class="btn light" type="button" id="reloadHistory">Muat Ulang Riwayat</button></div>
+  <div id="historyMessage" class="notice" role="status" aria-live="polite">Memuat riwayat...</div>
+  <div class="table-wrap"><table><thead><tr><th>No.</th><th>Nomor Sertifikat</th><th>Nama Peserta</th><th>Jenis</th><th>Tanggal Terbit</th><th>Penanda Tangan</th><th>Status</th></tr></thead><tbody id="historyRows"><tr><td colspan="7">Memuat data...</td></tr></tbody></table></div>
+ </section>
+ <a class="back-link" href="dashboard.html">← Kembali ke Dashboard</a>
+</main>
+<footer><div class="footer-inner">
+ <div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk mendukung pengelolaan data, penilaian kecakapan, dan penerbitan sertifikat anggota Pramuka.</p></div>
+ <div><h3>Identitas Ambalan</h3><p>Ambalan Putra: Sanca Rangga Nurgaha</p><p>Ambalan Putri: Cempaka Larang</p></div>
+</div><div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div></footer>
+<script>
+const menuToggle=document.getElementById("menuToggle"),navLinks=document.getElementById("navLinks");
+menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("aktif");menuToggle.setAttribute("aria-expanded",String(open));menuToggle.textContent=open?"✕":"☰";});
+navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("aktif");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰";}));
+</script>
+<script type="module">
+import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
+const $=id=>document.getElementById(id);
+let currentUser=null,participants=[],types=[],signers=[],history=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(el,text,type=""){el.hidden=false;el.className="notice"+(type?" "+type:"");el.textContent=text;}
+function hideMessage(el){el.hidden=true;}
+function selectedParticipant(){return participants.find(p=>p.id===$("participant").value)||null;}
+function selectedType(){return types.find(t=>t.id===$("type").value)||null;}
+function selectedSigner(){return signers.find(s=>s.id===$("signer").value)||null;}
+function setSelect(el,rows,label,emptyText){el.replaceChildren();const first=document.createElement("option");first.value="";first.textContent=emptyText;el.append(first);rows.forEach(row=>{const opt=document.createElement("option");opt.value=row.id;opt.textContent=label(row);el.append(opt);});}
+function updateTypeFields(){
+ const t=selectedType(),custom=$("type").value==="__custom__";
+ $("customTypeWrap").hidden=!custom;
+ $("eventNameWrap").hidden=!(t?.requires_event_name);
+ $("eventDateWrap").hidden=!(t?.requires_event_date);
+ $("awardYearWrap").hidden=!(t?.requires_award_year);
+ $("eventName").required=!!t?.requires_event_name;
+ $("eventDate").required=!!t?.requires_event_date;
+ $("awardYear").required=!!t?.requires_award_year;
+ if(t)buildDefaultWording();
+}
+function buildDefaultWording(){
+ const t=selectedType(),p=selectedParticipant();if(!t)return;
+ const name=p?.full_name||"[Nama Peserta]",event=$("eventName").value.trim()||"[Nama Kegiatan]";
+ let wording=t.default_wording||"Diberikan kepada "+name+" sebagai bentuk penghargaan dan pengakuan atas partisipasi serta kontribusinya.";
+ wording=wording.replaceAll("{{nama}}",name).replaceAll("{{peserta}}",name).replaceAll("{{kegiatan}}",event).replaceAll("{{tahun}}",$("awardYear").value||"[Tahun]");
+ if(!t.default_wording||!$("wording").value.trim()||$("wording").dataset.autogenerated==="true"){
+  $("wording").value=wording;$("wording").dataset.autogenerated="true";
+ }
+ updatePreview();
+}
+function updatePreview(){
+ const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
+ $("previewType").textContent=t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat";
+ $("previewName").textContent=p?.full_name||"NAMA PESERTA";
+ $("previewMeta").textContent="NTA: "+(p?.nta||"—")+(p?.ambalan?" · Ambalan "+p.ambalan:"");
+ $("previewWording").textContent=$("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.";
+ $("previewPosition").textContent=s?.position||"Jabatan penanda tangan";
+ $("previewSigner").textContent=s?.full_name||"Nama Penanda Tangan";
+ $("previewSignerNta").textContent=s?.nta?"NTA: "+s.nta:"";
+}
+function customTypeSlug(name){return name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,50);}
+async function loadBaseData(){
+ message($("formMessage"),"Memuat peserta, jenis sertifikat, dan penanda tangan...");
+ const [p,t,s]=await Promise.all([
+  supabase.from("participants").select("id,nta,full_name,ambalan,status,is_archived").eq("status","aktif").eq("is_archived",false).order("full_name"),
+  supabase.from("general_certificate_types").select("id,code,name,certificate_code,is_builtin,is_active,default_wording,requires_event_name,requires_event_date,requires_award_year").eq("is_active",true).order("name"),
+  supabase.from("certificate_signers").select("id,full_name,position,nta,is_active").eq("is_active",true).order("full_name")
+ ]);
+ const failures=[];if(p.error)failures.push("Peserta: "+p.error.message);if(t.error)failures.push("Jenis sertifikat: "+t.error.message);if(s.error)failures.push("Penanda tangan: "+s.error.message);
+ if(failures.length){message($("formMessage"),"Sebagian data gagal dimuat. "+failures.join(" | "),"error");return;}
+ participants=(p.data||[]).filter(x=>x.nta&&x.nta.trim());types=t.data||[];signers=s.data||[];
+ setSelect($("participant"),participants,x=>x.full_name+" — "+x.nta,"Pilih peserta aktif");
+ $("type").replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Pilih jenis sertifikat";$("type").append(first);
+ types.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;$("type").append(o);});
+ const custom=document.createElement("option");custom.value="__custom__";custom.textContent="Lainnya — buat jenis baru";$("type").append(custom);
+ setSelect($("signer"),signers,x=>x.full_name+" — "+x.position,"Pilih penanda tangan aktif");
+ if(!participants.length)message($("formMessage"),"Belum ada peserta aktif dengan NTA yang dapat dipilih.","error");
+ else if(!signers.length)message($("formMessage"),"Belum ada penanda tangan aktif. Tambahkan melalui menu Pengelolaan Penanda Tangan.","error");
+ else message($("formMessage"),"Data dasar berhasil dimuat. Silakan lengkapi formulir.","success");
+ updateTypeFields();updatePreview();
+}
+async function loadHistory(){
+ $("historyRows").innerHTML='<tr><td colspan="7" class="empty">Memuat riwayat...</td></tr>';
+ const {data,error}=await supabase.from("general_certificates")
+  .select("id,certificate_number,participant_name,certificate_type_name,issued_at,signer_name,status")
+  .order("issued_at",{ascending:false}).limit(200);
+ if(error){$("historyRows").innerHTML='<tr><td colspan="7" class="empty">Riwayat tidak dapat dimuat.</td></tr>';message($("historyMessage"),"Gagal memuat riwayat: "+error.message,"error");return;}
+ history=data||[];
+ $("historyRows").innerHTML=history.length?history.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.certificate_number)+'</strong></td><td>'+esc(r.participant_name)+'</td><td>'+esc(r.certificate_type_name)+'</td><td>'+esc(formatDate(r.issued_at))+'</td><td>'+esc(r.signer_name)+'</td><td><span class="status-pill '+(r.status==="valid"?"status-valid":"status-other")+'">'+esc(String(r.status||"").toUpperCase())+'</span></td></tr>').join(""):'<tr><td colspan="7" class="empty">Belum ada sertifikat umum yang diterbitkan.</td></tr>';
+ message($("historyMessage"),history.length+" sertifikat umum tercatat.");
+}
+function formatDate(value){if(!value)return"—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d);}
+$("participant").addEventListener("change",()=>{if($("wording").dataset.autogenerated==="true")buildDefaultWording();else updatePreview();});
+$("type").addEventListener("change",()=>{ $("wording").value="";$("wording").dataset.autogenerated="";updateTypeFields();});
+["eventName","eventDate","awardYear","customName","customCode","additionalDetails","wording","signer"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="eventName"&&$("wording").dataset.autogenerated==="true")buildDefaultWording();else updatePreview();}));
+$("signer").addEventListener("change",updatePreview);
+$("previewButton").addEventListener("click",updatePreview);
+$("printPreview").addEventListener("click",()=>{updatePreview();window.print();});
+$("refreshData").addEventListener("click",loadBaseData);
+$("reloadHistory").addEventListener("click",loadHistory);
+$("issueForm").addEventListener("submit",async e=>{
+ e.preventDefault();hideMessage($("formMessage"));
+ const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
+ if(!p||!s){message($("formMessage"),"Pilih peserta dan penanda tangan yang aktif.","error");return;}
+ if(!$("wording").value.trim()){message($("formMessage"),"Redaksi sertifikat wajib diisi.","error");return;}
+ let typeId=t?.id||null;
+ const button=$("issueButton");button.disabled=true;button.textContent="Memproses penerbitan...";
+ try{
+  if($("type").value==="__custom__"){
+   const name=$("customName").value.trim(),displayCode=$("customCode").value.trim();
+   const slug=customTypeSlug(name);
+   if(!name||!displayCode||!/^[A-Za-z0-9]+$/.test(displayCode)||!slug)throw new Error("Nama jenis dan kode sertifikat wajib diisi. Kode hanya boleh berisi huruf dan angka.");
+   const {data:created,error:createError}=await supabase.from("general_certificate_types").insert({
+    code:"custom_"+slug+"_"+Date.now().toString(36),name,certificate_code:displayCode,is_builtin:false,is_active:true,
+    default_wording:$("wording").value.trim(),requires_event_name:false,requires_event_date:false,requires_award_year:false,created_by:currentUser.id
+   }).select("id").single();
+   if(createError)throw createError;typeId=created.id;
+  }
+  if(!typeId)throw new Error("Jenis sertifikat belum dipilih.");
+  const {data,error}=await supabase.rpc("issue_general_certificate",{
+   p_participant_id:p.id,p_certificate_type_id:typeId,p_signer_id:s.id,
+   p_final_wording:$("wording").value.trim(),
+   p_event_name:$("eventName").value.trim()||null,
+   p_event_date:$("eventDate").value||null,
+   p_award_year:$("awardYear").value?Number($("awardYear").value):null,
+   p_additional_details:$("additionalDetails").value.trim()?{keterangan:$("additionalDetails").value.trim()}:{}
+  });
+  if(error)throw error;
+  const record=Array.isArray(data)?data[0]:data;
+  const number=record?.certificate_number||"Nomor sertifikat telah dibuat";
+  message($("formMessage"),"Sertifikat berhasil diterbitkan. Nomor: "+number,"success");
+  $("previewNumber").textContent="Nomor: "+number;
+  await loadHistory();
+  if(record?.id){
+   const {data:issued}=await supabase.from("general_certificates").select("certificate_number,participant_name,participant_nta,certificate_type_name,final_wording,signer_name,signer_position,signer_nta").eq("id",record.id).maybeSingle();
+   if(issued){
+    $("previewNumber").textContent="Nomor: "+issued.certificate_number;
+    $("previewName").textContent=issued.participant_name;
+    $("previewMeta").textContent="NTA: "+issued.participant_nta;
+    $("previewType").textContent=issued.certificate_type_name;
+    $("previewWording").textContent=issued.final_wording;
+    $("previewSigner").textContent=issued.signer_name;$("previewPosition").textContent=issued.signer_position;
+    $("previewSignerNta").textContent=issued.signer_nta?"NTA: "+issued.signer_nta:"";
+   }
+  }
+  $("issueButton").disabled=true;
+  $("issueButton").textContent="Sertifikat Telah Diterbitkan";
+ }catch(err){
+  message($("formMessage"),"Penerbitan gagal: "+(err.message||"Terjadi kesalahan."),"error");
+  button.disabled=false;button.textContent="Terbitkan Sertifikat";
+ }
+});
+async function init(){
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError||!session){location.replace("login.html");return;}
+ currentUser=session.user;
+ const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_active").eq("id",currentUser.id).single();
+ if(error||!profile||profile.is_active!==true){await supabase.auth.signOut();location.replace("login.html");return;}
+ $("userInfo").textContent=profile.full_name+" · "+(profile.role==="admin_utama"?"Admin Utama":"Admin");
+ await Promise.all([loadBaseData(),loadHistory()]);
+}
+try{await init();}catch(err){message($("formMessage"),"Halaman gagal dimuat: "+(err.message||"Gangguan koneksi."),"error");}
+</script>
+</body>
+</html>
