@@ -101,10 +101,9 @@ tbody tr:hover{background:#faf7ef}
    <div class="page-head panel-head" style="margin-bottom:12px"><div><h3 id="previewTitle">Pratinjau Sertifikat</h3><p class="sub">Tampilan awal untuk memeriksa identitas dan redaksi.</p></div></div>
    <div class="preview-paper" id="previewPaper">
     <div class="preview-kicker">GERAKAN PRAMUKA · GUGUS DEPAN 18.137–18.138</div>
-    <h3>SERTIFIKAT</h3><div class="preview-type" id="previewType">Jenis Sertifikat</div>
+    <h3>SERTIFIKAT</h3><div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div><div class="preview-type" id="previewType">Jenis Sertifikat</div>
     <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
     <div class="preview-meta" id="previewMeta">NTA: —</div><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
-    <div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div>
     <div class="preview-sign"><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
     <div class="preview-note">SI PRAM · Sistem Informasi Pramuka</div>
    </div>
@@ -114,7 +113,7 @@ tbody tr:hover{background:#faf7ef}
  <section class="panel" aria-labelledby="historyTitle">
   <div class="page-head" style="margin-bottom:0"><div><h3 id="historyTitle">Riwayat Sertifikat Umum</h3><p class="sub">Daftar sertifikat umum yang telah tercatat pada SI PRAM.</p></div><button class="btn light" type="button" id="reloadHistory">Muat Ulang Riwayat</button></div>
   <div id="historyMessage" class="notice" role="status" aria-live="polite">Memuat riwayat...</div>
-  <div class="table-wrap"><table><thead><tr><th>No.</th><th>Nomor Sertifikat</th><th>Nama Peserta</th><th>Jenis</th><th>Tanggal Terbit</th><th>Penanda Tangan</th><th>Status</th></tr></thead><tbody id="historyRows"><tr><td colspan="7">Memuat data...</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>No.</th><th>Nomor Sertifikat</th><th>Nama Peserta</th><th>Jenis</th><th>Tanggal Terbit</th><th>Penanda Tangan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="7">Memuat data...</td></tr></tbody></table></div>
  </section>
  <a class="back-link" href="dashboard.html">← Kembali ke Dashboard</a>
 </main>
@@ -131,7 +130,7 @@ navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLin
 import{createClient}from"https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://bunviawngtztqzokumhw.supabase.co","sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb");
 const $=id=>document.getElementById(id);
-let currentUser=null,participants=[],types=[],signers=[],history=[];
+let currentUser=null,isAdminUtama=false,participants=[],types=[],signers=[],history=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(el,text,type=""){el.hidden=false;el.className="notice"+(type?" "+type:"");el.textContent=text;}
 function hideMessage(el){el.hidden=true;}
@@ -192,13 +191,13 @@ async function loadBaseData(){
  updateTypeFields();updatePreview();
 }
 async function loadHistory(){
- $("historyRows").innerHTML='<tr><td colspan="7" class="empty">Memuat riwayat...</td></tr>';
+ $("historyRows").innerHTML='<tr><td colspan="8" class="empty">Memuat riwayat...</td></tr>';
  const {data,error}=await supabase.from("general_certificates")
   .select("id,certificate_number,participant_name,certificate_type_name,issued_at,signer_name,status")
   .order("issued_at",{ascending:false}).limit(200);
- if(error){$("historyRows").innerHTML='<tr><td colspan="7" class="empty">Riwayat tidak dapat dimuat.</td></tr>';message($("historyMessage"),"Gagal memuat riwayat: "+error.message,"error");return;}
+ if(error){$("historyRows").innerHTML='<tr><td colspan="8" class="empty">Riwayat tidak dapat dimuat.</td></tr>';message($("historyMessage"),"Gagal memuat riwayat: "+error.message,"error");return;}
  history=data||[];
- $("historyRows").innerHTML=history.length?history.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.certificate_number)+'</strong></td><td>'+esc(r.participant_name)+'</td><td>'+esc(r.certificate_type_name)+'</td><td>'+esc(formatDate(r.issued_at))+'</td><td>'+esc(r.signer_name)+'</td><td><span class="status-pill '+(r.status==="valid"?"status-valid":"status-other")+'">'+esc(String(r.status||"").toUpperCase())+'</span></td></tr>').join(""):'<tr><td colspan="7" class="empty">Belum ada sertifikat umum yang diterbitkan.</td></tr>';
+ $("historyRows").innerHTML=history.length?history.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.certificate_number)+'</strong></td><td>'+esc(r.participant_name)+'</td><td>'+esc(r.certificate_type_name)+'</td><td>'+esc(formatDate(r.issued_at))+'</td><td>'+esc(r.signer_name)+'</td><td><span class="status-pill '+(r.status==="valid"?"status-valid":"status-other")+'">'+esc(String(r.status||"").toUpperCase())+'</span></td><td>'+(isAdminUtama?'<button type="button" class="btn light delete-history-btn" data-id="'+esc(r.id)+'" data-number="'+esc(r.certificate_number)+'" style="padding:7px 10px;color:#9b2922;border-color:#c98b85">Hapus</button>':'<span class="hint">—</span>')+'</td></tr>').join(""):'<tr><td colspan="8" class="empty">Belum ada sertifikat umum yang diterbitkan.</td></tr>';
  message($("historyMessage"),history.length+" sertifikat umum tercatat.");
 }
 function formatDate(value){if(!value)return"—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d);}
@@ -210,6 +209,7 @@ $("previewButton").addEventListener("click",updatePreview);
 $("printPreview").addEventListener("click",()=>{updatePreview();window.print();});
 $("refreshData").addEventListener("click",loadBaseData);
 $("reloadHistory").addEventListener("click",loadHistory);
+$("historyRows").addEventListener("click",async e=>{const btn=e.target.closest(".delete-history-btn");if(!btn||!isAdminUtama)return;await deleteCertificate(btn.dataset.id,btn.dataset.number);});
 $("issueForm").addEventListener("submit",async e=>{
  e.preventDefault();hideMessage($("formMessage"));
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
@@ -262,13 +262,24 @@ $("issueForm").addEventListener("submit",async e=>{
   button.disabled=false;button.textContent="Terbitkan Sertifikat";
  }
 });
+async function deleteCertificate(id,number){
+ if(!isAdminUtama){message($("historyMessage"),"Hanya Admin Utama yang dapat menghapus riwayat.","error");return;}
+ const confirmed=confirm("Hapus sertifikat berikut dari riwayat?\n\n"+number+"\n\nPenghapusan tidak dapat dibatalkan. Nomor ini tetap dianggap pernah digunakan dan tidak akan dipakai kembali.");
+ if(!confirmed)return;
+ message($("historyMessage"),"Menghapus sertifikat...");
+ const {error}=await supabase.rpc("delete_general_certificate",{p_certificate_id:id});
+ if(error){message($("historyMessage"),"Gagal menghapus sertifikat: "+error.message,"error");return;}
+ message($("historyMessage"),"Sertifikat "+number+" berhasil dihapus dari riwayat.","success");
+ await loadHistory();
+}
 async function init(){
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
  if(sessionError||!session){location.replace("login.html");return;}
  currentUser=session.user;
  const {data:profile,error}=await supabase.from("profiles").select("full_name,role,is_active").eq("id",currentUser.id).single();
  if(error||!profile||profile.is_active!==true){await supabase.auth.signOut();location.replace("login.html");return;}
- $("userInfo").textContent=profile.full_name+" · "+(profile.role==="admin_utama"?"Admin Utama":"Admin");
+ isAdminUtama=profile.role==="admin_utama";
+ $("userInfo").textContent=profile.full_name+" · "+(isAdminUtama?"Admin Utama":"Admin");
  await Promise.all([loadBaseData(),loadHistory()]);
 }
 try{await init();}catch(err){message($("formMessage"),"Halaman gagal dimuat: "+(err.message||"Gangguan koneksi."),"error");}
