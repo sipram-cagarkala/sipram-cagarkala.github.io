@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="/cagarkala.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173c2b">
+  <meta name="description" content="Pengelolaan penanda tangan sertifikat umum SI PRAM">
+  <title>Penanda Tangan Sertifikat | SI PRAM</title>
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    .page-wrap{max-width:1180px;margin:auto;padding:34px 5%;min-height:65vh}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+    .page-head h2{color:var(--hijau);margin:0 0 6px}
+    .sub{color:var(--abu);font-size:14px;line-height:1.6;margin:0}
+    .panel{background:var(--putih);border:1px solid #e5dcc8;border-radius:12px;padding:22px;margin:18px 0}
+    .panel h3{color:var(--hijau);margin:0 0 6px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .form-group{display:grid;gap:7px}
+    .form-group.full{grid-column:1/-1}
+    .form-group label{font-weight:700;color:var(--hijau);font-size:13px}
+    .form-group input,.form-group select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8d1c1;border-radius:6px;font:inherit;color:var(--teks);background:white}
+    .form-group input:focus,.form-group select:focus{outline:2px solid var(--emas);border-color:var(--emas)}
+    .hint{font-size:12px;color:var(--abu);line-height:1.5}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+    .btn{border:1px solid var(--hijau);background:var(--hijau);color:white;padding:10px 15px;border-radius:6px;cursor:pointer;font-weight:700;font:inherit}
+    .btn.light{background:white;color:var(--hijau)}
+    .btn.danger{border-color:#9b3329;background:white;color:#9b3329}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .notice{padding:13px 15px;border-radius:7px;background:#f7f2e5;color:#554a32;font-size:13px;line-height:1.6;margin:15px 0}
+    .notice.error{background:#fbe9e7;color:#8a2920}
+    .notice.success{background:#e8f3e8;color:#205b2c}
+    .table-wrap{overflow-x:auto;margin-top:15px}
+    table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}
+    th,td{padding:11px 10px;border-bottom:1px solid #e5dcc8;text-align:left;vertical-align:middle}
+    th{background:var(--hijau);color:white;white-space:nowrap}
+    tbody tr:hover{background:#faf7ef}
+    .status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+    .active{background:#e2f2e5;color:#205b2c}.inactive{background:#fbe9e7;color:#8a2920}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .actions .btn{font-size:12px;padding:7px 9px}
+    .empty{text-align:center;padding:24px;color:var(--abu)}
+    .back-link{display:inline-block;margin-top:12px;color:var(--hijau);font-weight:700;text-decoration:none}
+    @media(max-width:650px){.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.panel{padding:17px}.page-wrap{padding-top:25px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="identitas"><div><h1>SI PRAM</h1><p>Sistem Informasi Pramuka</p></div></div>
+      <div class="logo-ambalan">
+        <img src="ambalan_putra.jpg" alt="Logo Ambalan Putra Sanca Rangga Nurgaha">
+        <img src="ambalan_putri.jpg" alt="Logo Ambalan Putri Cempaka Larang">
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html">Beranda Publik</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+    <div class="page-head">
+      <div>
+        <h2>Pengelolaan Penanda Tangan</h2>
+        <p class="sub">Atur identitas pejabat atau pembina yang akan menandatangani sertifikat umum SI PRAM.</p>
+      </div>
+      <div class="user-info" id="userInfo">Memeriksa sesi...</div>
+    </div>
+
+    <section class="panel" aria-labelledby="formTitle">
+      <h3 id="formTitle">Tambah Penanda Tangan</h3>
+      <p class="sub">Nama dan NTA dapat diisi dari profil akun yang sedang masuk, lalu disesuaikan jika penanda tangan merupakan orang lain.</p>
+      <form id="signerForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fullName">Nama lengkap</label>
+            <input id="fullName" type="text" maxlength="150" required autocomplete="name" placeholder="Nama lengkap penanda tangan">
+          </div>
+          <div class="form-group">
+            <label for="nta">Nomor Tanda Anggota (NTA)</label>
+            <input id="nta" type="text" maxlength="50" placeholder="NTA penanda tangan">
+          </div>
+          <div class="form-group full">
+            <label for="positionChoice">Jabatan</label>
+            <select id="positionChoice" required>
+              <option value="">Pilih jabatan</option>
+              <option value="Ketua Gugus Depan">Ketua Gugus Depan</option>
+              <option value="Pembina Gugus Depan">Pembina Gugus Depan</option>
+              <option value="Pembina Pramuka">Pembina Pramuka</option>
+              <option value="Ketua Majelis Pembimbing Gugus Depan">Ketua Majelis Pembimbing Gugus Depan</option>
+              <option value="__other__">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group full" id="otherPositionWrap" hidden>
+            <label for="otherPosition">Tuliskan jabatan</label>
+            <input id="otherPosition" type="text" maxlength="150" placeholder="Masukkan jabatan lainnya">
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" type="submit" id="saveButton">Simpan Penanda Tangan</button>
+          <button class="btn light" type="button" id="cancelButton" hidden>Batalkan Penyuntingan</button>
+        </div>
+        <div class="notice" id="formMessage" role="status" aria-live="polite" hidden></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="page-head" style="margin-bottom:0">
+        <div>
+          <h3 id="listTitle">Daftar Penanda Tangan</h3>
+          <p class="sub">Penanda tangan aktif dapat dipilih ketika sertifikat umum diterbitkan.</p>
+        </div>
+        <button class="btn light" type="button" id="reloadButton">Muat Ulang</button>
+      </div>
+      <div class="table-wrap" id="signerList">
+        <div class="empty">Memuat daftar penanda tangan...</div>
+      </div>
+      <div class="notice" id="listMessage" role="status" aria-live="polite">Memeriksa data...</div>
+    </section>
+    <a class="back-link" href="dashboard.html">← Kembali ke Dashboard</a>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><h3>SI PRAM</h3><p>Sistem Informasi Pramuka untuk mendukung pengelolaan data, penilaian kecakapan, dan penerbitan sertifikat anggota Pramuka.</p></div>
+      <div><h3>Identitas Ambalan</h3><p>Ambalan Putra: Sanca Rangga Nurgaha</p><p>Ambalan Putri: Cempaka Larang</p></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 SI PRAM — Sistem Informasi Pramuka</p></div>
+  </footer>
+
+  <script>
+    const menuToggle=document.getElementById("menuToggle");
+    const navLinks=document.getElementById("navLinks");
+    menuToggle.addEventListener("click",function(){
+      const open=navLinks.classList.toggle("aktif");
+      menuToggle.setAttribute("aria-expanded",String(open));
+      menuToggle.textContent=open?"✕":"☰";
+    });
+    navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+      navLinks.classList.remove("aktif");
+      menuToggle.setAttribute("aria-expanded","false");
+      menuToggle.textContent="☰";
+    }));
+  </script>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL="https://bunviawngtztqzokumhw.supabase.co";
+    const SUPABASE_KEY="sb_publishable_o3UMjW2cV2_Fyafk8TrCdw_ZOtfszFb";
+    const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+    const $=id=>document.getElementById(id);
+    const form=$("signerForm");
+    const fullName=$("fullName");
+    const nta=$("nta");
+    const positionChoice=$("positionChoice");
+    const otherPosition=$("otherPosition");
+    const otherWrap=$("otherPositionWrap");
+    const saveButton=$("saveButton");
+    const cancelButton=$("cancelButton");
+    const formMessage=$("formMessage");
+    const listMessage=$("listMessage");
+    const signerList=$("signerList");
+    let currentUserId=null;
+    let editingId=null;
+    let activeProfile=null;
+
+    function showMessage(element,message,type=""){
+      element.hidden=false;
+      element.className="notice"+(type?" "+type:"");
+      element.textContent=message;
+    }
+
+    function selectedPosition(){
+      return positionChoice.value==="__other__"?otherPosition.value.trim():positionChoice.value;
+    }
+
+    function resetForm(){
+      editingId=null;
+      form.reset();
+      otherWrap.hidden=true;
+      otherPosition.required=false;
+      $("formTitle").textContent="Tambah Penanda Tangan";
+      saveButton.textContent="Simpan Penanda Tangan";
+      cancelButton.hidden=true;
+      formMessage.hidden=true;
+      if(activeProfile){
+        fullName.value=activeProfile.full_name||"";
+        nta.value=activeProfile.nta||"";
+      }
+    }
+
+    positionChoice.addEventListener("change",()=>{
+      const isOther=positionChoice.value==="__other__";
+      otherWrap.hidden=!isOther;
+      otherPosition.required=isOther;
+      if(!isOther)otherPosition.value="";
+    });
+
+    cancelButton.addEventListener("click",resetForm);
+
+    async function loadSigners(){
+      signerList.replaceChildren();
+      const loading=document.createElement("div");
+      loading.className="empty";
+      loading.textContent="Memuat daftar penanda tangan...";
+      signerList.append(loading);
+      const {data,error}=await supabase
+        .from("certificate_signers")
+        .select("id,full_name,position,nta,is_active,created_at")
+        .order("created_at",{ascending:false});
+      if(error){
+        signerList.replaceChildren();
+        const errorBox=document.createElement("div");
+        errorBox.className="empty";
+        errorBox.textContent="Daftar tidak dapat dimuat: "+error.message;
+        signerList.append(errorBox);
+        showMessage(listMessage,"Gagal memuat data penanda tangan: "+error.message,"error");
+        return;
+      }
+      signerList.replaceChildren();
+      if(!data||data.length===0){
+        const empty=document.createElement("div");
+        empty.className="empty";
+        empty.textContent="Belum ada penanda tangan. Tambahkan data pertama melalui formulir di atas.";
+        signerList.append(empty);
+        showMessage(listMessage,"Belum ada data penanda tangan.");
+        return;
+      }
+      const table=document.createElement("table");
+      const thead=document.createElement("thead");
+      const headRow=document.createElement("tr");
+      ["No.","Nama lengkap","Jabatan","NTA","Status","Tindakan"].forEach(label=>{
+        const th=document.createElement("th");th.textContent=label;headRow.append(th);
+      });
+      thead.append(headRow);
+      const tbody=document.createElement("tbody");
+      data.forEach((item,index)=>{
+        const tr=document.createElement("tr");
+        const values=[String(index+1),item.full_name||"—",item.position||"—",item.nta||"—"];
+        values.forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i===1)td.style.fontWeight="700";tr.append(td);});
+        const statusCell=document.createElement("td");
+        const pill=document.createElement("span");
+        pill.className="status-pill "+(item.is_active?"active":"inactive");
+        pill.textContent=item.is_active?"Aktif":"Nonaktif";
+        statusCell.append(pill);tr.append(statusCell);
+        const actionCell=document.createElement("td");
+        const actions=document.createElement("div");actions.className="actions";
+        const edit=document.createElement("button");
+        edit.type="button";edit.className="btn light";edit.textContent="Ubah";
+        edit.addEventListener("click",()=>startEdit(item));
+        const toggle=document.createElement("button");
+        toggle.type="button";toggle.className="btn "+(item.is_active?"danger":"light");
+        toggle.textContent=item.is_active?"Nonaktifkan":"Aktifkan";
+        toggle.addEventListener("click",()=>toggleSigner(item,toggle));
+        actions.append(edit,toggle);actionCell.append(actions);tr.append(actionCell);
+        tbody.append(tr);
+      });
+      table.append(thead,tbody);signerList.append(table);
+      showMessage(listMessage,"Menampilkan "+data.length+" penanda tangan.");
+    }
+
+    function startEdit(item){
+      editingId=item.id;
+      fullName.value=item.full_name||"";
+      nta.value=item.nta||"";
+      const predefined=["Ketua Gugus Depan","Pembina Gugus Depan","Pembina Pramuka","Ketua Majelis Pembimbing Gugus Depan"];
+      if(predefined.includes(item.position)){
+        positionChoice.value=item.position;
+        otherPosition.value="";
+        otherWrap.hidden=true;
+        otherPosition.required=false;
+      }else{
+        positionChoice.value="__other__";
+        otherPosition.value=item.position||"";
+        otherWrap.hidden=false;
+        otherPosition.required=true;
+      }
+      $("formTitle").textContent="Sunting Penanda Tangan";
+      saveButton.textContent="Simpan Perubahan";
+      cancelButton.hidden=false;
+      formMessage.hidden=true;
+      form.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function toggleSigner(item,button){
+      const action=item.is_active?"menonaktifkan":"mengaktifkan";
+      if(!confirm("Apakah Anda yakin ingin "+action+" penanda tangan "+item.full_name+"?"))return;
+      button.disabled=true;
+      const {error}=await supabase.from("certificate_signers")
+        .update({is_active:!item.is_active,updated_at:new Date().toISOString()})
+        .eq("id",item.id);
+      if(error){
+        showMessage(listMessage,"Status gagal diubah: "+error.message,"error");
+        button.disabled=false;
+        return;
+      }
+      await loadSigners();
+    }
+
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      saveButton.disabled=true;
+      saveButton.textContent=editingId?"Menyimpan...":"Menyimpan...";
+      formMessage.hidden=true;
+      const name=fullName.value.trim();
+      const position=selectedPosition();
+      const memberNumber=nta.value.trim();
+      if(!name||!position){
+        showMessage(formMessage,"Nama lengkap dan jabatan wajib diisi.","error");
+        saveButton.disabled=false;
+        saveButton.textContent=editingId?"Simpan Perubahan":"Simpan Penanda Tangan";
+        return;
+      }
+      const payload={
+        full_name:name,
+        position:position,
+        nta:memberNumber||null,
+        updated_at:new Date().toISOString()
+      };
+      try{
+        let result;
+        if(editingId){
+          result=await supabase.from("certificate_signers").update(payload).eq("id",editingId);
+        }else{
+          payload.created_by=currentUserId;
+          result=await supabase.from("certificate_signers").insert(payload);
+        }
+        if(result.error)throw result.error;
+        showMessage(formMessage,editingId?"Data penanda tangan berhasil diperbarui.":"Penanda tangan berhasil ditambahkan.","success");
+        resetForm();
+        await loadSigners();
+      }catch(error){
+        showMessage(formMessage,"Penyimpanan gagal: "+(error.message||"Terjadi kesalahan."),"error");
+      }finally{
+        saveButton.disabled=false;
+        if(!editingId)saveButton.textContent="Simpan Penanda Tangan";
+      }
+    });
+
+    async function init(){
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||!session){location.replace("login.html");return;}
+      currentUserId=session.user.id;
+      const {data:profile,error}=await supabase.from("profiles")
+        .select("id,full_name,nta,role,is_active")
+        .eq("id",currentUserId).single();
+      if(error||!profile||profile.is_active!==true){
+        await supabase.auth.signOut();
+        location.replace("login.html");
+        return;
+      }
+      if(profile.role!=="admin_utama"){
+        alert("Pengelolaan penanda tangan hanya dapat diakses oleh Admin Utama.");
+        location.replace("dashboard.html");
+        return;
+      }
+      activeProfile=profile;
+      $("userInfo").textContent=profile.full_name||"Admin Utama";
+      fullName.value=profile.full_name||"";
+      nta.value=profile.nta||"";
+      showMessage(listMessage,"Sesi Admin Utama terverifikasi. Memuat daftar penanda tangan.");
+      await loadSigners();
+    }
+
+    $("reloadButton").addEventListener("click",loadSigners);
+    try{await init();}
+    catch(error){
+      showMessage(listMessage,"Halaman gagal dimuat: "+(error.message||"Gangguan koneksi."),"error");
+    }
+  </script>
+</body>
+</html>
