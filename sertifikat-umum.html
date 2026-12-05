@@ -33,7 +33,8 @@
 .preview-paper h3{font-size:32px;letter-spacing:2px;color:#8b682d;margin:22px 0 6px}
 .preview-type{font-size:17px;font-weight:bold;margin:0 0 25px}
 .preview-paper p{font-size:15px;line-height:1.8;white-space:pre-wrap;max-width:520px}
-.preview-name{font-size:25px;font-weight:bold;text-transform:uppercase;margin:10px 0;color:#173c2b;overflow-wrap:anywhere}
+.preview-name{font-size:25px;font-weight:bold;text-transform:uppercase;margin:10px 0 7px;color:#173c2b;overflow-wrap:anywhere}
+.preview-meta{font:12px Arial,sans-serif;color:#554a32;margin:0 0 12px}
 .preview-number{font:12px Arial,sans-serif;margin-top:20px;color:#554a32}
 .preview-sign{margin-top:38px;font-size:13px;line-height:1.6}
 .preview-sign strong{display:block;text-decoration:underline;margin-top:34px}
@@ -102,7 +103,7 @@ tbody tr:hover{background:#faf7ef}
     <div class="preview-kicker">GERAKAN PRAMUKA · GUGUS DEPAN 18.137–18.138</div>
     <h3>SERTIFIKAT</h3><div class="preview-type" id="previewType">Jenis Sertifikat</div>
     <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
-    <p id="previewMeta">NTA: —</p><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
+    <div class="preview-meta" id="previewMeta">NTA: —</div><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
     <div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div>
     <div class="preview-sign"><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
     <div class="preview-note">SI PRAM · Sistem Informasi Pramuka</div>
@@ -163,7 +164,7 @@ function updatePreview(){
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
  $("previewType").textContent=t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat";
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
- $("previewMeta").textContent="NTA: "+(p?.nta||"—")+(p?.ambalan?" · Ambalan "+p.ambalan:"");
+ $("previewMeta").textContent="NTA: "+(p?.nta||"—");
  $("previewWording").textContent=$("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.";
  $("previewPosition").textContent=s?.position||"Jabatan penanda tangan";
  $("previewSigner").textContent=s?.full_name||"Nama Penanda Tangan";
