@@ -1103,8 +1103,8 @@ function renderCertificateList(){
   action.append(button);
   if(activeProfile?.role==="admin_utama"){
    const deleteButton=document.createElement("button");
-   deleteButton.className="btn danger";deleteButton.type="button";deleteButton.textContent="Hapus";
-   deleteButton.style.marginLeft="6px";
+   deleteButton.className="btn";deleteButton.type="button";deleteButton.textContent="Hapus";
+   deleteButton.style.marginLeft="6px";deleteButton.style.background="#b42318";deleteButton.style.borderColor="#b42318";
    deleteButton.addEventListener("click",()=>deleteSkuSkkCertificate(cert));
    action.append(deleteButton);
   }
