@@ -189,7 +189,7 @@ function certificateDesignPath(){
  return "pelatihan_dan_yang_lainnya.png";
 }
 function displayCertificateType(name){
- return String(name||"Jenis Sertifikat").replace(/^sertifikat\\s+/i,"").trim()||"Jenis Sertifikat";
+ return String(name||"Jenis Sertifikat").replace(/^sertifikat\s+/i,"").trim()||"Jenis Sertifikat";
 }
 function updatePreview(){
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
