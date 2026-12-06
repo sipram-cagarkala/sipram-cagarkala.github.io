@@ -193,13 +193,26 @@ function certificateDesignPath(){
 function displayCertificateType(name){
  return String(name||"Jenis Sertifikat").replace(/^sertifikat\s+/i,"").trim()||"Jenis Sertifikat";
 }
-function renderPreviewWording(value){
+function renderPreviewWording(value,highlightText=""){
  const container=$("previewWording");
  const paragraphs=String(value||"").split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
  container.replaceChildren();
  (paragraphs.length?paragraphs:["Redaksi sertifikat akan tampil di sini."]).forEach(part=>{
   const paragraph=document.createElement("p");
-  paragraph.textContent=part;
+  if(!highlightText){
+   paragraph.textContent=part;
+  }else{
+   let start=0,index=part.indexOf(highlightText);
+   while(index!==-1){
+    paragraph.append(document.createTextNode(part.slice(start,index)));
+    const strong=document.createElement("strong");
+    strong.textContent=highlightText;
+    paragraph.append(strong);
+    start=index+highlightText.length;
+    index=part.indexOf(highlightText,start);
+   }
+   paragraph.append(document.createTextNode(part.slice(start)));
+  }
   container.appendChild(paragraph);
  });
 }
@@ -212,7 +225,7 @@ function updatePreview(){
  $("previewType").textContent=displayCertificateType(t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat");
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
  $("previewMeta").textContent="NTA: "+(p?.nta||"—");
- renderPreviewWording($("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.");
+ renderPreviewWording($("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.",$("eventName").value.trim());
  $("previewPosition").textContent=s?.position||"Jabatan penanda tangan";
  $("previewSigner").textContent=s?.full_name||"Nama Penanda Tangan";
  $("previewSignerNta").textContent=s?.nta?"NTA: "+s.nta:"";
@@ -301,7 +314,7 @@ $("issueForm").addEventListener("submit",async e=>{
     $("previewName").textContent=issued.participant_name;
     $("previewMeta").textContent="NTA: "+issued.participant_nta;
     $("previewType").textContent=displayCertificateType(issued.certificate_type_name);
-    $("previewWording").textContent=issued.final_wording;
+    renderPreviewWording(issued.final_wording,$("eventName").value.trim());
     $("previewSigner").textContent=issued.signer_name;$("previewPosition").textContent=issued.signer_position;
     $("previewSignerNta").textContent=issued.signer_nta?"NTA: "+issued.signer_nta:"";
    }
