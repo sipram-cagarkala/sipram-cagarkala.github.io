@@ -105,7 +105,7 @@ tbody tr:hover{background:#faf7ef}
     <h3>SERTIFIKAT</h3><div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div><div class="preview-type" id="previewType">Jenis Sertifikat</div>
     <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
     <div class="preview-meta" id="previewMeta">NTA: —</div><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
-    <div class="preview-sign"><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
+    <div class="preview-sign"><span id="previewPlaceDate">Rancah, —</span><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
    </div>
    <div class="toolbar no-print"><button type="button" class="btn light" id="printPreview">Cetak Pratinjau</button></div>
   </section>
@@ -149,6 +149,10 @@ function updateTypeFields(){
  $("awardYear").required=!!t?.requires_award_year;
  if(t)buildDefaultWording();
 }
+function formatSigningDate(value=new Date()){
+ const date=value instanceof Date?value:new Date(value);
+ return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(date);
+}
 function formatEventDate(value){
  if(!value)return "[Tanggal Kegiatan]";
  const d=new Date(value+"T00:00:00");
@@ -186,6 +190,7 @@ function certificateDesignPath(){
 }
 function updatePreview(){
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
+ $("previewPlaceDate").textContent="Rancah, "+formatSigningDate();
  $("previewPaper").style.backgroundImage="url("+JSON.stringify(certificateDesignPath())+")";
  $("previewType").textContent=t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat";
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
@@ -272,8 +277,9 @@ $("issueForm").addEventListener("submit",async e=>{
   $("previewNumber").textContent="Nomor: "+number;
   await loadHistory();
   if(record?.id){
-   const {data:issued}=await supabase.from("general_certificates").select("certificate_number,participant_name,participant_nta,certificate_type_name,final_wording,signer_name,signer_position,signer_nta").eq("id",record.id).maybeSingle();
+   const {data:issued}=await supabase.from("general_certificates").select("certificate_number,participant_name,participant_nta,certificate_type_name,final_wording,signer_name,signer_position,signer_nta,issued_at").eq("id",record.id).maybeSingle();
    if(issued){
+    $("previewPlaceDate").textContent="Rancah, "+formatSigningDate(issued.issued_at);
     $("previewNumber").textContent="Nomor: "+issued.certificate_number;
     $("previewName").textContent=issued.participant_name;
     $("previewMeta").textContent="NTA: "+issued.participant_nta;
