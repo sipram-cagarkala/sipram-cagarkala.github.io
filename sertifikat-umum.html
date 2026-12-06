@@ -33,11 +33,11 @@
 .preview-kicker{transform:translateY(8mm);font:700 16pt Arial,sans-serif;letter-spacing:1.3px;color:#173c68;margin:18mm 0 1.2%}
 .preview-paper h3{font-size:30pt;letter-spacing:2px;color:#173c68;margin:1.5% 0 .5%}
 .preview-type{font-size:18pt;font-weight:bold;margin:0 0 1.5%;color:#26364a}
-.preview-paper p{font-size:14pt;line-height:1.5;white-space:pre-wrap;max-width:90%;margin:1% auto}
+.preview-paper p{font-size:14pt;line-height:1.5;white-space:pre-wrap;max-width:90%;margin:1% auto}.preview-wording{width:100%;margin:0}.preview-wording p{font-size:14pt;line-height:1.5;white-space:pre-wrap;max-width:90%;margin:0 auto}.preview-wording p+p{margin-top:5.5mm}
 .preview-name{font-size:22pt;font-weight:bold;text-transform:uppercase;margin:1.2% 0 .5%;color:#142f52;overflow-wrap:anywhere}
 .preview-meta{font:12pt Arial,sans-serif;color:#465365;margin:0 0 1%}
 .preview-number{font:12pt Arial,sans-serif;margin:0 0 1%;color:#465365}
-.preview-sign{margin-top:2.5%;font-size:12pt;line-height:1.5;color:#26364a;display:flex;flex-direction:column;align-items:center}
+.preview-sign{margin-top:8mm;font-size:12pt;line-height:1.5;color:#26364a;display:flex;flex-direction:column;align-items:center}
 .preview-sign span{display:block}
 .preview-sign strong{display:block;text-decoration:underline;margin-top:10mm;font-size:12pt}.preview-sign #previewSignerNta{font-size:10pt}
 .table-wrap{overflow-x:auto;margin-top:15px}
@@ -104,7 +104,7 @@ tbody tr:hover{background:#faf7ef}
     <div class="preview-kicker">GERAKAN PRAMUKA · GUGUS DEPAN 18.137–18.138</div>
     <h3>SERTIFIKAT</h3><div class="preview-type" id="previewType">Jenis Sertifikat</div><div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div>
     <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
-    <div class="preview-meta" id="previewMeta">NTA: —</div><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
+    <div class="preview-meta" id="previewMeta">NTA: —</div><div class="preview-wording" id="previewWording"><p>Redaksi sertifikat akan tampil di sini.</p></div>
     <div class="preview-sign"><span id="previewPlaceDate">Rancah, —</span><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
    </div>
    <div class="toolbar no-print"><button type="button" class="btn light" id="printPreview">Cetak Pratinjau</button></div>
@@ -191,6 +191,16 @@ function certificateDesignPath(){
 function displayCertificateType(name){
  return String(name||"Jenis Sertifikat").replace(/^sertifikat\s+/i,"").trim()||"Jenis Sertifikat";
 }
+function renderPreviewWording(value){
+ const container=$("previewWording");
+ const paragraphs=String(value||"").split(/\\n\\s*\\n/).map(part=>part.trim()).filter(Boolean);
+ container.replaceChildren();
+ (paragraphs.length?paragraphs:["Redaksi sertifikat akan tampil di sini."]).forEach(part=>{
+  const paragraph=document.createElement("p");
+  paragraph.textContent=part;
+  container.appendChild(paragraph);
+ });
+}
 function updatePreview(){
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
  $("previewPlaceDate").textContent="Rancah, "+formatSigningDate();
@@ -198,7 +208,7 @@ function updatePreview(){
  $("previewType").textContent=displayCertificateType(t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat");
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
  $("previewMeta").textContent="NTA: "+(p?.nta||"—");
- $("previewWording").textContent=$("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.";
+ renderPreviewWording($("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.");
  $("previewPosition").textContent=s?.position||"Jabatan penanda tangan";
  $("previewSigner").textContent=s?.full_name||"Nama Penanda Tangan";
  $("previewSignerNta").textContent=s?.nta?"NTA: "+s.nta:"";
