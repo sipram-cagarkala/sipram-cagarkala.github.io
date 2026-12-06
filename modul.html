@@ -402,13 +402,34 @@ th{background:var(--hijau);color:white;white-space:nowrap}
 <option value="skk">SKK</option>
 </select></label>
 </div>
-<div id="certEligibility" class="notice">Pilih peserta dan jenis sertifikat untuk memeriksa kelayakan.</div>
+<div class="sku-grid">
+<label>Penanda Tangan Halaman Depan<select id="certPage1Signer" required><option value="">Pilih penanda tangan halaman depan</option></select></label>
+<label>Penanda Tangan Halaman Belakang<select id="certPage2Signer" required><option value="">Pilih penanda tangan halaman belakang</option></select></label>
+</div>
+<div id="certEligibility" class="notice">Pilih peserta, jenis sertifikat, dan kedua penanda tangan untuk memeriksa kelayakan.</div>
 <div id="certResult" class="notice" hidden></div>
 <div class="toolbar">
 <button class="btn" id="certSubmit" type="submit" disabled>Terbitkan Sertifikat</button>
 <button class="btn light" id="certCancel" type="button">Tutup Form</button>
 </div>
 </form>
+</section>
+<section class="panel" id="skuSignerManager" hidden>
+<h3>Kelola Penanda Tangan SKU/SKK</h3>
+<p class="sub">Daftar ini terpisah dari penanda tangan Sertifikat Umum. Penanda tangan yang dinonaktifkan tidak dapat dipilih untuk penerbitan baru.</p>
+<form id="skuSignerForm">
+<div class="sku-grid">
+<label>Nama Lengkap<input id="skuSignerName" maxlength="180" required placeholder="Nama lengkap beserta gelar"></label>
+<label>Jabatan<select id="skuSignerPosition" required>
+<option value="">Pilih jabatan</option><option>Ketua Mabigus</option><option>Ketua Gugus Depan</option><option>Pembina Gugus Depan</option><option>Pembina Pramuka</option><option>Ketua Majelis Pembimbing Gugus Depan</option><option value="__lainnya">Lainnya</option>
+</select></label>
+<label id="skuSignerCustomPositionWrap" hidden>Jabatan Lainnya<input id="skuSignerCustomPosition" maxlength="120" placeholder="Tuliskan jabatan"></label>
+<label>Nomor NTA<input id="skuSignerNta" maxlength="60" required placeholder="Nomor Tanda Anggota"></label>
+</div>
+<div class="toolbar"><button class="btn" id="skuSignerSave" type="submit">Simpan Penanda Tangan</button><button class="btn light" id="skuSignerCancel" type="button" hidden>Batal Edit</button></div>
+<div id="skuSignerMessage" class="notice" role="status" aria-live="polite"></div>
+</form>
+<div id="skuSignerList"></div>
 </section>
 <section class="panel cert-detail" id="certificateDetailPanel" hidden>
 <div class="cert-detail-head">
@@ -511,6 +532,7 @@ function renderTable(title,table,rows){
 
 let activeProfile=null,participantOptions=[],participantArchiveLookup=[],skuParticipantLookup=[],skkRows=[],editingSkkId=null;
 let certificateRows=[],certificateData={assessments:[],items:[],skk:[]};
+let skuSkkSigners=[],skuSkkSignerSnapshots=[],editingSkuSignerId=null;
 let skkExcelRows=[],skkExcelValid=[];
 function initSkkForm(){
  $("skkExcelPanel").hidden=false;
@@ -856,6 +878,58 @@ async function loadSku(){
 }
 
 
+function resetSkuSignerForm(){
+ editingSkuSignerId=null;$("skuSignerForm").reset();$("skuSignerCustomPositionWrap").hidden=true;
+ $("skuSignerSave").textContent="Simpan Penanda Tangan";$("skuSignerCancel").hidden=true;
+}
+function selectedSignerPosition(){const v=$("skuSignerPosition").value;return v==="__lainnya"?$("skuSignerCustomPosition").value.trim():v;}
+function renderSkuSignerManager(){
+ const list=$("skuSignerList");if(!list)return;
+ const rows=skuSkkSigners.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name,"id"));
+ if(!rows.length){list.innerHTML='<div class="empty">Belum ada penanda tangan. Tambahkan melalui formulir di atas.</div>';return;}
+ list.innerHTML='<div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama</th><th>Jabatan</th><th>NTA</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
+ rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.full_name)+'</td><td>'+esc(x.position_title)+'</td><td>'+esc(x.nta)+'</td><td>'+(x.is_active?'Aktif':'Tidak aktif')+'</td><td><div class="toolbar"><button class="btn light" type="button" data-signer-edit="'+esc(x.id)+'">Sunting</button><button class="btn light" type="button" data-signer-toggle="'+esc(x.id)+'">'+(x.is_active?'Nonaktifkan':'Aktifkan')+'</button></div></td></tr>').join("")+
+ '</tbody></table></div>';
+ list.querySelectorAll("[data-signer-edit]").forEach(b=>b.addEventListener("click",()=>{
+  const x=skuSkkSigners.find(v=>v.id===b.dataset.signerEdit);if(!x)return;
+  editingSkuSignerId=x.id;$("skuSignerName").value=x.full_name||"";$("skuSignerNta").value=x.nta||"";
+  const choices=["Ketua Mabigus","Ketua Gugus Depan","Pembina Gugus Depan","Pembina Pramuka","Ketua Majelis Pembimbing Gugus Depan"];
+  if(choices.includes(x.position_title)){$("skuSignerPosition").value=x.position_title;$("skuSignerCustomPositionWrap").hidden=true;$("skuSignerCustomPosition").value="";}
+  else{$("skuSignerPosition").value="__lainnya";$("skuSignerCustomPositionWrap").hidden=false;$("skuSignerCustomPosition").value=x.position_title||"";}
+  $("skuSignerSave").textContent="Perbarui Penanda Tangan";$("skuSignerCancel").hidden=false;$("skuSignerForm").scrollIntoView({behavior:"smooth",block:"center"});
+ }));
+ list.querySelectorAll("[data-signer-toggle]").forEach(b=>b.addEventListener("click",async()=>{
+  const x=skuSkkSigners.find(v=>v.id===b.dataset.signerToggle);if(!x)return;
+  const next=!x.is_active;if(!confirm((next?"Aktifkan":"Nonaktifkan")+" penanda tangan "+x.full_name+"?"))return;
+  b.disabled=true;
+  const {error}=await supabase.from("sku_skk_signers").update({is_active:next,updated_at:new Date().toISOString()}).eq("id",x.id);
+  if(error){$("skuSignerMessage").className="notice error";$("skuSignerMessage").textContent="Perubahan gagal: "+error.message;b.disabled=false;return;}
+  await loadSkuSkkSigners();$("skuSignerMessage").className="notice";$("skuSignerMessage").textContent="Status penanda tangan berhasil diperbarui.";
+ }));
+}
+async function loadSkuSkkSigners(){
+ const {data,error}=await supabase.from("sku_skk_signers").select("*").order("full_name");
+ if(error)throw new Error("Daftar penanda tangan SKU/SKK: "+error.message);
+ skuSkkSigners=data||[];const active=skuSkkSigners.filter(x=>x.is_active);
+ for(const id of ["certPage1Signer","certPage2Signer"]){const el=$(id),old=el.value;el.innerHTML='<option value="">Pilih penanda tangan</option>'+active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name+" — "+x.position_title+" — NTA "+x.nta)+'</option>').join("");if(active.some(x=>x.id===old))el.value=old;}
+ if(active.length===1){if(!$("certPage1Signer").value)$("certPage1Signer").value=active[0].id;if(!$("certPage2Signer").value)$("certPage2Signer").value=active[0].id;}
+ renderSkuSignerManager();if(!$("certificateFormPanel").hidden)updateCertificateEligibility();
+}
+function initSkuSkkSignerManager(){
+ if(activeProfile?.role!=="admin_utama")return;
+ $("skuSignerManager").hidden=false;
+ $("skuSignerPosition").addEventListener("change",()=>{const custom=$("skuSignerPosition").value==="__lainnya";$("skuSignerCustomPositionWrap").hidden=!custom;$("skuSignerCustomPosition").required=custom;});
+ $("skuSignerForm").addEventListener("submit",async e=>{
+  e.preventDefault();const full_name=$("skuSignerName").value.trim(),position_title=selectedSignerPosition(),nta=$("skuSignerNta").value.trim(),msg=$("skuSignerMessage"),save=$("skuSignerSave");
+  if(!full_name||!position_title||!nta){msg.className="notice error";msg.textContent="Nama, jabatan, dan NTA wajib diisi.";return;}
+  save.disabled=true;save.textContent="Menyimpan...";
+  const payload={full_name,position_title,nta,updated_at:new Date().toISOString()};
+  const result=editingSkuSignerId?await supabase.from("sku_skk_signers").update(payload).eq("id",editingSkuSignerId):await supabase.from("sku_skk_signers").insert({...payload,created_by:activeProfile.userId});
+  if(result.error){msg.className="notice error";msg.textContent="Penyimpanan gagal: "+result.error.message;save.disabled=false;save.textContent=editingSkuSignerId?"Perbarui Penanda Tangan":"Simpan Penanda Tangan";return;}
+  resetSkuSignerForm();msg.className="notice";msg.textContent="Data penanda tangan berhasil disimpan.";save.disabled=false;await loadSkuSkkSigners();
+ });
+ $("skuSignerCancel").addEventListener("click",resetSkuSignerForm);$("skuSignerCustomPosition").required=false;
+}
 function initCertificateForm(){
  $("certificatePrint").addEventListener("click",()=>window.print());
  $("certificateDetailClose").addEventListener("click",()=>{$("certificateDetailPanel").hidden=true;});
@@ -870,7 +944,10 @@ function initCertificateForm(){
  $("certCancel").addEventListener("click",()=>{$("certificateFormPanel").hidden=true;});
  $("certParticipant").addEventListener("change",updateCertificateEligibility);
  $("certType").addEventListener("change",updateCertificateEligibility);
+ $("certPage1Signer").addEventListener("change",updateCertificateEligibility);
+ $("certPage2Signer").addEventListener("change",updateCertificateEligibility);
  $("certificateForm").addEventListener("submit",issueCertificate);
+ initSkuSkkSignerManager();
 }
 function certificateEligibility(participantId,type){
  const participant=participantOptions.find(p=>p.id===participantId);
@@ -914,21 +991,30 @@ function updateCertificateEligibility(){
   :alreadyIssued
    ?"Sertifikat "+(type==="sku_bantara"?"SKU Bantara":type==="sku_laksana"?"SKU Laksana":"SKK")+" untuk peserta ini sudah berhasil diterbitkan. Pilih jenis sertifikat atau peserta lain jika ingin menerbitkan sertifikat berikutnya."
    :"Belum dapat diterbitkan: "+result.problems.join(" ");
- submit.disabled=!result.eligible;
+ const signersSelected=!!$("certPage1Signer").value&&!!$("certPage2Signer").value;
+ const activeSigners=skuSkkSigners.filter(x=>x.is_active);
+ submit.disabled=!result.eligible||!signersSelected||activeSigners.length===0;
+ if(result.eligible&&!signersSelected){box.className="notice error";box.textContent="Pilih penanda tangan untuk halaman depan dan halaman belakang.";}
+ else if(result.eligible&&activeSigners.length===0){box.className="notice error";box.textContent="Belum ada penanda tangan aktif. Hubungi Admin Utama.";}
 }
 async function loadCertificates(){
- const [pr,cr,ar,ir,sr]=await Promise.all([
+ const [pr,cr,ar,ir,sr,sg,ss]=await Promise.all([
   supabase.from("participants").select("*").order("full_name"),
   supabase.from("certificates").select("*").order("created_at",{ascending:false}).limit(1000),
   supabase.from("sku_assessments").select("id,participant_id,type,status"),
   supabase.from("sku_assessment_items").select("assessment_id,requirement_no,requirement_text,grade,notes").order("requirement_no"),
-  supabase.from("skk_tkk").select("participant_id,tkk_name,level,notes,created_at").order("created_at")
+  supabase.from("skk_tkk").select("participant_id,tkk_name,level,notes,created_at").order("created_at"),
+  supabase.from("sku_skk_signers").select("*").order("full_name"),
+  supabase.from("sku_skk_signer_snapshots").select("*")
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(cr.error)throw new Error("Data sertifikat: "+cr.error.message);
  if(ar.error)throw new Error("Data penilaian SKU: "+ar.error.message);
  if(ir.error)throw new Error("Butir penilaian SKU: "+ir.error.message);
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
+ if(sg.error)throw new Error("Daftar penanda tangan SKU/SKK: "+sg.error.message);
+ if(ss.error)throw new Error("Snapshot penanda tangan sertifikat: "+ss.error.message);
+ skuSkkSigners=sg.data||[];skuSkkSignerSnapshots=ss.data||[];
  participantArchiveLookup=pr.data||[];
  participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
  certificateRows=cr.data||[];
@@ -957,6 +1043,9 @@ async function loadCertificates(){
   '<option value="'+esc(p.id)+'">'+esc((p.nta||"Tanpa NTA")+" — "+p.full_name)+'</option>'
  ).join("");
  $("certParticipant").value=selected;
+ const activeSigners=skuSkkSigners.filter(x=>x.is_active);
+ for(const id of ["certPage1Signer","certPage2Signer"]){const el=$(id),chosen=el.value;el.innerHTML='<option value="">Pilih penanda tangan</option>'+activeSigners.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name+" — "+x.position_title+" — NTA "+x.nta)+'</option>').join("");if(activeSigners.some(x=>x.id===chosen))el.value=chosen;}
+ renderSkuSignerManager();
  renderCertificateList();
  $("pesan").className="notice";
  $("pesan").textContent="Data sertifikat berhasil dimuat. Total sertifikat tercatat: "+certificateRows.length+".";
@@ -1110,6 +1199,9 @@ function showCertificateDetail(certificateId){
   :"Sebagai tanda penghargaan atas partisipasi dan keberhasilannya dalam menyelesaikan seluruh <strong>Syarat Kecakapan Umum "+(isBantara?"Bantara":"Laksana")+"</strong> serta aktif dalam kegiatan kepramukaan.";
  const panel=$("certificateDetailPanel"),content=$("certificateDetailContent");
  const participant=participantArchiveLookup.find(x=>x.id===cert.participant_id)||{};
+ const signerSnapshot=skuSkkSignerSnapshots.find(x=>x.certificate_id===cert.id)||null;
+ const page1Signer=signerSnapshot?{name:signerSnapshot.page1_name,position:signerSnapshot.page1_position,nta:signerSnapshot.page1_nta}:null;
+ const page2Signer=signerSnapshot?{name:signerSnapshot.page2_name,position:signerSnapshot.page2_position,nta:signerSnapshot.page2_nta}:null;
  const ambalanValue=String(participant.ambalan||"").toLowerCase();
  const isPutri=ambalanValue.includes("putri")||ambalanValue.includes("cempaka");
  const ambalanName=isPutri?"CEMPAKA LARANG":"SANCA RANGGA NURGAHA";
@@ -1196,7 +1288,7 @@ function showCertificateDetail(certificateId){
   (isPutri?'<div class="tpl-front-label">Diberikan kepada:</div>':'')+
   '<div class="tpl-front-name">'+esc(participant.full_name||"NAMA PESERTA")+'</div>'+frontMeta+
   '<div class="tpl-front-note">'+frontAwardHtml+'</div>'+
-  '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">Mabigus Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div>'+
+  '<div class="tpl-front-signature"><div>Rancah, 02 Desember 2026</div><div class="sign-role">'+esc(page1Signer?.position||"Ketua Mabigus")+'</div><div class="sign-space"></div><div class="sign-line">'+esc(page1Signer?.name||"................................................")+'</div><div class="sign-nta">NTA. '+esc(page1Signer?.nta||"................................")+'</div></div>'+
   (token?'<div class="tpl-front-qr"><img src="'+qrUrl+'" alt="QR Code verifikasi sertifikat"></div>':'')+
   '<div class="tpl-front-number">Nomor: '+esc(cert.certificate_number||"—")+'</div>'+
   '</article>';
@@ -1206,7 +1298,7 @@ function showCertificateDetail(certificateId){
   '<div class="tpl-meta"><span>Nama: '+esc(participant.full_name||"—")+'</span><span>NTA: '+esc(participant.nta||"—")+'</span></div>'+
   '<div class="tpl-back-green-title">'+esc(requirementHeading)+'</div>'+
   '<div class="tpl-table-wrap"><table class="tpl-table"><thead><tr><th>No.</th><th>'+(isSkk?"Nama TKK":"Butir Kecakapan")+'</th><th>'+(isSkk?"Tingkat":"Predikat")+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">Pembina Gugus Depan</div><div class="sign-space"></div><div class="sign-line">................................................</div><div class="sign-nta">NTA. ................................</div></div></article>';
+  '<div class="tpl-signature"><div>Rancah, '+esc(date||"........................")+'</div><div class="sign-role">'+esc(page2Signer?.position||"Pembina Gugus Depan")+'</div><div class="sign-space"></div><div class="sign-line">'+esc(page2Signer?.name||"................................................")+'</div><div class="sign-nta">NTA. '+esc(page2Signer?.nta||"................................")+'</div></div></article>';
  content.innerHTML=css+'<div class="certificate-screen-actions no-print"><span class="sub">Pratinjau sertifikat '+certificateLabel+' · '+esc(ambalanName)+' · '+rowCount+' butir kecakapan</span></div>'+page1+page2;
  panel.hidden=false;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1214,9 +1306,10 @@ function showCertificateDetail(certificateId){
 async function issueCertificate(event){
  event.preventDefault();
  const participantId=$("certParticipant").value,type=$("certType").value;
+ const page1SignerId=$("certPage1Signer").value,page2SignerId=$("certPage2Signer").value;
  const participant=participantOptions.find(p=>p.id===participantId);
  const check=certificateEligibility(participantId,type);
- if(!check.eligible){updateCertificateEligibility();return;}
+ if(!check.eligible||!page1SignerId||!page2SignerId){updateCertificateEligibility();return;}
  const typeLabel=type==="sku_bantara"?"SKU Bantara":type==="sku_laksana"?"SKU Laksana":"SKK";
  if(!confirm("Terbitkan sertifikat "+typeLabel+" untuk "+participant.full_name+"? Proses ini akan mencatat sertifikat resmi."))return;
  const button=$("certSubmit");
@@ -1226,7 +1319,7 @@ async function issueCertificate(event){
  $("certResult").textContent="Mengirim permintaan penerbitan ke server...";
  try{
   const {data,error}=await supabase.functions.invoke("issue-certificate",{
-   body:{participant_id:participantId,type}
+   body:{participant_id:participantId,type,page1_signer_id:page1SignerId,page2_signer_id:page2SignerId}
   });
   if(error){
    let message=error.message||"Penerbitan sertifikat gagal.";
