@@ -879,7 +879,7 @@ async function loadSku(){
 
 
 function resetSkuSignerForm(){
- editingSkuSignerId=null;$("skuSignerForm").reset();$("skuSignerCustomPositionWrap").hidden=true;
+ editingSkuSignerId=null;$("skuSignerForm").reset();$("skuSignerCustomPositionWrap").hidden=true;$("skuSignerCustomPosition").required=false;
  $("skuSignerSave").textContent="Simpan Penanda Tangan";$("skuSignerCancel").hidden=true;
 }
 function selectedSignerPosition(){const v=$("skuSignerPosition").value;return v==="__lainnya"?$("skuSignerCustomPosition").value.trim():v;}
