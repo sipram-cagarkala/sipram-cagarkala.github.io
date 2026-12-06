@@ -998,14 +998,15 @@ function updateCertificateEligibility(){
  else if(result.eligible&&activeSigners.length===0){box.className="notice error";box.textContent="Belum ada penanda tangan aktif. Hubungi Admin Utama.";}
 }
 async function loadCertificates(){
- const [pr,cr,ar,ir,sr,sg,ss]=await Promise.all([
+ const [pr,cr,ar,ir,sr,sg,ss,dr]=await Promise.all([
   supabase.from("participants").select("*").order("full_name"),
   supabase.from("certificates").select("*").order("created_at",{ascending:false}).limit(1000),
   supabase.from("sku_assessments").select("id,participant_id,type,status"),
   supabase.from("sku_assessment_items").select("assessment_id,requirement_no,requirement_text,grade,notes").order("requirement_no"),
   supabase.from("skk_tkk").select("participant_id,tkk_name,level,notes,created_at").order("created_at"),
   supabase.from("sku_skk_signers").select("*").order("full_name"),
-  supabase.from("sku_skk_signer_snapshots").select("*")
+  supabase.from("sku_skk_signer_snapshots").select("*"),
+  supabase.from("certificate_deletions").select("certificate_id")
  ]);
  if(pr.error)throw new Error("Data peserta: "+pr.error.message);
  if(cr.error)throw new Error("Data sertifikat: "+cr.error.message);
@@ -1014,10 +1015,12 @@ async function loadCertificates(){
  if(sr.error)throw new Error("Data SKK/TKK: "+sr.error.message);
  if(sg.error)throw new Error("Daftar penanda tangan SKU/SKK: "+sg.error.message);
  if(ss.error)throw new Error("Snapshot penanda tangan sertifikat: "+ss.error.message);
+ if(dr.error)throw new Error("Data penghapusan sertifikat: "+dr.error.message);
  skuSkkSigners=sg.data||[];skuSkkSignerSnapshots=ss.data||[];
  participantArchiveLookup=pr.data||[];
  participantOptions=participantArchiveLookup.filter(p=>!p.is_archived);
- certificateRows=cr.data||[];
+ const deletedCertificateIds=new Set((dr.data||[]).map(x=>x.certificate_id));
+ certificateRows=(cr.data||[]).filter(cert=>!deletedCertificateIds.has(cert.id));
  certificateData={assessments:ar.data||[],items:ir.data||[],skk:sr.data||[]};
  // Metrik rekap tidak boleh bergantung pada validasi duplikat sertifikat.
  // Peserta tetap dihitung memenuhi SKU meskipun sertifikatnya sudah diterbitkan.
@@ -1051,6 +1054,23 @@ async function loadCertificates(){
  $("pesan").textContent="Data sertifikat berhasil dimuat. Total sertifikat tercatat: "+certificateRows.length+".";
  if($("certificateFormPanel")&&!$("certificateFormPanel").hidden)updateCertificateEligibility();
 }
+async function deleteSkuSkkCertificate(cert){
+ if(activeProfile?.role!=="admin_utama"){
+  alert("Hanya Admin Utama yang dapat menghapus sertifikat.");
+  return;
+ }
+ const number=cert.certificate_number||"sertifikat ini";
+ if(!confirm("Hapus "+number+" dari Daftar Sertifikat?\n\nData sertifikat, nomor, apresiasi, penilaian, dan snapshot penanda tangan tetap disimpan dalam arsip. Tindakan ini tidak menghapus data secara fisik."))return;
+ try{
+  const result=await supabase.rpc("soft_delete_sku_skk_certificate",{p_certificate_id:cert.id});
+  if(result.error)throw result.error;
+  await loadCertificates();
+  alert("Sertifikat berhasil dihapus dari Daftar Sertifikat.");
+ }catch(error){
+  console.error("Penghapusan sertifikat gagal:",error);
+  alert("Sertifikat belum berhasil dihapus: "+(error?.message||"Terjadi kesalahan."));
+ }
+}
 function renderCertificateList(){
  const box=document.createElement("section");box.className="dataset";
  const heading=document.createElement("h3");heading.textContent="Daftar Sertifikat";box.append(heading);
@@ -1080,7 +1100,15 @@ function renderCertificateList(){
   const action=document.createElement("td"),button=document.createElement("button");
   button.className="btn light";button.type="button";button.textContent="Lihat Sertifikat";
   button.addEventListener("click",()=>showCertificateDetail(cert.id));
-  action.append(button);tr.append(action);body.append(tr);
+  action.append(button);
+  if(activeProfile?.role==="admin_utama"){
+   const deleteButton=document.createElement("button");
+   deleteButton.className="btn danger";deleteButton.type="button";deleteButton.textContent="Hapus";
+   deleteButton.style.marginLeft="6px";
+   deleteButton.addEventListener("click",()=>deleteSkuSkkCertificate(cert));
+   action.append(deleteButton);
+  }
+  tr.append(action);body.append(tr);
  });
  wrap.append(table);box.append(wrap);$("isi").replaceChildren(box);
 }
