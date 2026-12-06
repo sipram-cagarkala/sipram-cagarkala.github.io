@@ -33,6 +33,7 @@
 .preview-kicker{transform:translateY(6mm);font:700 16pt Arial,sans-serif;letter-spacing:1.3px;color:#173c68;margin:18mm 0 1.2%}
 .preview-paper h3{font-size:30pt;letter-spacing:2px;color:#173c68;margin:1.5% 0 .5%}
 .preview-type{font-size:18pt;font-weight:bold;margin:0 0 1.5%;color:#26364a}
+.preview-type.title-uppercase{text-transform:uppercase}
 .preview-paper p{font-size:14pt;line-height:1.5;white-space:pre-wrap;max-width:90%;margin:1% auto}.preview-wording{width:100%;margin:0}.preview-wording p{font-size:14pt;line-height:1.5;white-space:pre-wrap;max-width:90%;margin:0 auto}.preview-wording p+p{margin-top:4.5mm}
 .preview-recipient-label{margin-bottom:.3%!important}.preview-name{font-size:22pt;font-weight:bold;text-transform:uppercase;margin:.5% 0 .5%;color:#142f52;overflow-wrap:anywhere}
 .preview-meta{font:12pt Arial,sans-serif;color:#465365;margin:0 0 1%}
@@ -207,6 +208,7 @@ function updatePreview(){
  $("previewPlaceDate").textContent="Rancah, "+formatSigningDate();
  $("previewPaper").classList.toggle("narasumber-layout",t?.code==="narasumber");
  $("previewPaper").style.backgroundImage="url("+JSON.stringify(certificateDesignPath())+")";
+ $("previewType").classList.toggle("title-uppercase",["bintang_tahunan","narasumber","pelatihan","panitia","peserta_kegiatan"].includes(t?.code));
  $("previewType").textContent=displayCertificateType(t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat");
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
  $("previewMeta").textContent="NTA: "+(p?.nta||"—");
