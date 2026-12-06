@@ -193,7 +193,7 @@ function displayCertificateType(name){
 }
 function renderPreviewWording(value){
  const container=$("previewWording");
- const paragraphs=String(value||"").split(/\\n\\s*\\n/).map(part=>part.trim()).filter(Boolean);
+ const paragraphs=String(value||"").split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
  container.replaceChildren();
  (paragraphs.length?paragraphs:["Redaksi sertifikat akan tampil di sini."]).forEach(part=>{
   const paragraph=document.createElement("p");
