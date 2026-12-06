@@ -142,7 +142,19 @@ Deno.serve(async (req: Request) => {
         return response({ error: "Daftar akun gagal dimuat." }, 500);
       }
 
-      return response({ success: true, accounts: accounts ?? [] });
+      const { data: deletedAccounts, error: deletedError } = await adminClient
+        .from("account_deletions")
+        .select("user_id");
+
+      if (deletedError) {
+        console.error("Pengambilan arsip akun gagal:", deletedError);
+        return response({ error: "Daftar akun gagal dimuat." }, 500);
+      }
+
+      const deletedIds = new Set((deletedAccounts ?? []).map((item) => item.user_id));
+      const visibleAccounts = (accounts ?? []).filter((account) => !deletedIds.has(account.id));
+
+      return response({ success: true, accounts: visibleAccounts });
     }
 
     // FITUR 2: MEMBUAT AKUN
@@ -254,7 +266,135 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // FITUR 3: UBAH NAMA, PERAN, DAN STATUS AKUN
+        // FITUR 3: HAPUS AKUN DARI DAFTAR (ARSIP LUNAK)
+    if (body.action === "delete") {
+      const targetId = String(body.user_id ?? "").trim();
+
+      if (!targetId) {
+        return response({ error: "ID akun wajib diisi." }, 400);
+      }
+
+      if (targetId === actorId) {
+        return response(
+          { error: "Anda tidak dapat menghapus akun yang sedang digunakan." },
+          403,
+        );
+      }
+
+      const { data: target, error: targetError } = await adminClient
+        .from("profiles")
+        .select("id, full_name, nta, role, is_active")
+        .eq("id", targetId)
+        .maybeSingle();
+
+      if (targetError) {
+        console.error("Pemeriksaan akun yang akan dihapus gagal:", targetError);
+        return response({ error: "Gagal memeriksa akun tujuan." }, 500);
+      }
+      if (!target) {
+        return response({ error: "Akun tidak ditemukan." }, 404);
+      }
+
+      const { data: existingDeletion, error: deletionCheckError } = await adminClient
+        .from("account_deletions")
+        .select("user_id")
+        .eq("user_id", targetId)
+        .maybeSingle();
+
+      if (deletionCheckError) {
+        console.error("Pemeriksaan arsip akun gagal:", deletionCheckError);
+        return response({ error: "Gagal memeriksa status akun." }, 500);
+      }
+      if (existingDeletion) {
+        return response({ error: "Akun sudah dihapus dari daftar." }, 409);
+      }
+
+      if (target.role === "admin_utama" && target.is_active === true) {
+        const { count, error: countError } = await adminClient
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("role", "admin_utama")
+          .eq("is_active", true);
+
+        if (countError) {
+          console.error("Penghitungan Admin Utama gagal:", countError);
+          return response({ error: "Gagal memeriksa jumlah Admin Utama aktif." }, 500);
+        }
+        if ((count ?? 0) <= 1) {
+          return response(
+            { error: "Tindakan ditolak. Sistem harus memiliki minimal satu Admin Utama aktif." },
+            409,
+          );
+        }
+      }
+
+      const oldData = {
+        full_name: target.full_name,
+        nta: target.nta,
+        role: target.role,
+        is_active: target.is_active,
+      };
+      const deletedAt = new Date().toISOString();
+
+      const { error: archiveError } = await adminClient
+        .from("account_deletions")
+        .insert({
+          user_id: targetId,
+          deleted_by: actorId,
+          deleted_at: deletedAt,
+          reason: "Dihapus oleh Admin Utama",
+        });
+
+      if (archiveError) {
+        console.error("Pengarsipan akun gagal:", archiveError);
+        return response({ error: "Akun gagal diarsipkan." }, 500);
+      }
+
+      const { data: updatedRows, error: updateError } = await adminClient
+        .from("profiles")
+        .update({ is_active: false })
+        .eq("id", targetId)
+        .select("id");
+
+      if (updateError || !updatedRows || updatedRows.length !== 1) {
+        await adminClient.from("account_deletions").delete().eq("user_id", targetId);
+        console.error("Penonaktifan akun gagal:", updateError);
+        return response({ error: "Akun gagal dinonaktifkan." }, 500);
+      }
+
+      try {
+        await catatAudit(
+          "delete_account",
+          targetId,
+          oldData,
+          { ...oldData, is_active: false, deleted_at: deletedAt },
+          "Menghapus akun dari daftar melalui arsip lunak.",
+        );
+      } catch (auditError) {
+        const { error: rollbackError } = await adminClient
+          .from("profiles")
+          .update({ is_active: target.is_active })
+          .eq("id", targetId);
+        const { error: archiveRollbackError } = await adminClient
+          .from("account_deletions")
+          .delete()
+          .eq("user_id", targetId);
+
+        if (rollbackError || archiveRollbackError) {
+          console.error("Pemulihan akun setelah audit gagal:", rollbackError, archiveRollbackError);
+        }
+        console.error("Penghapusan akun dibatalkan:", cleanError(auditError));
+        return response({ error: "Penghapusan tidak dapat dicatat. Sistem telah mencoba membatalkannya." }, 500);
+      }
+
+      return response({
+        success: true,
+        message: "Akun berhasil dihapus dari daftar.",
+        user_id: targetId,
+      });
+    }
+
+    // FITUR 4: UBAH NAMA, PERAN, DAN STATUS AKUN
     if (body.action === "update") {
       const targetId = String(body.user_id ?? "").trim();
 
