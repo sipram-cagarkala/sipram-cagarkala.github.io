@@ -776,7 +776,32 @@
               akunSendiri
             );
 
-            kelompokAksi.append(tombolNama, tombolPeran, tombolStatus);
+            const tombolHapus = buatTombolAksi(
+              "Hapus",
+              "nonaktifkan",
+              async function () {
+                const identitas = akun.full_name || akun.nta || "akun ini";
+                if (!confirm(
+                  "Hapus akun " + identitas + " dari Daftar Akun?\n\n" +
+                  "Akun akan dinonaktifkan dan disembunyikan dari daftar. " +
+                  "Data profil serta riwayat yang terkait tetap disimpan. " +
+                  "Tindakan ini tidak menghapus data secara fisik."
+                )) return;
+                try {
+                  await panggilManageUsers({
+                    action: "delete",
+                    user_id: akun.id
+                  });
+                  await muatDaftarAkun();
+                  alert("Akun berhasil dihapus dari Daftar Akun.");
+                } catch (error) {
+                  alert(error.message || "Akun gagal dihapus.");
+                }
+              },
+              akunSendiri
+            );
+
+            kelompokAksi.append(tombolNama, tombolPeran, tombolStatus, tombolHapus);
             aksi.appendChild(kelompokAksi);
 
             baris.append(
