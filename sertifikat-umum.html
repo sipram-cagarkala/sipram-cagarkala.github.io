@@ -102,7 +102,7 @@ tbody tr:hover{background:#faf7ef}
    <div class="page-head panel-head" style="margin-bottom:12px"><div><h3 id="previewTitle">Pratinjau Sertifikat</h3><p class="sub">Tampilan awal untuk memeriksa identitas dan redaksi.</p></div></div>
    <div class="preview-paper" id="previewPaper">
     <div class="preview-kicker">GERAKAN PRAMUKA · GUGUS DEPAN 18.137–18.138</div>
-    <h3>SERTIFIKAT</h3><div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div><div class="preview-type" id="previewType">Jenis Sertifikat</div>
+    <h3>SERTIFIKAT</h3><div class="preview-type" id="previewType">Jenis Sertifikat</div><div class="preview-number" id="previewNumber">Nomor: diterbitkan setelah konfirmasi</div>
     <p>Diberikan kepada</p><div class="preview-name" id="previewName">NAMA PESERTA</div>
     <div class="preview-meta" id="previewMeta">NTA: —</div><p id="previewWording">Redaksi sertifikat akan tampil di sini.</p>
     <div class="preview-sign"><span id="previewPlaceDate">Rancah, —</span><span id="previewPosition">Jabatan penanda tangan</span><strong id="previewSigner">Nama Penanda Tangan</strong><span id="previewSignerNta"></span></div>
@@ -188,11 +188,14 @@ function certificateDesignPath(){
  if(code==="peserta_kegiatan"||code==="panitia")return "peserta_kegiatan_dan_panitia.png";
  return "pelatihan_dan_yang_lainnya.png";
 }
+function displayCertificateType(name){
+ return String(name||"Jenis Sertifikat").replace(/^sertifikat\\s+/i,"").trim()||"Jenis Sertifikat";
+}
 function updatePreview(){
  const p=selectedParticipant(),t=selectedType(),s=selectedSigner();
  $("previewPlaceDate").textContent="Rancah, "+formatSigningDate();
  $("previewPaper").style.backgroundImage="url("+JSON.stringify(certificateDesignPath())+")";
- $("previewType").textContent=t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat";
+ $("previewType").textContent=displayCertificateType(t?.name||( $("type").value==="__custom__"&&$("customName").value.trim())||"Jenis Sertifikat");
  $("previewName").textContent=p?.full_name||"NAMA PESERTA";
  $("previewMeta").textContent="NTA: "+(p?.nta||"—");
  $("previewWording").textContent=$("wording").value.trim()||"Redaksi sertifikat akan tampil di sini.";
@@ -283,7 +286,7 @@ $("issueForm").addEventListener("submit",async e=>{
     $("previewNumber").textContent="Nomor: "+issued.certificate_number;
     $("previewName").textContent=issued.participant_name;
     $("previewMeta").textContent="NTA: "+issued.participant_nta;
-    $("previewType").textContent=issued.certificate_type_name;
+    $("previewType").textContent=displayCertificateType(issued.certificate_type_name);
     $("previewWording").textContent=issued.final_wording;
     $("previewSigner").textContent=issued.signer_name;$("previewPosition").textContent=issued.signer_position;
     $("previewSignerNta").textContent=issued.signer_nta?"NTA: "+issued.signer_nta:"";
